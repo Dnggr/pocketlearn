@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { lessonIds } from "@/content";
+import { lessonId } from "@/content/ids";
+import { useCatalog } from "./CatalogProvider";
 import { streak } from "@/lib/badges";
 import { useProgress } from "@/lib/progress";
 import { setTheme, themes, useTheme } from "@/lib/theme";
@@ -29,6 +30,7 @@ export function Nav() {
   const path = usePathname();
   const theme = useTheme();
   const progress = useProgress();
+  const lessonIds = useCatalog().flatMap((c) => c.lessons.map((l) => lessonId(c.slug, l.slug)));
   const done = progress.done.filter((id) => lessonIds.includes(id)).length;
   const days = streak(progress.days);
   const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/courses" && path.startsWith("/learn")));

@@ -43,7 +43,7 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
           <p className="mb-4">Practise what the lessons teach, in PocketCode on your phone.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {labs.map((lab) => (
-              <LabCard key={lab.id} lab={lab} />
+              <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} />
             ))}
           </div>
         </>

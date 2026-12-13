@@ -4,7 +4,9 @@ import Link from "next/link";
 import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { Nav } from "@/components/Nav";
+import { CatalogProvider } from "@/components/CatalogProvider";
 import { OfflinePages } from "@/components/OfflinePages";
+import { catalog } from "@/content/catalog";
 import { Toasts } from "@/components/Toasts";
 import { SITE } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -30,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <CatalogProvider catalog={catalog}>
         <a href="#main" className="sr-only z-30 rounded-md bg-ink px-4 py-2 font-bold text-on-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
           Skip to content
         </a>
@@ -46,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <OfflinePages />
         </Suspense>
+        </CatalogProvider>
       </body>
     </html>
   );

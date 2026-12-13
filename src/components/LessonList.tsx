@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
-import { getCourse } from "@/content";
-import { interviewFor, interviewId } from "@/content/interviews";
+import { interviewId } from "@/content/ids";
+import { useCatalog } from "./CatalogProvider";
 import { LANGS } from "@/lib/langs";
 import { useProgress } from "@/lib/progress";
 
 // A course's folder: its lessons as files, then the quiz and the interview questions.
 export function LessonList({ slug, current }: { slug: string; current?: string }) {
   const progress = useProgress();
-  const course = getCourse(slug)!;
+  const course = useCatalog().find((c) => c.slug === slug)!;
   const best = progress.quiz[slug];
-  const asked = interviewFor(slug);
-  const ready = asked.filter((q) => progress.done.includes(interviewId(slug, q.id))).length;
+  const asked = course.interview;
+  const ready = asked.filter((q) => progress.done.includes(interviewId(slug, q))).length;
   const row = (href: string, label: string, ok: boolean, here: boolean, last: boolean) => (
     <li key={href} className="flex items-center gap-2">
       <span className="text-muted select-none" aria-hidden>

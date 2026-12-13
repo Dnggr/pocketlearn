@@ -5,6 +5,8 @@ import { useProgress } from "@/lib/progress";
 
 const levels = { 1: "Starter", 2: "Practice", 3: "Challenge" };
 
+// Callers pass only these four fields: a client component's props are written into the page,
+// so passing a whole Lab would publish its solution.
 export function LabCard({ lab }: { lab: Pick<Lab, "id" | "title" | "level" | "file"> }) {
   const solved = useProgress().done.includes(`lab/${lab.id}`);
   return (

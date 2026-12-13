@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { courses } from "@/content";
-import { interviewFor, interviewId } from "@/content/interviews";
-import { labs } from "@/content/labs";
+import { interviewId } from "@/content/ids";
 import { signOut, useAccount } from "@/lib/account";
 import { replaceProgress, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
 import { Achievements } from "./Achievements";
+import { useCatalog } from "./CatalogProvider";
 
 function AccountCard() {
   const account = useAccount();
@@ -47,6 +46,8 @@ function AccountCard() {
 export function ProgressPanel() {
   const { done, quiz } = useProgress();
   const [confirming, setConfirming] = useState(false);
+  const courses = useCatalog();
+  const labs = courses.flatMap((c) => c.labs.map((l) => ({ ...l, course: c.slug })));
   const total = courses.reduce((n, c) => n + c.lessons.length, 0);
   const lessonsDone = courses.reduce((n, c) => n + c.lessons.filter((l) => done.includes(`${c.slug}/${l.slug}`)).length, 0);
   const solved = labs.filter((l) => done.includes(`lab/${l.id}`)).length;
@@ -94,7 +95,7 @@ export function ProgressPanel() {
                     {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : <span className="font-sans text-muted">not taken</span>}
                   </td>
                   <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
-                    {interviewFor(c.slug).filter((q) => done.includes(interviewId(c.slug, q.id))).length}/{interviewFor(c.slug).length}
+                    {c.interview.filter((q) => done.includes(interviewId(c.slug, q))).length}/{c.interview.length}
                   </td>
                 </tr>
               );

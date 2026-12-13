@@ -1,6 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import { BADGES, shift, streak } from "@/lib/badges";
+import { useCatalog } from "./CatalogProvider";
 import { today, useProgress } from "@/lib/progress";
 import { disableReminder, enableReminder, reminderOn } from "@/lib/reminder";
 
@@ -47,7 +48,8 @@ export function Achievements() {
   const s = streak(progress.days);
   const days = new Set(progress.days);
   const now = useSyncExternalStore(noop, today, () => ""); // dates only in the browser
-  const earned = BADGES.filter((b) => b.earned(progress)).length;
+  const cat = useCatalog();
+  const earned = BADGES.filter((b) => b.earned(progress, cat)).length;
 
   return (
     <>
@@ -84,7 +86,7 @@ export function Achievements() {
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {BADGES.map((b) => {
-            const got = b.earned(progress);
+            const got = b.earned(progress, cat);
             return (
               <li key={b.id} className={`flex items-center gap-3 rounded-lg p-3 ${got ? "card" : "border-[1.5px] border-dashed border-line"}`}>
                 <span className={`badge-mark h-12 w-12 text-sm ${got ? "" : "opacity-35 grayscale"}`} aria-hidden>

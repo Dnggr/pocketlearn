@@ -45,7 +45,7 @@ export default function LabsPage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {list.map((lab) => (
-                <LabCard key={lab.id} lab={lab} />
+                <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} />
               ))}
             </div>
           </section>

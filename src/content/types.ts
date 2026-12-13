@@ -97,3 +97,16 @@ export type InterviewQuestion = {
   trap?: string; // the usual weak or wrong answer, and why it falls short
   followUp?: { q: string; answer: string }; // what they might ask next
 };
+
+// The little the browser needs about every course: names and ids, none of the lesson text.
+// Built on the server (src/content/catalog.ts) and handed to client components through
+// CatalogProvider, so pages do not ship all the content to the phone.
+export type CatalogCourse = {
+  slug: string;
+  title: string;
+  lang: Lang;
+  summary: string;
+  lessons: { slug: string; title: string }[];
+  labs: { id: string; title: string }[];
+  interview: string[]; // question ids
+};

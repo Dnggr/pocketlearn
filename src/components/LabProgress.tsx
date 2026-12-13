@@ -1,9 +1,10 @@
 "use client";
-import { labs } from "@/content/labs";
+import { useCatalog } from "./CatalogProvider";
 import { useProgress } from "@/lib/progress";
 
 export function LabProgress() {
   const { done } = useProgress();
+  const labs = useCatalog().flatMap((c) => c.labs);
   const solved = labs.filter((l) => done.includes(`lab/${l.id}`)).length;
   return (
     <div className="mt-6 flex max-w-xl items-center gap-3">

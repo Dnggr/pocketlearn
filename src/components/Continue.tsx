@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { courses } from "@/content";
+import { useCatalog } from "./CatalogProvider";
 import { useProgress } from "@/lib/progress";
 
 // The first lesson not yet done, in the course the reader last worked on.
 export function ContinueButton() {
   const { done } = useProgress();
+  const courses = useCatalog();
   const started = courses.filter((c) => c.lessons.some((l) => done.includes(`${c.slug}/${l.slug}`)));
   for (const c of started.length ? started : courses) {
     const lesson = c.lessons.find((l) => !done.includes(`${c.slug}/${l.slug}`));

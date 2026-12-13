@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { interviewId } from "@/content/interviews";
+import { interviewId } from "@/content/ids";
 import type { InterviewQuestion } from "@/content/types";
 import { markDone, useProgress } from "@/lib/progress";
 import { Blocks } from "./Blocks";

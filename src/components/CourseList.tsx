@@ -1,19 +1,19 @@
 "use client";
 import Link from "next/link";
-import { courses } from "@/content";
-import { labsFor } from "@/content/labs";
 import { LANGS } from "@/lib/langs";
 import { useProgress } from "@/lib/progress";
 import { Badge } from "./Badge";
+import { useCatalog } from "./CatalogProvider";
 
 // The courses as an editor's file tree: each course is a folder, each lesson a file in it.
 export function CourseList({ compact = false }: { compact?: boolean }) {
   const { done } = useProgress();
+  const courses = useCatalog();
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-lg border-[1.5px] border-line bg-surface">
       {courses.map((c) => {
         const count = c.lessons.filter((l) => done.includes(`${c.slug}/${l.slug}`)).length;
-        const labs = labsFor(c.slug);
+        const labs = c.labs;
         const solved = labs.filter((l) => done.includes(`lab/${l.id}`)).length;
         return (
           <li key={c.slug}>

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Quiz } from "@/components/Quiz";
 import { courses, getCourse } from "@/content";
+import { interviewFor } from "@/content/interviews";
 import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => courses.map((c) => ({ course: c.slug }));
@@ -22,7 +23,7 @@ export default async function QuizPage({ params }: PageProps<"/learn/[course]/qu
   return (
     <div className="max-w-2xl">
       <h1 className="mb-8 text-4xl sm:text-5xl">{course.title} quiz</h1>
-      <Quiz slug={slug} questions={course.quiz} />
+      <Quiz slug={slug} questions={course.quiz} interview={interviewFor(slug).length > 0} />
     </div>
   );
 }

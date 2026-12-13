@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { interviewFor } from "@/content/interviews";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
 import { Burst } from "./Burst";
@@ -13,9 +12,11 @@ const PASS = 70;
 export function Quiz({
   slug,
   questions,
+  interview,
 }: {
   slug: string;
   questions: Question[];
+  interview: boolean; // the course has interview questions to go on to
 }) {
   const [index, setIndex] = useState(0);
   const [given, setGiven] = useState<number[]>([]);
@@ -50,7 +51,7 @@ export function Quiz({
           >
             Take the quiz again
           </button>
-          {percent >= PASS && interviewFor(slug).length > 0 ? (
+          {percent >= PASS && interview ? (
             <Link className="btn" href={`/learn/${slug}/interview`}>
               Try the interview questions
             </Link>

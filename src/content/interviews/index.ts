@@ -18,4 +18,4 @@ const all: Record<string, InterviewQuestion[]> = {
 };
 
 export const interviewFor = (course: string) => all[course] ?? [];
-export const interviewId = (course: string, id: string) => `interview/${course}/${id}`;
+export { interviewId } from "../ids";

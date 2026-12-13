@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BADGES, streak } from "@/lib/badges";
+import { useCatalog } from "./CatalogProvider";
 import { type Progress, readProgress } from "@/lib/progress";
 import { saveReminderState } from "@/lib/reminder";
 
@@ -10,6 +11,7 @@ let nextId = 0;
 // In-app notifications: a badge earned, a streak extended, a streak about to end.
 export function Toasts() {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const cat = useCatalog();
 
   useEffect(() => {
     const push = (t: Omit<Toast, "id">) => {
@@ -23,7 +25,7 @@ export function Toasts() {
       const s = streak(after.days);
       if (after.days.length > before.days.length && s.current > 1)
         push({ mark: `${s.current}d`, title: `${s.current}-day streak`, body: "You learned something today. Come back tomorrow to keep it going." });
-      for (const b of BADGES) if (b.earned(after) && !b.earned(before)) push({ mark: b.mark, title: `Badge earned: ${b.name}`, body: b.how });
+      for (const b of BADGES) if (b.earned(after, cat) && !b.earned(before, cat)) push({ mark: b.mark, title: `Badge earned: ${b.name}`, body: b.how });
     };
     window.addEventListener("earned", onEarned);
 
@@ -40,7 +42,7 @@ export function Toasts() {
       window.removeEventListener("earned", onEarned);
       window.removeEventListener("progress", onProgress);
     };
-  }, []);
+  }, [cat]);
 
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-20 z-40 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:items-end">

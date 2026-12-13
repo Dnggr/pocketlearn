@@ -1,48 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
-import { courses } from "@/content";
-import { interviewFor } from "@/content/interviews";
-import { labs } from "@/content/labs";
-import type { Block, Course } from "@/content/types";
+import type { Entry } from "@/lib/searchIndex";
 import { Badge } from "./Badge";
 import { CourseList } from "./CourseList";
-
-type Entry = { kind: "Lesson" | "Pocket Lab" | "Interview question"; course: Course; title: string; href: string; text: string };
-
-// Markup out, so "**loops**" matches "loops" and snippets read as plain text.
-const plain = (s: string) => s.replaceAll("**", "").replaceAll("`", "").replace(/\s+/g, " ");
-const blocksText = (blocks: Block[]) =>
-  blocks
-    .map((b) => (typeof b === "string" ? b : "code" in b ? b.code : "tip" in b ? b.tip : "real" in b ? b.real : ""))
-    .join(" ");
-
-function buildIndex(): Entry[] {
-  const course = (slug: string) => courses.find((c) => c.slug === slug)!;
-  return [
-    ...courses.flatMap((c) =>
-      c.lessons.map((l) => ({
-        kind: "Lesson" as const,
-        course: c,
-        title: l.title,
-        href: `/learn/${c.slug}/${l.slug}`,
-        text: plain([blocksText(l.body), l.make.task, ...(l.tricks ?? [])].join(" ")),
-      })),
-    ),
-    ...labs.map((l) => ({ kind: "Pocket Lab" as const, course: course(l.course), title: l.title, href: `/labs/${l.id}`, text: plain(blocksText(l.brief)) })),
-    ...courses.flatMap((c) =>
-      interviewFor(c.slug).map((q) => ({
-        kind: "Interview question" as const,
-        course: c,
-        title: plain(q.q),
-        href: `/learn/${c.slug}/interview`,
-        text: plain([q.code?.code ?? "", blocksText(q.answer)].join(" ")),
-      })),
-    ),
-  ];
-}
-
-const INDEX = buildIndex(); // the content is fixed, so once is enough
 
 // The words around the first match, so you can see why a result came up.
 function snippet(text: string, word: string) {
@@ -62,6 +23,10 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 export function CourseSearch() {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const [index, setIndex] = useState<Entry[] | null>(null);
+  const load = () => {
+    if (!index) import("@/lib/searchIndex").then((m) => setIndex(m.INDEX), () => {});
+  };
   const deferred = useDeferredValue(query);
   // "loops" should find "loop" too: a plural s is dropped (the shorter word still matches "loops").
   const words = useMemo(
@@ -76,7 +41,7 @@ export function CourseSearch() {
 
   const results = useMemo(() => {
     if (words.length === 0) return [];
-    return INDEX
+    return (index ?? [])
       .filter((e) => {
         const hay = `${e.title} ${e.course.title} ${e.text}`.toLowerCase();
         return words.every((w) => hay.includes(w));
@@ -84,7 +49,7 @@ export function CourseSearch() {
       .map((e) => ({ e, score: words.filter((w) => e.title.toLowerCase().includes(w)).length * 2 + words.filter((w) => e.course.title.toLowerCase() === w).length }))
       .sort((a, b) => b.score - a.score)
       .map(({ e }) => e);
-  }, [words]);
+  }, [words, index]);
 
   const kinds = ["Lesson", "Pocket Lab", "Interview question"] as const;
   return (
@@ -99,7 +64,8 @@ export function CourseSearch() {
             id="course-search"
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onFocus={load}
+            onChange={(e) => (load(), setQuery(e.target.value))}
             placeholder="for example: loops, pointers, JOIN, flexbox"
             autoComplete="off"
             enterKeyHint="search"
@@ -118,7 +84,9 @@ export function CourseSearch() {
       ) : (
         <div aria-live="polite">
           <p className="mb-4 text-muted">
-            {results.length === 0
+            {!index
+              ? "Searching..."
+              : results.length === 0
               ? `Nothing matches "${deferred.trim()}". Try one word, or a simpler one, like "loop" instead of "looping".`
               : `${results.length} ${results.length === 1 ? "match" : "matches"} for "${deferred.trim()}"`}
           </p>

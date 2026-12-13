@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { getCourse } from "@/content";
+import { useCatalog } from "./CatalogProvider";
 import { useProgress } from "@/lib/progress";
 
 // Not a lock: progress lives in this browser, so it only suggests finishing the lessons first.
 export function InterviewIntro({ slug }: { slug: string }) {
   const done = useProgress().done;
-  const course = getCourse(slug)!;
+  const course = useCatalog().find((c) => c.slug === slug)!;
   const n = course.lessons.filter((l) => done.includes(`${slug}/${l.slug}`)).length;
   if (n === course.lessons.length) return null;
   const next = course.lessons.find((l) => !done.includes(`${slug}/${l.slug}`))!;
