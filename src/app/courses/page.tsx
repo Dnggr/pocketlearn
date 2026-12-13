@@ -1,4 +1,4 @@
-import { CourseList } from "@/components/CourseList";
+import { CourseSearch } from "@/components/CourseSearch";
 
 export const metadata = {
   title: "Courses",
@@ -10,10 +10,10 @@ export default function CoursesPage() {
     <>
       <h1 className="text-4xl sm:text-6xl">Courses</h1>
       <p className="mt-4 mb-8 max-w-[60ch] text-xl">
-        One course per language PocketCode runs. Each has eight short lessons with something to try in every one, a quick check after each lesson, a
-        quiz at the end, and Pocket Labs to solve on your phone. New to coding? Start with Python.
+        One course per language PocketCode runs. Each has eight short lessons with something to try in every one, a Pocket Lab for each lesson to solve on
+        your phone, a quiz at the end, and interview practice. New to coding? Start with Python.
       </p>
-      <CourseList />
+      <CourseSearch />
     </>
   );
 }
