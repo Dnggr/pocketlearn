@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { POCKETCODE, SITE } from "@/lib/site";
 
 const isAndroid = () => /Android/i.test(navigator.userAgent);
-const useAndroid = () => useSyncExternalStore(() => () => {}, isAndroid, () => false);
+export const useAndroid = () => useSyncExternalStore(() => () => {}, isAndroid, () => false);
 
 // The app registers pocketcode://lab/<id>. In Chrome and Brave on Android an intent:// address
 // works more reliably than the bare scheme, and falls back to the install page when the app is

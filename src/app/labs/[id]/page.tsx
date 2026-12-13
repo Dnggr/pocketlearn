@@ -64,7 +64,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
           </p>
           <h1 className="mt-4 text-4xl sm:text-5xl">{lab.title}</h1>
         </header>
-        <LabResult id={lab.id} />
+        <LabResult id={lab.id} next={next && { id: next.id, title: next.title }} />
         <Blocks blocks={lab.brief} />
         <section>
           <h2 className="mb-3 text-3xl">Start from this</h2>

@@ -1,13 +1,17 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAccount } from "@/lib/account";
 import { markDone, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
+import { appLink, editorLink, useAndroid } from "./OpenInPocketCode";
 import { Burst } from "./Burst";
 
 // PocketCode sends people back to /labs/<id>?result=pass after every test passed there.
 // The site trusts that, as it trusts quiz answers: this is practice, not an exam.
-export function LabResult({ id }: { id: string }) {
+// Once solved, the next lab of the course is offered right here, opening straight in PocketCode.
+export function LabResult({ id, next }: { id: string; next?: { id: string; title: string } }) {
+  const android = useAndroid();
   const solved = useProgress().done.includes(`lab/${id}`);
   const account = useAccount();
   const [justNow, setJustNow] = useState(false);
@@ -34,6 +38,26 @@ export function LabResult({ id }: { id: string }) {
           <p>It is saved in this browser. Sign in to keep it on every device.</p>
           <SignInButton />
         </div>
+      )}
+      {next ? (
+        <div className="mt-4 space-y-2">
+          <p className="font-bold">Next lab: {next.title}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href={android ? appLink(next.id) : editorLink(next.id)} className="btn whitespace-normal">
+              ▶ Open in PocketCode
+            </a>
+            <Link href={`/labs/${next.id}`} className="font-bold underline">
+              Read it first
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-4">
+          That was the last lab in this course.{" "}
+          <Link href="/labs" className="font-bold underline">
+            All Pocket Labs
+          </Link>
+        </p>
       )}
     </div>
   );
