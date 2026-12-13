@@ -39,6 +39,10 @@ function AccountCard() {
       <button className="btn btn-quiet" onClick={() => signOut()}>
         Sign out
       </button>
+      <p className="w-full text-base text-muted">
+        Signing out clears your progress from this browser, so the next person on this device starts fresh. It stays on your account: sign in again
+        to get it back.
+      </p>
     </div>
   );
 }

@@ -39,3 +39,14 @@ npm run dev
 ```
 
 Firestore rules: `npx firebase-tools deploy --only firestore:rules`.
+
+To test sign-in and sync without touching the real project, run the Firebase emulators (Auth on
+port 9099, Firestore on 8181) and build against them. Their sign-in page lets you make fake Google
+accounts:
+
+```bash
+npx firebase-tools emulators:start --only auth,firestore --project demo-pocketlearn
+NEXT_PUBLIC_FIREBASE_EMULATORS=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-pocketlearn \
+  NEXT_PUBLIC_FIREBASE_API_KEY=fake NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost NEXT_PUBLIC_FIREBASE_APP_ID=fake \
+  npm run build && npm start
+```

@@ -22,7 +22,28 @@ const set = (next: Account) => {
   listeners.forEach((l) => l());
 };
 
+// Whose progress this browser holds. On a shared phone or computer the next person must not
+// inherit it: it is cleared on sign-out (it is safe in the account), and a different account
+// signing in starts from nothing. Progress made before anyone signed in has no owner and is kept.
+const OWNER = "pocketlearn-owner";
+const owner = () => {
+  try {
+    return localStorage.getItem(OWNER);
+  } catch {
+    return null;
+  }
+};
+const setOwner = (uid: string | null) => {
+  try {
+    if (uid) localStorage.setItem(OWNER, uid);
+    else localStorage.removeItem(OWNER);
+  } catch {
+    // storage blocked: nothing was kept to leak either
+  }
+};
+
 let started = false;
+let flush: (() => Promise<void>) | null = null;
 let stopRemote: Unsubscribe | null = null;
 let stopLocal: (() => void) | null = null;
 
@@ -39,15 +60,28 @@ export async function startAccount() {
   const { auth, store } = await modules();
   const a = auth.getAuth(app);
   const db = store.getFirestore(app);
+  // Local testing only (README): a build made with NEXT_PUBLIC_FIREBASE_EMULATORS=1 uses the Firebase
+  // emulators, with their fake Google sign-in, instead of the real project.
+  if (process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === "1") {
+    auth.connectAuthEmulator(a, "http://127.0.0.1:9099", { disableWarnings: true });
+    store.connectFirestoreEmulator(db, "127.0.0.1", 8181);
+  }
 
   auth.onAuthStateChanged(a, (user) => {
     stopRemote?.();
     stopLocal?.();
     stopRemote = stopLocal = null;
+    flush = null;
     if (!user) {
+      if (owner()) {
+        replaceProgress({});
+        setOwner(null);
+      }
       set({ state: "out" });
       return;
     }
+    if (owner() && owner() !== user.uid) replaceProgress({});
+    setOwner(user.uid);
     const base = { state: "in" as const, uid: user.uid, name: user.displayName ?? user.email ?? "You", email: user.email ?? "", photo: user.photoURL };
     set({ ...base, synced: false });
     const ref = store.doc(db, "users", user.uid);
@@ -55,9 +89,13 @@ export async function startAccount() {
 
     const save = (p: Progress) => {
       lastSaved = p;
-      store
-        .setDoc(ref, { progress: p, name: base.name, updated: store.serverTimestamp() }, { merge: true })
+      return store
+        .setDoc(ref, { progress: p, name: base.name.slice(0, 100), updated: store.serverTimestamp() }, { merge: true })
         .catch(() => set({ ...base, synced: false }));
+    };
+    flush = async () => {
+      const p = readProgress();
+      if (!lastSaved || !same(p, lastSaved)) await save(p);
     };
 
     // Another device saved: fold it into this browser. This browser has more: save the union.
@@ -92,6 +130,10 @@ export async function startAccount() {
 
 export async function signIn() {
   if (!firebaseReady) return;
+  if (inAppBrowser()) {
+    set({ state: "out", error: "Google sign-in does not work inside this app's browser. Open PocketLearn in Chrome (menu, then Open in browser) and sign in there." });
+    return;
+  }
   const { auth } = await modules();
   const provider = new auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
@@ -114,8 +156,14 @@ export async function signIn() {
 export async function signOut() {
   if (!firebaseReady) return;
   const { auth } = await modules();
+  await Promise.race([flush?.(), new Promise((r) => setTimeout(r, 3000))]); // save the last tick first, but never hang
   await auth.signOut(auth.getAuth(firebaseApp()!));
 }
+
+// Google refuses to sign in inside apps' built-in browsers (Messenger, Facebook, Instagram...),
+// with a confusing "disallowed_useragent" page. Say so before trying.
+export const inAppBrowser = () =>
+  typeof navigator !== "undefined" && /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|TikTok|Snapchat|; wv\)/i.test(navigator.userAgent);
 
 export function useAccount() {
   return useSyncExternalStore(

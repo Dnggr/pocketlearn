@@ -2,20 +2,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // One document per person: users/{uid} = { progress: { done: [...], quiz: {...}, days: [...] }, name, updated }.
-    // Only its owner, signed in with Google, can read or write it. Nothing else is readable.
+    // Only its owner, signed in with Google, can read, write or delete it. Nothing else is readable.
+    // Rules cannot look inside every list item, so the site cleans what it reads (src/lib/progress.ts);
+    // these checks keep the shape and size of what can be stored.
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validRecord(d) {
+      return d.keys().hasOnly(['progress', 'name', 'updated'])
+        && d.name is string && d.name.size() <= 100
+        && d.updated == request.time
+        && d.progress is map
+        && d.progress.keys().hasOnly(['done', 'quiz', 'days'])
+        && d.progress.done is list && d.progress.done.size() <= 2000
+        && d.progress.quiz is map && d.progress.quiz.size() <= 100
+        && (!('days' in d.progress) || (d.progress.days is list && d.progress.days.size() <= 400));
+    }
     match /users/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null
-        && request.auth.uid == uid
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
         && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.resource.data.keys().hasOnly(['progress', 'name', 'updated'])
-        && request.resource.data.progress is map
-        && request.resource.data.progress.done is list
-        && request.resource.data.progress.done.size() <= 2000
-        && request.resource.data.progress.quiz is map
-        && request.resource.data.progress.quiz.size() <= 100
-        && (!('days' in request.resource.data.progress)
-            || (request.resource.data.progress.days is list && request.resource.data.progress.days.size() <= 400));
+        && validRecord(request.resource.data);
     }
   }
 }

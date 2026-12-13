@@ -50,7 +50,7 @@ const JOURNEY = [
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseData).replaceAll("<", "\\u003c") }} />
       <section className="grid items-end gap-8 md:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
         <HelloEditor />
         <div>
