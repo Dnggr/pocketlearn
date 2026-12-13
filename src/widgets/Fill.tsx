@@ -50,7 +50,7 @@ export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
         )}
       </div>
       <p role="status" className="min-h-[1.5em]">
-        {checked && (allOk ? <><strong>Spot on.</strong> {w.why}</> : <><strong>Not quite.</strong> The gaps outlined in brown need another look.</>)}
+        {checked && (allOk ? <><strong>Spot on.</strong> {w.why}</> : <><strong>Not quite.</strong> The gaps outlined in red need another look.</>)}
       </p>
     </div>
   );

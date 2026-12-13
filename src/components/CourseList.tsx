@@ -22,7 +22,9 @@ export function CourseList({ compact = false }: { compact?: boolean }) {
                 <span className="w-3 font-mono text-muted transition-transform group-open:rotate-90" aria-hidden>
                   ›
                 </span>
-                <Badge course={c} />
+                <span className="flex w-14 flex-none">
+                  <Badge course={c} />
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-xl">{c.title}</span>
                   {!compact && <span className="block text-base text-muted">{c.summary}</span>}
@@ -46,7 +48,7 @@ export function CourseList({ compact = false }: { compact?: boolean }) {
                       <span className="text-muted select-none" aria-hidden>
                         {i === c.lessons.length - 1 ? "└─" : "├─"}
                       </span>
-                      <Link href={`/learn/${c.slug}/${l.slug}`} className="flex-1 py-1 hover:text-pair-blue hover:underline">
+                      <Link href={`/learn/${c.slug}/${l.slug}`} className="py-1 hover:text-pair-blue hover:underline">
                         {l.slug}
                         <span className="text-muted">{LANGS[c.lang].ext}</span>
                       </Link>

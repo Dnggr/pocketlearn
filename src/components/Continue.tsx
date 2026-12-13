@@ -11,13 +11,13 @@ export function ContinueButton() {
     const lesson = c.lessons.find((l) => !done.includes(`${c.slug}/${l.slug}`));
     if (lesson)
       return (
-        <Link href={`/learn/${c.slug}/${lesson.slug}`} className="btn text-lg">
+        <Link href={`/learn/${c.slug}/${lesson.slug}`} className="btn text-lg whitespace-normal">
           {started.length ? `Continue: ${c.title}, ${lesson.title}` : "Start with Python"}
         </Link>
       );
   }
   return (
-    <Link href="/labs" className="btn text-lg">
+    <Link href="/labs" className="btn text-lg whitespace-normal">
       Every lesson done. On to the labs
     </Link>
   );

@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Question } from "@/content/types";
+import { shuffled } from "@/lib/shuffle";
 import { Rich } from "./Rich";
 
 // retry: a wrong pick hides the answer and offers another go (lesson checks).
@@ -15,6 +16,7 @@ export function QuestionCard({
   retry?: boolean;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
+  const order = useMemo(() => shuffled(question.options), [question.options]);
   const correct = picked === question.answer;
   const reveal = picked !== null && (correct || !retry);
 
@@ -24,7 +26,8 @@ export function QuestionCard({
         <Rich text={question.q} />
       </p>
       <div className="mt-3 grid gap-2">
-        {question.options.map((option, i) => {
+        {order.map((i) => {
+          const option = question.options[i];
           let border = "border-line";
           if (reveal && i === question.answer) border = "border-pair-green bg-pair-green/10 pop";
           else if (picked === i) border = "border-pair-brown shake";

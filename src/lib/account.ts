@@ -14,7 +14,8 @@ export type Account =
   | { state: "out"; error?: string }
   | { state: "in"; uid: string; name: string; email: string; photo: string | null; synced: boolean };
 
-let account: Account = firebaseReady ? { state: "loading" } : { state: "off" };
+const initial: Account = firebaseReady ? { state: "loading" } : { state: "off" };
+let account: Account = initial;
 const listeners = new Set<() => void>();
 const set = (next: Account) => {
   account = next;
@@ -123,6 +124,6 @@ export function useAccount() {
       return () => listeners.delete(cb);
     },
     () => account,
-    () => (firebaseReady ? ({ state: "loading" } as Account) : ({ state: "off" } as Account)),
+    () => initial,
   );
 }

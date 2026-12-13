@@ -50,7 +50,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
 
   return (
     <div className="grid gap-10 md:grid-cols-[15rem_1fr]">
-      <nav aria-label="Lessons in this course" className="text-base md:sticky md:top-24 md:self-start">
+      <nav aria-label="Lessons in this course" className="order-last text-base md:order-none md:sticky md:top-24 md:self-start">
         <Link href={`/learn/${slug}`} className="mb-1 block font-mono font-bold hover:underline">
           {slug}/
         </Link>
@@ -60,7 +60,10 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
       <article className="max-w-3xl min-w-0 space-y-10">
         <header>
           <p className="text-base text-muted">
-            Lesson {index + 1} of {course.lessons.length}
+            Lesson {index + 1} of {course.lessons.length} in{" "}
+            <Link href={`/learn/${slug}`} className="underline underline-offset-4 hover:text-ink">
+              {course.title}
+            </Link>
           </p>
           <h1 className="mb-4 text-4xl sm:text-5xl">{lesson.title}</h1>
           <ol className="flex flex-wrap gap-1.5 font-mono text-sm" aria-label="The steps of this lesson">

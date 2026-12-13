@@ -1,21 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Widget } from "@/content/types";
-
-// The same shuffle on the server and in the browser, so the page never jumps after loading.
-function shuffled(lines: string[]) {
-  let seed = [...lines.join("\n")].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  const rand = () => ((seed = (seed * 1103515245 + 12345) >>> 0) % 1000) / 1000;
-  const idx = lines.map((_, i) => i);
-  for (let round = 0; round < 5; round++) {
-    for (let i = idx.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [idx[i], idx[j]] = [idx[j], idx[i]];
-    }
-    if (idx.some((v, i) => v !== i)) break;
-  }
-  return idx;
-}
+import { shuffled } from "@/lib/shuffle";
 
 export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
   const pool = useMemo(() => shuffled(w.lines), [w.lines]);
@@ -35,7 +21,7 @@ export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
           {chosen.map((line, i) => (
             <li key={line}>
               <button
-                className={`w-full cursor-pointer rounded px-2 py-1 text-left whitespace-pre hover:bg-[#2a3a52] ${checked && w.lines[line] !== w.lines[i] ? "bg-pair-brown/40" : ""}`}
+                className={`w-full cursor-pointer rounded px-2 py-1 text-left break-words whitespace-pre-wrap hover:bg-[#2a3a52] ${checked && w.lines[line] !== w.lines[i] ? "bg-pair-brown/40" : ""}`}
                 onClick={() => {
                   setChosen(chosen.filter((c) => c !== line));
                   setChecked(false);
@@ -55,7 +41,7 @@ export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
           .map((line) => (
             <button
               key={line}
-              className="cursor-pointer rounded-lg border-2 border-line bg-surface px-3 py-1.5 text-left font-mono text-[0.95rem] whitespace-pre transition-transform hover:translate-x-1 hover:border-ink"
+              className="cursor-pointer rounded-lg border-2 border-line bg-surface px-3 py-1.5 text-left font-mono text-[0.95rem] break-words whitespace-pre-wrap transition-transform hover:translate-x-1 hover:border-ink"
               onClick={() => {
                 setChosen([...chosen, line]);
                 setChecked(false);

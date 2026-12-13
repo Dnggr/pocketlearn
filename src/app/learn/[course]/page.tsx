@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
 import { LabCard } from "@/components/LabCard";
 import { LessonList } from "@/components/LessonList";
+import { Rich } from "@/components/Rich";
 import { courses, getCourse } from "@/content";
 import { labsFor } from "@/content/labs";
 import { SITE } from "@/lib/site";
@@ -50,7 +51,9 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
       <h2 className="mt-12 mb-4 text-3xl">Tips worth keeping</h2>
       <ul className="list-disc space-y-3 pl-6">
         {course.tips.map((tip) => (
-          <li key={tip}>{tip}</li>
+          <li key={tip}>
+            <Rich text={tip} />
+          </li>
         ))}
       </ul>
     </div>

@@ -17,6 +17,7 @@ const links = [
 export function Nav() {
   const path = usePathname();
   const theme = useTheme();
+  const other = themes.find((t) => t.id !== theme)!;
   const done = useProgress().done.filter((id) => lessonIds.includes(id)).length;
   const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/courses" && path.startsWith("/learn")));
 
@@ -40,19 +41,13 @@ export function Nav() {
           ))}
         </nav>
         <span className="order-2 flex items-center gap-3 sm:order-3">
-          <span className="flex items-center gap-2 sm:gap-1.5" role="group" aria-label="Theme">
-            {themes.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTheme(t.id)}
-                aria-pressed={theme === t.id}
-                aria-label={`${t.name} theme`}
-                title={`${t.name} theme`}
-                className={`h-7 w-7 cursor-pointer rounded-full border-2 border-ink transition-transform hover:scale-125 sm:h-6 sm:w-6 ${theme === t.id ? "outline-2 outline-offset-2 outline-pair-orange" : ""}`}
-                style={{ background: `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)` }}
-              />
-            ))}
-          </span>
+          <button
+            onClick={() => setTheme(other.id)}
+            aria-label={`Switch to the ${other.name} theme`}
+            title={`Switch to the ${other.name} theme`}
+            className="h-7 w-7 cursor-pointer rounded-full border-2 border-ink transition-transform hover:scale-110 sm:h-6 sm:w-6"
+            style={{ background: `linear-gradient(135deg, ${other.colors[0]} 50%, ${other.colors[1]} 50%)` }}
+          />
           <AccountButton />
         </span>
       </div>

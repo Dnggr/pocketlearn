@@ -29,7 +29,7 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
     </li>
   );
   return (
-    <ol className="font-mono text-[0.95rem]">
+    <ol className="max-w-xs font-mono text-[0.95rem]">
       {course.lessons.map((l) =>
         row(`/learn/${slug}/${l.slug}`, `${l.slug}${LANGS[course.lang].ext}`, progress.done.includes(`${slug}/${l.slug}`), l.slug === current, false),
       )}

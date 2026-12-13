@@ -28,7 +28,7 @@ function TestRow({ test }: { test: LabTest }) {
   return (
     <li className="rounded-lg border-2 border-line bg-surface p-3">
       <p className="font-bold">{test.name}</p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 [&>*]:min-w-0">
         <div>
           <p className="text-sm text-muted">{"query" in test ? "PocketCode runs" : "Input"}</p>
           <pre className="mt-1 overflow-x-auto rounded bg-panel p-2 font-mono text-sm">{input}</pre>

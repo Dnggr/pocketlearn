@@ -1,20 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Widget } from "@/content/types";
 import { Code } from "@/components/Code";
 import { Rich } from "@/components/Rich";
+import { shuffled } from "@/lib/shuffle";
 
 // PRIMM's first two steps: commit to a prediction, then run the program and compare.
 export function Predict({ w }: { w: Extract<Widget, { kind: "predict" }> }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [ran, setRan] = useState(false);
+  const order = useMemo(() => shuffled(w.options), [w.options]);
   const right = picked === w.answer;
   return (
     <div className="card space-y-4 p-4 sm:p-5">
       <Code code={w.code} lang={w.lang} copy={false} />
       <p className="font-bold">What will it print? Decide before you run it.</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        {w.options.map((option, i) => {
+        {order.map((i) => {
+          const option = w.options[i];
           let tone = "border-line";
           if (ran && i === w.answer) tone = "border-pair-green bg-pair-green/10";
           else if (picked === i) tone = ran ? "border-pair-brown" : "border-pair-blue bg-pair-blue/10";

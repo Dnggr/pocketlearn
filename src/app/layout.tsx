@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Recursive } from "next/font/google";
+import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { Nav } from "@/components/Nav";
 import { SITE } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-// Recursive was drawn for code and interfaces: its MONO and CASL axes give the code, the headings
-// and the body text from one family.
-const recursive = Recursive({ variable: "--font-recursive", subsets: ["latin"], axes: ["CASL", "MONO"] });
+// Plex Sans for reading, JetBrains Mono for code: both drawn for screens, plain at small sizes.
+const sans = IBM_Plex_Sans({ variable: "--font-sans-face", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -22,14 +22,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${recursive.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <a href="#main" className="sr-only z-30 rounded-md bg-ink px-4 py-2 font-bold text-on-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+          Skip to content
+        </a>
         <AccountSync />
         <Nav />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">{children}</main>
         <footer className="border-t border-line px-5 py-6 text-center font-mono text-sm text-muted">
           <Link className="underline underline-offset-4" href="/progress">
             Your progress: saved in this browser, and on your account when you sign in.

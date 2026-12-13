@@ -54,32 +54,46 @@ export function ProgressPanel() {
       <AccountCard />
       <section>
         <p className="text-xl">
-          <strong className="font-mono text-3xl">{lessonsDone}</strong> of {total} lessons and <strong className="font-mono text-3xl">{solved}</strong> of{" "}
+          <strong className="text-3xl">{lessonsDone}</strong> of {total} lessons and <strong className="text-3xl">{solved}</strong> of{" "}
           {labs.length} Pocket Labs done.
         </p>
-        <ul className="mt-5 space-y-1.5">
-          {courses.map((c) => {
-            const n = c.lessons.filter((l) => done.includes(`${c.slug}/${l.slug}`)).length;
-            const cl = labs.filter((l) => l.course === c.slug);
-            return (
-              <li key={c.slug} className="flex items-center gap-3 text-base">
-                <span className={`led ${n === c.lessons.length ? "led-on" : ""}`} aria-hidden />
-                <Link href={`/learn/${c.slug}`} className="flex-1 underline-offset-4 hover:underline">
-                  {c.title}
-                </Link>
-                <span className="font-mono text-muted" title="lessons">
-                  {n}/{c.lessons.length}
-                </span>
-                <span className="w-16 text-right font-mono text-muted" title="labs">
-                  {cl.filter((l) => done.includes(`lab/${l.id}`)).length}/{cl.length} labs
-                </span>
-                <span className="w-12 text-right font-mono text-muted" title="best quiz score">
-                  {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : "--"}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <table className="mt-5 w-full max-w-2xl text-base">
+          <thead>
+            <tr className="border-b-[1.5px] border-line text-left text-sm text-muted">
+              <th className="py-2 font-normal">Course</th>
+              <th className="py-2 text-right font-normal">Lessons</th>
+              <th className="py-2 text-right font-normal">Labs</th>
+              <th className="py-2 text-right font-normal">Best quiz</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {courses.map((c) => {
+              const n = c.lessons.filter((l) => done.includes(`${c.slug}/${l.slug}`)).length;
+              const cl = labs.filter((l) => l.course === c.slug);
+              return (
+                <tr key={c.slug}>
+                  <td className="py-2">
+                    <span className="flex items-center gap-3">
+                      <span className={`led ${n === c.lessons.length ? "led-on" : ""}`} aria-hidden />
+                      <Link href={`/learn/${c.slug}`} className="underline-offset-4 hover:underline">
+                        {c.title}
+                      </Link>
+                    </span>
+                  </td>
+                  <td className="py-2 text-right font-mono whitespace-nowrap">
+                    {n}/{c.lessons.length}
+                  </td>
+                  <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
+                    {cl.filter((l) => done.includes(`lab/${l.id}`)).length}/{cl.length}
+                  </td>
+                  <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
+                    {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : <span className="font-sans text-muted">not taken</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </section>
       <section>
         <h2 className="text-3xl">Start again</h2>

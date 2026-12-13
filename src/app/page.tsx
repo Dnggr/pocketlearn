@@ -23,6 +23,22 @@ const courseData = {
 
 const demo = courses[0].lessons.find((l) => l.slug === "variables")?.investigate;
 
+// How much of the program is the learner's at each PRIMM step: g is given code, y is code you
+// write, s is the line being stepped through.
+const OWNED: Record<(typeof STAGES)[number]["id"], string> = { predict: "gggg", run: "gggg", investigate: "gsgg", modify: "gygy", make: "yyyy" };
+const WIDTHS = ["70%", "90%", "50%", "78%"];
+
+function MiniEditor({ lines, output }: { lines: string; output: boolean }) {
+  return (
+    <div className="w-24 flex-none space-y-1.5 self-start rounded-md bg-[var(--code-bg)] p-2.5 lg:w-full" aria-hidden>
+      {[...lines].map((kind, i) => (
+        <div key={i} className={`h-1.5 rounded-full ${kind === "y" ? "bg-pair-orange" : kind === "s" ? "bg-[#82aaff]" : "bg-white/20"}`} style={{ width: WIDTHS[i] }} />
+      ))}
+      <div className={`mt-2.5 h-1.5 w-2/5 rounded-full ${output ? "bg-pair-green" : "bg-transparent"}`} />
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -60,17 +76,24 @@ export default function Home() {
           Lessons follow <strong>PRIMM</strong>, a method made for teaching programming. You read and run code before you write it, and take a
           little more of it into your own hands at each step.
         </p>
-        <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-6 divide-y-[1.5px] divide-line rounded-lg border-[1.5px] border-line bg-surface lg:grid lg:grid-cols-5 lg:divide-x-[1.5px] lg:divide-y-0">
           {STAGES.map((stage, i) => (
-            <li key={stage.id} className="rounded-lg border-[1.5px] border-line bg-surface p-4">
-              <p className="font-display text-2xl">
-                <span className="mr-2 font-mono text-lg text-pair-blue">{i + 1}</span>
-                {stage.name}
-              </p>
-              <p className="mt-2 text-base">{stage.why}</p>
+            <li key={stage.id} className="flex gap-4 p-4 lg:flex-col">
+              <MiniEditor lines={OWNED[stage.id]} output={stage.id === "run"} />
+              <div>
+                <p className="font-display text-2xl">
+                  <span className="mr-2 font-mono text-lg text-pair-blue">{i + 1}</span>
+                  {stage.name}
+                </p>
+                <p className="mt-2 text-base">{stage.why}</p>
+              </div>
             </li>
           ))}
         </ol>
+        <p className="mt-3 flex items-center gap-2 text-base text-muted">
+          <span className="inline-block h-2 w-6 rounded-full bg-pair-orange" aria-hidden />
+          Code you write
+        </p>
         <p className="mt-6 max-w-[62ch]">
           The last step happens on your phone. {labs.length} Pocket Labs open in PocketCode, which runs the tests and tells PocketLearn when you
           pass.
