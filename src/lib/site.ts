@@ -3,7 +3,7 @@ export const SITE = {
   name: "PocketLearn",
   tagline: "Learn to code on your phone",
   description:
-    "Free, hands-on lessons in the fundamentals of Python, JavaScript, C, C++, SQL, Shell and HTML, with Pocket Labs you solve in the PocketCode editor on your phone and practice for junior developer interviews.",
+    "Free, hands-on lessons in the fundamentals of Python, JavaScript, C, C++, SQL, Shell and HTML, with Pocket Labs you solve in the PocketCode editor on your phone, plus practice for junior developer interviews.",
 };
 
 // PocketCode, the phone editor the Pocket Labs open in.

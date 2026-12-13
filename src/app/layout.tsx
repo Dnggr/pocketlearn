@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { Nav } from "@/components/Nav";
+import { OfflinePages } from "@/components/OfflinePages";
 import { Toasts } from "@/components/Toasts";
 import { SITE } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -41,6 +43,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <div className="h-16 sm:hidden" aria-hidden />
         <Toasts />
+        <Suspense>
+          <OfflinePages />
+        </Suspense>
       </body>
     </html>
   );

@@ -79,7 +79,7 @@ export const cppInterview: InterviewQuestion[] = [
     listen: ["`<=` makes the loop run 4 times, for i = 0 to 3", "The vector has items 0, 1 and 2 only, so `v[3]` is past the end", "That is **undefined behaviour**: it may crash or give a wrong answer", "Fix: `i < v.size()`, or a range-for"],
     answer: [
       "It is an **off-by-one** error. The vector has three items, numbered 0, 1 and 2, but `i <= 3` also runs the loop with i at 3, and `v[3]` reads past the end.",
-      "C++ does not check `[]`, so this is **undefined behaviour**: the program might crash, print a wrong total, or seem to work. When I tried it, one build stopped with an error and an optimised build printed 27 as if nothing was wrong, which is the worst case because the bug hides.",
+      "C++ does not check `[]`, so this is **undefined behaviour**: the program might crash, print a wrong total, or seem to work. Seeming to work is the worst case, because the bug hides until another compiler or another day.",
       "The fix is `i < v.size()`, so the loop follows the vector's real size. Better still, a range-for has no counter to get wrong:",
       { code: 'for (int x : v) {\n    total += x;\n}', lang: "cpp" },
     ],
