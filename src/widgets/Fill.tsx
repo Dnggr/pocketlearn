@@ -1,0 +1,57 @@
+"use client";
+import { useState } from "react";
+import type { Widget } from "@/content/types";
+
+const norm = (s: string) => s.trim().replace(/\s+/g, " ");
+
+export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
+  const [values, setValues] = useState<string[]>(w.answers.map(() => ""));
+  const [checked, setChecked] = useState(false);
+  const ok = (i: number) => w.answers[i].some((a) => norm(a) === norm(values[i]));
+  const allOk = w.answers.every((_, i) => ok(i));
+  const parts = w.code.split(/(\[\[\d+\]\])/);
+
+  return (
+    <div className="visual card space-y-4 p-4 sm:p-5">
+      <p className="font-display text-xl font-bold">Fill the gaps</p>
+      <p>{w.prompt}</p>
+      <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] p-3 font-mono text-[0.95rem] leading-loose whitespace-pre text-[var(--code-ink)]">
+        {parts.map((part, k) => {
+          const m = /^\[\[(\d+)\]\]$/.exec(part);
+          if (!m) return <span key={k}>{part}</span>;
+          const i = Number(m[1]);
+          const width = Math.max(3, ...w.answers[i].map((a) => a.length)) + 1;
+          return (
+            <input
+              key={k}
+              aria-label={`Gap ${i + 1}`}
+              value={values[i]}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(e) => {
+                setValues(values.map((v, j) => (j === i ? e.target.value : v)));
+                setChecked(false);
+              }}
+              style={{ width: `${width}ch` }}
+              className={`mx-0.5 rounded border-2 bg-[#1a2536] px-1 text-center font-mono text-[#ffd166] outline-none focus:border-[#e8731a] ${checked ? (ok(i) ? "border-pair-green" : "border-pair-brown shake") : "border-[#6b7d96]"}`}
+            />
+          );
+        })}
+      </pre>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="btn" disabled={values.some((v) => !v.trim())} onClick={() => setChecked(true)}>
+          Check
+        </button>
+        {checked && !allOk && (
+          <button className="btn btn-quiet" onClick={() => (setValues(w.answers.map((a) => a[0])), setChecked(true))}>
+            Show me
+          </button>
+        )}
+      </div>
+      <p role="status" className="min-h-[1.5em]">
+        {checked && (allOk ? <><strong>Spot on.</strong> {w.why}</> : <><strong>Not quite.</strong> The gaps outlined in brown need another look.</>)}
+      </p>
+    </div>
+  );
+}

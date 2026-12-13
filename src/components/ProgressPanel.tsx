@@ -1,0 +1,105 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { courses } from "@/content";
+import { labs } from "@/content/labs";
+import { signOut, useAccount } from "@/lib/account";
+import { replaceProgress, useProgress } from "@/lib/progress";
+import { SignInButton } from "./AccountButton";
+
+function AccountCard() {
+  const account = useAccount();
+  if (account.state === "off")
+    return <p className="card p-5">Accounts are not switched on for this copy of PocketLearn, so progress stays in this browser.</p>;
+  if (account.state === "loading") return <p className="card p-5 text-muted">Checking your account...</p>;
+  if (account.state === "out")
+    return (
+      <div className="card space-y-3 p-5">
+        <h2 className="text-2xl">Keep your progress everywhere</h2>
+        <p>Right now it is saved in this browser only. Sign in with Google and it is kept on your account, the same on your phone and your laptop.</p>
+        <SignInButton />
+        {account.error && <p className="font-bold text-warn">{account.error}</p>}
+      </div>
+    );
+  return (
+    <div className="card flex flex-wrap items-center gap-4 p-5">
+      {account.photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={account.photo} alt="" width={56} height={56} referrerPolicy="no-referrer" className="h-14 w-14 rounded-full border-2 border-ink" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-2xl font-bold">{account.name}</p>
+        <p className="text-muted">{account.email}</p>
+        <p className="mt-1 flex items-center gap-2 text-base">
+          <span className={`led ${account.synced ? "led-on" : "led-blink"}`} aria-hidden />
+          {account.synced ? "Progress saved to your account" : "Connecting to your account..."}
+        </p>
+      </div>
+      <button className="btn btn-quiet" onClick={() => signOut()}>
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+export function ProgressPanel() {
+  const { done, quiz } = useProgress();
+  const [confirming, setConfirming] = useState(false);
+  const total = courses.reduce((n, c) => n + c.lessons.length, 0);
+  const lessonsDone = courses.reduce((n, c) => n + c.lessons.filter((l) => done.includes(`${c.slug}/${l.slug}`)).length, 0);
+  const solved = labs.filter((l) => done.includes(`lab/${l.id}`)).length;
+
+  return (
+    <div className="max-w-2xl space-y-10">
+      <AccountCard />
+      <section>
+        <p className="text-xl">
+          <strong className="font-mono text-3xl">{lessonsDone}</strong> of {total} lessons and <strong className="font-mono text-3xl">{solved}</strong> of{" "}
+          {labs.length} Pocket Labs done.
+        </p>
+        <ul className="mt-5 space-y-1.5">
+          {courses.map((c) => {
+            const n = c.lessons.filter((l) => done.includes(`${c.slug}/${l.slug}`)).length;
+            const cl = labs.filter((l) => l.course === c.slug);
+            return (
+              <li key={c.slug} className="flex items-center gap-3 text-base">
+                <span className={`led ${n === c.lessons.length ? "led-on" : ""}`} aria-hidden />
+                <Link href={`/learn/${c.slug}`} className="flex-1 underline-offset-4 hover:underline">
+                  {c.title}
+                </Link>
+                <span className="font-mono text-muted" title="lessons">
+                  {n}/{c.lessons.length}
+                </span>
+                <span className="w-16 text-right font-mono text-muted" title="labs">
+                  {cl.filter((l) => done.includes(`lab/${l.id}`)).length}/{cl.length} labs
+                </span>
+                <span className="w-12 text-right font-mono text-muted" title="best quiz score">
+                  {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : "--"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section>
+        <h2 className="text-3xl">Start again</h2>
+        <p className="mt-2 max-w-[60ch]">This clears every tick and quiz score here and, when you are signed in, on your account. It cannot be undone.</p>
+        {!confirming ? (
+          <button className="btn btn-quiet mt-3" onClick={() => setConfirming(true)}>
+            Clear my progress
+          </button>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <strong>Clear everything?</strong>
+            <button className="btn" onClick={() => (replaceProgress({}), setConfirming(false))}>
+              Yes, clear it
+            </button>
+            <button className="btn btn-quiet" onClick={() => setConfirming(false)}>
+              Keep it
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,91 @@
+import type { Lab } from "../types";
+
+export const cppLabs: Lab[] = [
+  {
+    id: "cpp-greeting",
+    course: "cpp",
+    title: "Say hello",
+    level: 1,
+    brief: [
+      "Write a program that reads a name and greets that person.",
+      "The program reads **one line**: a name, which may contain spaces. It prints `Hello, <name>!` on one line.",
+      { code: "Input:   Juan dela Cruz\nOutput:  Hello, Juan dela Cruz!", lang: "cpp" },
+      { tip: "Do not print a prompt like \"Your name:\". The check compares every character the program prints. Use `std::getline(std::cin, name);` so the whole line is read, spaces and all." },
+    ],
+    file: "greeting.cpp",
+    starter: '#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    std::getline(std::cin, name);\n    // print Hello, name!\n\n    return 0;\n}\n',
+    tests: [
+      { name: "Mika", stdin: "Mika\n", stdout: "Hello, Mika!" },
+      { name: "a name with spaces", stdin: "Juan dela Cruz\n", stdout: "Hello, Juan dela Cruz!" },
+    ],
+    hints: ['Chain the pieces with <<: std::cout << "Hello, " << name << "!\\n";', "If only the first word appears, you used std::cin >> name. Read the line with std::getline instead."],
+    solution: '#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    std::getline(std::cin, name);\n    std::cout << "Hello, " << name << "!\\n";\n    return 0;\n}\n',
+  },
+  {
+    id: "cpp-bigger",
+    course: "cpp",
+    title: "The bigger number",
+    level: 1,
+    brief: [
+      "Read two whole numbers and print the bigger one. If they are equal, print that number once.",
+      "The two numbers are separated by a space or a new line. Print only the number, nothing else.",
+      { code: "Input:   3 9\nOutput:  9", lang: "cpp" },
+      { tip: "No prompts: read with `std::cin >> a >> b;` and print just the answer." },
+    ],
+    file: "bigger.cpp",
+    starter: '#include <iostream>\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    // print the bigger of a and b\n\n    return 0;\n}\n',
+    tests: [
+      { name: "3 and 9", stdin: "3 9\n", stdout: "9" },
+      { name: "7 and 2", stdin: "7\n2\n", stdout: "7" },
+      { name: "negative numbers", stdin: "-4 -1\n", stdout: "-1" },
+      { name: "equal", stdin: "5 5\n", stdout: "5" },
+    ],
+    hints: ["if (a > b) print a, else print b. When they are equal, printing b is right too.", 'Remember the new line: std::cout << a << "\\n";'],
+    solution: '#include <iostream>\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    if (a > b) {\n        std::cout << a << "\\n";\n    } else {\n        std::cout << b << "\\n";\n    }\n    return 0;\n}\n',
+  },
+  {
+    id: "cpp-digit-sum",
+    course: "cpp",
+    title: "Digit sum",
+    level: 2,
+    brief: [
+      "Read one whole number that is 0 or more, and print the sum of its digits. For 1234 that is 1 + 2 + 3 + 4 = 10.",
+      "Print only the sum. The number fits in an `int`.",
+      { code: "Input:   1234\nOutput:  10", lang: "cpp" },
+      { tip: "`n % 10` is the last digit and `n / 10` removes it. Repeat with a while loop until n is 0. Do not print a prompt." },
+    ],
+    file: "digit_sum.cpp",
+    starter: '#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    int total = 0;\n    // add the digits of n to total\n\n    std::cout << total << "\\n";\n    return 0;\n}\n',
+    tests: [
+      { name: "1234", stdin: "1234\n", stdout: "10" },
+      { name: "a single digit", stdin: "7\n", stdout: "7" },
+      { name: "zero", stdin: "0\n", stdout: "0" },
+      { name: "many zeros", stdin: "1000000\n", stdout: "1" },
+    ],
+    hints: ["while (n > 0) { ... } runs until every digit is used up.", "Inside the loop: total += n % 10; then n = n / 10;"],
+    solution: '#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    int total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = n / 10;\n    }\n    std::cout << total << "\\n";\n    return 0;\n}\n',
+  },
+  {
+    id: "cpp-reverse",
+    course: "cpp",
+    title: "Reverse, total, largest",
+    level: 3,
+    brief: [
+      "The first number says how many numbers follow (1 or more). Then come that many whole numbers, separated by spaces or new lines.",
+      "Print three lines: `Reversed:` and the numbers in reverse order, each after one space; `Total:` and their sum; `Largest:` and the biggest one.",
+      { code: "Input:\n3\n1 2 3\nOutput:\nReversed: 3 2 1\nTotal: 6\nLargest: 3", lang: "cpp" },
+      { tip: "Read the numbers into a `std::vector<int>` with `push_back`. Write the functions `int total(const std::vector<int>& v)` and `int largest(const std::vector<int>& v)`. No prompts." },
+    ],
+    file: "reverse.cpp",
+    starter: '#include <iostream>\n#include <vector>\n\n// add up every number in v\nint total(const std::vector<int>& v) {\n    (void)v;\n    return 0;\n}\n\n// the biggest number in v\nint largest(const std::vector<int>& v) {\n    return v[0];\n}\n\nint main() {\n    int count;\n    std::cin >> count;\n    std::vector<int> numbers;\n    // read count numbers into the vector\n\n    // print the three lines\n\n    return 0;\n}\n',
+    tests: [
+      { name: "1 2 3", stdin: "3\n1 2 3\n", stdout: "Reversed: 3 2 1\nTotal: 6\nLargest: 3" },
+      { name: "one number", stdin: "1\n42\n", stdout: "Reversed: 42\nTotal: 42\nLargest: 42" },
+      { name: "all negative", stdin: "4\n-3 -8 -1 -5\n", stdout: "Reversed: -5 -1 -8 -3\nTotal: -17\nLargest: -1" },
+      { name: "with zeros", stdin: "5\n10\n0\n7\n0\n3\n", stdout: "Reversed: 3 0 7 0 10\nTotal: 20\nLargest: 10" },
+    ],
+    hints: ["Go backwards with an int index: for (int i = count - 1; i >= 0; i--) std::cout << \" \" << numbers[i];", "For largest, start with v[0] and use a range-for: for (int x : v) if (x > best) best = x;"],
+    solution:
+      '#include <iostream>\n#include <vector>\n\nint total(const std::vector<int>& v) {\n    int sum = 0;\n    for (int x : v) {\n        sum += x;\n    }\n    return sum;\n}\n\nint largest(const std::vector<int>& v) {\n    int best = v[0];\n    for (int x : v) {\n        if (x > best) {\n            best = x;\n        }\n    }\n    return best;\n}\n\nint main() {\n    int count;\n    std::cin >> count;\n    std::vector<int> numbers;\n    for (int i = 0; i < count; i++) {\n        int x;\n        std::cin >> x;\n        numbers.push_back(x);\n    }\n    std::cout << "Reversed:";\n    for (int i = count - 1; i >= 0; i--) {\n        std::cout << " " << numbers[i];\n    }\n    std::cout << "\\n";\n    std::cout << "Total: " << total(numbers) << "\\n";\n    std::cout << "Largest: " << largest(numbers) << "\\n";\n    return 0;\n}\n',
+  },
+];

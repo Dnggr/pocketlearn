@@ -1,0 +1,66 @@
+// The languages PocketCode runs. Every course and every Pocket Lab is in one of them.
+export type Lang = "python" | "javascript" | "c" | "cpp" | "sql" | "shell" | "html";
+
+export type Question = { q: string; options: string[]; answer: number; why: string };
+
+// Interactive pieces inside a lesson. Each is checked by the reader, nothing runs code in the browser.
+export type Widget =
+  // Read the code, pick what it prints.
+  | { kind: "predict"; lang: Lang; code: string; options: string[]; answer: number; why: string }
+  // Tap the lines into the right order. `lines` is the correct order; the page shuffles them.
+  | { kind: "order"; lang: Lang; prompt: string; lines: string[]; why: string }
+  // Step through a program one line at a time and watch the variables and the output.
+  // `line` is 1-based and points into `code`. `vars` is the state after that line ran.
+  | {
+      kind: "trace";
+      lang: Lang;
+      code: string;
+      steps: { line: number; vars: Record<string, string>; out?: string; note?: string }[];
+    }
+  // Fill the gaps. In `code`, [[0]], [[1]]... mark the gaps; answers[i] lists every accepted text for gap i.
+  | { kind: "fill"; lang: Lang; prompt: string; code: string; answers: string[][]; why: string };
+
+// A plain string is a paragraph; **double stars** mark a key term and `backticks` mark code.
+export type Block =
+  | string
+  | { code: string; lang: Lang; caption?: string }
+  | { tip: string }
+  | { real: string }
+  | { widget: Widget };
+
+export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[] };
+
+export type Course = {
+  slug: string;
+  lang: Lang;
+  title: string;
+  // Two or three letters for the course badge, for example "PY".
+  badge: string;
+  summary: string;
+  lessons: Lesson[];
+  quiz: Question[];
+  tips: string[];
+};
+
+// How PocketCode checks a lab. The program is run once per test.
+export type LabTest =
+  // Run the file (Python, JavaScript, C, C++, Shell), feed it stdin, compare everything it prints.
+  // Trailing spaces on each line and blank lines at the end are ignored.
+  | { name: string; stdin?: string; args?: string[]; stdout: string }
+  // SQL: run the file on a fresh, empty database, then run `query` and compare the rows.
+  | { name: string; query: string; rows: (string | number | null)[][] }
+  // Any language: the file's text must match this regular expression (case is ignored).
+  | { name: string; contains: string; hint: string };
+
+export type Lab = {
+  id: string;
+  course: string; // a course slug
+  title: string;
+  level: 1 | 2 | 3;
+  brief: Block[];
+  file: string; // the file name PocketCode creates, for example "greet.py"
+  starter: string;
+  tests: LabTest[];
+  hints: string[];
+  solution: string; // never sent to the app; used to check the lab itself
+};

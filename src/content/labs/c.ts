@@ -1,0 +1,92 @@
+import type { Lab } from "../types";
+
+export const cLabs: Lab[] = [
+  {
+    id: "c-sum",
+    course: "c",
+    title: "Add two numbers",
+    level: 1,
+    brief: [
+      "Write a program that reads two whole numbers and prints their sum.",
+      "The input is **two ints**, separated by a space or a new line. Print one line: `Sum: ` followed by the total.",
+      { code: "Input:   3 4\nOutput:  Sum: 7", lang: "c" },
+      { tip: "Do not print a prompt like \"Enter a number:\". The check compares every character the program prints, so a prompt makes it fail." },
+    ],
+    file: "sum.c",
+    starter: '#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    // print Sum: and the total of a and b\n\n    return 0;\n}\n',
+    tests: [
+      { name: "3 and 4", stdin: "3 4\n", stdout: "Sum: 7" },
+      { name: "a negative number", stdin: "-5 2\n", stdout: "Sum: -3" },
+      { name: "on two lines", stdin: "100\n250\n", stdout: "Sum: 350" },
+      { name: "zeros", stdin: "0 0\n", stdout: "Sum: 0" },
+    ],
+    hints: ['printf puts an int into the text with %d: printf("Sum: %d\\n", ...);', "The value to print is a + b."],
+    solution: '#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("Sum: %d\\n", a + b);\n    return 0;\n}\n',
+  },
+  {
+    id: "c-even-odd",
+    course: "c",
+    title: "Even or odd",
+    level: 1,
+    brief: [
+      "Read one whole number and say whether it is even or odd.",
+      "Print `even` or `odd`, in small letters, and nothing else. Zero counts as even, and negative numbers work the same way: -4 is even, -3 is odd.",
+      { code: "Input:   7\nOutput:  odd", lang: "c" },
+      { tip: "No prompt: read the number with scanf and print only the answer." },
+    ],
+    file: "even_odd.c",
+    starter: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    // print even or odd\n\n    return 0;\n}\n',
+    tests: [
+      { name: "7 is odd", stdin: "7\n", stdout: "odd" },
+      { name: "10 is even", stdin: "10\n", stdout: "even" },
+      { name: "0 is even", stdin: "0\n", stdout: "even" },
+      { name: "-3 is odd", stdin: "-3\n", stdout: "odd" },
+    ],
+    hints: ["n % 2 is the remainder after dividing by 2. Even numbers leave 0.", "In C, -3 % 2 is -1, not 1. Test n % 2 == 0 for even, and everything else is odd."],
+    solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    if (n % 2 == 0) {\n        printf("even\\n");\n    } else {\n        printf("odd\\n");\n    }\n    return 0;\n}\n',
+  },
+  {
+    id: "c-stars",
+    course: "c",
+    title: "Star triangle",
+    level: 2,
+    brief: [
+      "Read a whole number n (from 1 to 20) and print a triangle of stars n lines high. Line 1 has one `*`, line 2 has two, and so on down to n stars.",
+      "Print the stars with no spaces between them and nothing else on the line.",
+      { code: "Input:   3\nOutput:\n*\n**\n***", lang: "c" },
+      { tip: "You need a loop inside a loop: the outer one goes through the lines, the inner one prints the stars on one line. Do not print a prompt." },
+    ],
+    file: "stars.c",
+    starter: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    for (int line = 1; line <= n; line++) {\n        // print line stars, then a new line\n\n    }\n    return 0;\n}\n',
+    tests: [
+      { name: "n is 3", stdin: "3\n", stdout: "*\n**\n***" },
+      { name: "n is 1", stdin: "1\n", stdout: "*" },
+      { name: "n is 5", stdin: "5\n", stdout: "*\n**\n***\n****\n*****" },
+    ],
+    hints: ['Inside the outer loop: for (int i = 0; i < line; i++) printf("*");', 'After the inner loop, still inside the outer one: printf("\\n");'],
+    solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    for (int line = 1; line <= n; line++) {\n        for (int i = 0; i < line; i++) {\n            printf("*");\n        }\n        printf("\\n");\n    }\n    return 0;\n}\n',
+  },
+  {
+    id: "c-scores",
+    course: "c",
+    title: "Highest, lowest, average",
+    level: 3,
+    brief: [
+      "The first number says how many scores follow (from 1 to 100). Then come that many whole-number scores, separated by spaces or new lines.",
+      "Print three lines: the **highest** score, the **lowest** score, and the **average** with exactly two decimals (`%.2f`).",
+      { code: "Input:\n3\n80 95 71\nOutput:\nHighest: 95\nLowest: 71\nAverage: 82.00", lang: "c" },
+      { tip: "Store the scores in an array `int scores[100];` and write a function `double average(int numbers[], int count)`. Divide by `(double)count` or the division drops the decimals. No prompts." },
+    ],
+    file: "scores.c",
+    starter: '#include <stdio.h>\n\n// return the average of the first count numbers\ndouble average(int numbers[], int count) {\n    (void)numbers;\n    (void)count;\n    return 0;\n}\n\nint main(void) {\n    int count;\n    int scores[100];\n    scanf("%d", &count);\n    for (int i = 0; i < count; i++) {\n        scanf("%d", &scores[i]);\n    }\n    // find the highest and lowest, then print the three lines\n\n    return 0;\n}\n',
+    tests: [
+      { name: "three scores", stdin: "3\n80 95 71\n", stdout: "Highest: 95\nLowest: 71\nAverage: 82.00" },
+      { name: "one score", stdin: "1\n50\n", stdout: "Highest: 50\nLowest: 50\nAverage: 50.00" },
+      { name: "decimals", stdin: "3\n10\n20\n25\n", stdout: "Highest: 25\nLowest: 10\nAverage: 18.33" },
+      { name: "negative scores", stdin: "2\n-5 -10\n", stdout: "Highest: -5\nLowest: -10\nAverage: -7.50" },
+    ],
+    hints: ["Start highest and lowest at scores[0], then loop from 1 and update them when a score is bigger or smaller.", "In average, add the numbers into an int total, then return total / (double)count. Print it with printf(\"Average: %.2f\\n\", ...)."],
+    solution:
+      '#include <stdio.h>\n\ndouble average(int numbers[], int count) {\n    int total = 0;\n    for (int i = 0; i < count; i++) {\n        total += numbers[i];\n    }\n    return total / (double)count;\n}\n\nint main(void) {\n    int count;\n    int scores[100];\n    scanf("%d", &count);\n    for (int i = 0; i < count; i++) {\n        scanf("%d", &scores[i]);\n    }\n    int highest = scores[0];\n    int lowest = scores[0];\n    for (int i = 1; i < count; i++) {\n        if (scores[i] > highest) {\n            highest = scores[i];\n        }\n        if (scores[i] < lowest) {\n            lowest = scores[i];\n        }\n    }\n    printf("Highest: %d\\n", highest);\n    printf("Lowest: %d\\n", lowest);\n    printf("Average: %.2f\\n", average(scores, count));\n    return 0;\n}\n',
+  },
+];

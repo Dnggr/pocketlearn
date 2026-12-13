@@ -1,0 +1,231 @@
+import type { Course } from "../types";
+
+export const javascript: Course = {
+  slug: "javascript",
+  lang: "javascript",
+  title: "JavaScript",
+  badge: "JS",
+  summary: "The language of the web, run in a terminal with Node.js: console.log, variables, input, decisions, loops, functions, arrays and objects.",
+  lessons: [
+    {
+      slug: "first-program",
+      title: "Your first program",
+      body: [
+        "A **program** is a list of instructions the computer follows from top to bottom, one line at a time. In JavaScript the instruction that shows text is `console.log`.",
+        { code: 'console.log("Hello, world!");\nconsole.log("I am learning JavaScript.");', lang: "javascript", caption: "hello.js" },
+        "JavaScript was made for web pages, but **Node.js** (Node for short) runs it on its own, in a terminal. PocketCode runs a `.js` file with Node, as if you typed `node hello.js`. There is no web page here: the output is plain text.",
+        "The text in quotes is a **string**. The quotes are not printed. Each `console.log` starts a new line. The **semicolon** at the end marks the end of an instruction.",
+        {
+          widget: {
+            kind: "predict",
+            lang: "javascript",
+            code: 'console.log("Ready");\nconsole.log("3 + 4");\nconsole.log(3 + 4);\nconsole.log("3" + 4);',
+            options: ["Ready\n3 + 4\n7\n34", "Ready\n7\n7\n7", "Ready\n3 + 4\n7\n7", "An error"],
+            answer: 0,
+            why: 'In quotes, "3 + 4" is text and is printed as it is. 3 + 4 without quotes is a sum, 7. When one side of + is a string, JavaScript joins instead of adding, so "3" + 4 is "34".',
+          },
+        },
+        { tip: "In PocketCode, tap + to make a new file, give it a name that ends in `.js`, type the code and tap ▶. If PocketCode says Node.js is not installed, run `pkg install nodejs-lts` in Termux." },
+        { real: "The same language runs in every web browser, on servers and in phone apps. What you learn here about variables, loops and functions works in all of them." },
+      ],
+      check: {
+        q: 'What does console.log(2 + "2") show?',
+        options: ["4", "22", '2 + "2"', "An error"],
+        answer: 1,
+        why: 'One side is a string, so + joins the two: "22". Only when both sides are numbers does + add.',
+      },
+      tricks: [
+        'Commas print several values with a space between: `console.log("Age:", 15)` shows `Age: 15`.',
+        "`//` starts a **comment**: JavaScript ignores the rest of the line. Use it for notes to yourself.",
+      ],
+    },
+    {
+      slug: "variables",
+      title: "Variables and types",
+      body: [
+        "A **variable** is a name for a value. Make one with `let` or `const`, then `=` and the value. `=` means *store this*, not *is equal to*.",
+        { code: 'let age = 15;\nconst name = "Mika";\nlet price = 2.5;\nconsole.log(name, "is", age);', lang: "javascript" },
+        "`let` makes a variable you may change later. `const` makes one that must keep its first value: changing it stops the program with `TypeError: Assignment to constant variable.`",
+        "Every value has a **type**. `15` and `2.5` are both a **number** (JavaScript has one type for whole and decimal numbers), `\"Mika\"` is a **string**, `true` and `false` are **boolean** values, and a variable with no value yet is **undefined**.",
+        {
+          widget: {
+            kind: "trace",
+            lang: "javascript",
+            code: "let score = 10;\nscore = score + 5;\nconst bonus = score * 2;\nscore = 0;\nconsole.log(score, bonus);",
+            steps: [
+              { line: 1, vars: { score: "10" }, note: "A new box called score holds 10." },
+              { line: 2, vars: { score: "15" }, note: "The right side is worked out first: 10 + 5 is 15. Then it goes back into score. No let here: score already exists." },
+              { line: 3, vars: { score: "15", bonus: "30" }, note: "bonus gets 15 * 2. It is a const, so it will stay 30." },
+              { line: 4, vars: { score: "0", bonus: "30" }, note: "score is replaced. bonus keeps its own 30." },
+              { line: 5, vars: { score: "0", bonus: "30" }, out: "0 30", note: "console.log shows several values separated by spaces." },
+            ],
+          },
+        },
+        { tip: "`typeof` tells you the type: `console.log(typeof 2.5)` shows `number`, `console.log(typeof \"hi\")` shows `string`." },
+      ],
+      check: {
+        q: 'What does console.log(typeof "15") show?',
+        options: ["number", "string", "15", "undefined"],
+        answer: 1,
+        why: 'The quotes make "15" a string, even though it looks like a number.',
+      },
+      tricks: [
+        "Use `const` unless you know the value will change. Then use `let`.",
+        "You may see `var` in old code. It is the old way to write `let`; you do not need it.",
+        "JavaScript cares about capitals: `Score` and `score` are two different variables.",
+      ],
+    },
+    {
+      slug: "strings-input",
+      title: "Strings and input",
+      body: [
+        "A **template literal** puts values straight into text. Write the text between backtick quotes instead of double quotes, and put each value inside `${ }`.",
+        { code: 'const name = "Mika";\nconst age = 15;\nconsole.log(`${name} is ${age}`);\nconsole.log(`Next year: ${age + 1}`);', lang: "javascript", caption: "Prints: Mika is 15, then: Next year: 16" },
+        "To read what the user types, Node reads **standard input**, the text that comes in from the keyboard. This line reads all of it at once and cuts it into a list of lines:",
+        { code: 'const lines = require("fs").readFileSync(0, "utf8").split("\\n");\nconst name = lines[0];\nconsole.log(`Hello, ${name}!`);', lang: "javascript", caption: "greet.js" },
+        "`readFileSync(0, \"utf8\")` reads everything typed (0 is the number of standard input) as one string. `.split(\"\\n\")` cuts it at each line break. `lines[0]` is the first line, `lines[1]` the second, and so on. Because it reads **everything**, it waits until the input has ended.",
+        { tip: "In PocketCode, type each line into the box under the output and tap **Send**. When you have typed them all, tap **End**: that tells the program the input is over, and only then does it carry on." },
+        {
+          widget: {
+            kind: "fill",
+            lang: "javascript",
+            prompt: "Input is always text. Complete the program so it reads two numbers, one per line, and prints their total as `Total: 12`.",
+            code: 'const lines = require("fs").readFileSync(0, "utf8").split("\\n");\nconst a = [[0]](lines[0]);\nconst b = Number(lines[1]);\nconsole.log(`Total: [[1]]{a + b}`);',
+            answers: [["Number", "parseInt", "parseFloat"], ["$"]],
+            why: "Number() turns the text into a number, so a + b adds instead of joining. Inside backticks, ${ } marks the place where a value goes.",
+          },
+        },
+      ],
+      check: {
+        q: 'The user types 5. What does console.log(lines[0] + 1) show?',
+        options: ["6", "51", "5 1", "An error"],
+        answer: 1,
+        why: 'lines[0] is the string "5", and + with a string joins: "51". Use Number(lines[0]) + 1 to get 6.',
+      },
+      tricks: [
+        "`text.length` counts characters, `text.toUpperCase()` shouts, `text.trim()` removes spaces at both ends.",
+        "Program seems stuck? It is waiting for the input to end. Tap **End** in PocketCode.",
+      ],
+    },
+    {
+      slug: "decisions",
+      title: "Making decisions",
+      body: [
+        "`if` runs a block of code only when a condition is true. The condition goes in round brackets and the block in curly brackets `{ }`.",
+        { code: 'const temp = 25;\nif (temp > 30) {\n  console.log("Hot");\n} else if (temp > 20) {\n  console.log("Warm");\n} else {\n  console.log("Cool");\n}', lang: "javascript", caption: "Prints: Warm" },
+        "JavaScript checks the conditions from the top and runs the **first** block whose condition is true, then skips the rest. `else` catches everything left over.",
+        "Comparisons give `true` or `false`: `<`, `>`, `<=`, `>=`, and for equal **`===`** and not equal **`!==`**. Combine them with `&&` (and), `||` (or) and `!` (not).",
+        "There is also a loose `==`. It turns the two values into the same type before it compares, which hides mistakes. `===` compares the value **and** the type.",
+        {
+          widget: {
+            kind: "predict",
+            lang: "javascript",
+            code: 'console.log(5 == "5");\nconsole.log(5 === "5");\nconsole.log(5 !== "5");',
+            options: ["true\nfalse\ntrue", "true\ntrue\nfalse", "false\nfalse\ntrue", "An error"],
+            answer: 0,
+            why: '== turns "5" into 5 first, so it says true. === sees a number and a string, so they are not the same: false. !== is the opposite of ===: true.',
+          },
+        },
+        { tip: "Always use `===` and `!==`. Then text read from input that you forgot to turn into a number shows up as a bug at once, instead of half working." },
+      ],
+      check: {
+        q: "Which condition is true when age is from 13 to 19?",
+        options: ["age > 13 && age < 19", "age >= 13 && age <= 19", "age >= 13 || age <= 19", "13 <= age <= 19"],
+        answer: 1,
+        why: "Both parts must be true, so use &&, and >= / <= include 13 and 19. With || every age would pass.",
+      },
+      tricks: [
+        "`%` gives the remainder: `n % 2 === 0` means n is even.",
+        "Careful with odd numbers: in JavaScript `-3 % 2` is `-1`, not `1`. Test `n % 2 !== 0` for odd.",
+      ],
+    },
+    {
+      slug: "loops",
+      title: "Loops",
+      body: [
+        "A **loop** repeats a block. The classic `for` loop has three parts in its brackets: a start (`let i = 1`), a condition to keep going (`i <= 3`) and a step after each round (`i++`, which adds 1).",
+        {
+          widget: {
+            kind: "trace",
+            lang: "javascript",
+            code: "let total = 0;\nfor (let i = 1; i <= 3; i++) {\n  total = total + i;\n}\nconsole.log(total);",
+            steps: [
+              { line: 1, vars: { total: "0" } },
+              { line: 2, vars: { total: "0", i: "1" }, note: "The loop starts with i at 1. 1 <= 3 is true, so the block runs." },
+              { line: 3, vars: { total: "1", i: "1" } },
+              { line: 2, vars: { total: "1", i: "2" }, note: "i++ makes i 2. 2 <= 3, so round again." },
+              { line: 3, vars: { total: "3", i: "2" } },
+              { line: 2, vars: { total: "3", i: "3" } },
+              { line: 3, vars: { total: "6", i: "3" } },
+              { line: 2, vars: { total: "6", i: "4" }, note: "i is 4 now. 4 <= 3 is false, so the loop ends." },
+              { line: 5, vars: { total: "6" }, out: "6", note: "i belonged to the loop and is gone. total is still here." },
+            ],
+          },
+        },
+        "A `while` loop repeats as long as its condition is true. Use it when you do not know in advance how many rounds you need.",
+        { code: "let n = 1;\nwhile (n < 100) {\n  n = n * 2;\n}\nconsole.log(n);", lang: "javascript", caption: "Prints: 128" },
+        "`for...of` goes through the items of a list one at a time. It is the easiest way to handle every line of input.",
+        { code: 'const words = ["red", "green", "blue"];\nfor (const word of words) {\n  console.log(word.toUpperCase());\n}', lang: "javascript", caption: "Prints: RED, GREEN, BLUE on three lines" },
+        { tip: "If a loop never ends, its condition never became false. Tap the red stop button in PocketCode, then check that something inside the loop changes the condition." },
+      ],
+      check: {
+        q: "How many times does `for (let i = 0; i < 5; i++)` run its block?",
+        options: ["4", "5", "6", "It never stops"],
+        answer: 1,
+        why: "i takes the values 0, 1, 2, 3 and 4: five rounds. When i reaches 5, i < 5 is false.",
+      },
+      tricks: [
+        "Count down with `for (let i = 10; i >= 1; i--)`. Count in twos with `i += 2`.",
+        "Add up in a loop: start a total at 0 **before** the loop, add to it **inside**, print it **after**.",
+      ],
+    },
+    {
+      slug: "functions-arrays-objects",
+      title: "Functions, arrays and objects",
+      body: [
+        "A **function** is a named block you can run again and again. `function` defines it, the names in brackets are its **parameters**, and `return` sends a value back.",
+        { code: "function area(width, height) {\n  return width * height;\n}\n\nconsole.log(area(3, 4));\nconsole.log(area(10, 2));", lang: "javascript", caption: "Prints: 12, then 20" },
+        "An **array** holds many values in order, in square brackets. Items are numbered from **0**. `push` adds to the end and `length` counts them.",
+        { code: "const scores = [70, 85, 90];\nscores.push(60);\nconsole.log(scores[0], scores.length);\nconsole.log(scores);", lang: "javascript", caption: "Prints: 70 4, then [ 70, 85, 90, 60 ]" },
+        "An **object** groups values under names, called **keys**. Read or change a value with a dot: `pet.name`. With a key held in a variable, use square brackets: `pet[key]`.",
+        { code: 'const pet = { name: "Rex", age: 3 };\npet.age = pet.age + 1;\nconsole.log(`${pet.name} is ${pet.age}`);\nconst key = "name";\nconsole.log(pet[key]);', lang: "javascript", caption: "Prints: Rex is 4, then Rex" },
+        {
+          widget: {
+            kind: "order",
+            lang: "javascript",
+            prompt: "Put the lines in order: a function that returns the biggest number in an array, then a call that prints 9.",
+            lines: ["function biggest(numbers) {", "  let best = numbers[0];", "  for (const n of numbers) {", "    if (n > best) best = n;", "  }", "  return best;", "}", "console.log(biggest([4, 9, 2]));"],
+            why: "Start with the first item as the best so far, compare every item against it, and return only after the loop has seen them all.",
+          },
+        },
+      ],
+      check: {
+        q: 'names = ["Ana", "Ben", "Cy"]. What is names[1]?',
+        options: ["Ana", "Ben", "Cy", "undefined"],
+        answer: 1,
+        why: "Arrays count from 0: names[0] is Ana, names[1] is Ben.",
+      },
+      tricks: [
+        "A short way to write a function: `const double = (x) => x * 2;` is an **arrow function**.",
+        "`names[names.length - 1]` is the last item. Reading past the end gives `undefined`, not an error.",
+        "A `const` array can still change inside: `push` works. `const` only stops you from putting a whole new array in the name.",
+      ],
+    },
+  ],
+  quiz: [
+    { q: 'What does console.log("5" + 3) show?', options: ["8", "53", "5 3", "An error"], answer: 1, why: "One side is a string, so + joins: \"53\"." },
+    { q: "Which keyword makes a variable that must not be given a new value?", options: ["let", "var", "const", "fixed"], answer: 2, why: "const keeps its first value. Trying to change it stops the program with a TypeError." },
+    { q: 'What is typeof 3.5?', options: ["float", "number", "decimal", "string"], answer: 1, why: "JavaScript has one number type for whole and decimal numbers." },
+    { q: "What does readFileSync(0, \"utf8\") give you?", options: ["The first line typed", "A number", "Everything typed, as one string", "An array of lines"], answer: 2, why: "It reads all of standard input as one string. .split(\"\\n\") then cuts it into lines." },
+    { q: 'What is 7 === "7"?', options: ["true", "false", "7", "An error"], answer: 1, why: "=== compares the type too: a number is never === a string." },
+    { q: "In an if / else if / else chain, how many blocks can run?", options: ["All that are true", "At most one", "Exactly two", "Only else"], answer: 1, why: "JavaScript runs the first block whose condition is true and skips the rest." },
+    { q: "const nums = [3, 6, 9]. What is nums.length?", options: ["2", "3", "9", "18"], answer: 1, why: "length counts the items. There are three." },
+    { q: "const pet = { name: \"Rex\" }. How do you read the name?", options: ["pet(name)", "pet.name", "pet->name", "name.pet"], answer: 1, why: "A dot and the key: pet.name. pet[\"name\"] works too." },
+  ],
+  tips: [
+    "Read the error message: Node prints the file and line number, then a line like `TypeError:` or `ReferenceError:` that says what went wrong.",
+    "`ReferenceError: x is not defined` usually means a typo in a name, or a variable used before its `let`.",
+    "Run your program after every few lines. A small mistake found at once is easy to fix.",
+    "Lab checks compare every character printed. Do not print prompts like \"Enter a number:\", only the answer.",
+  ],
+};

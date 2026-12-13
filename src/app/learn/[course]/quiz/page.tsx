@@ -1,0 +1,28 @@
+import { notFound } from "next/navigation";
+import { Quiz } from "@/components/Quiz";
+import { courses, getCourse } from "@/content";
+import { SITE } from "@/lib/site";
+
+export const generateStaticParams = () => courses.map((c) => ({ course: c.slug }));
+
+export async function generateMetadata({ params }: PageProps<"/learn/[course]/quiz">) {
+  const course = getCourse((await params).course);
+  if (!course) return {};
+  return {
+    title: `${course.title} quiz`,
+    description: `Check what you remember from ${course.title}: ${course.quiz.length} questions, with every wrong answer explained.`,
+    alternates: { canonical: `${SITE.url}/learn/${course.slug}/quiz` },
+  };
+}
+
+export default async function QuizPage({ params }: PageProps<"/learn/[course]/quiz">) {
+  const { course: slug } = await params;
+  const course = getCourse(slug);
+  if (!course) notFound();
+  return (
+    <div className="max-w-2xl">
+      <h1 className="mb-8 text-4xl sm:text-5xl">{course.title} quiz</h1>
+      <Quiz slug={slug} questions={course.quiz} />
+    </div>
+  );
+}
