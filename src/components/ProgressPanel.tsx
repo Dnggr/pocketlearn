@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { courses } from "@/content";
+import { interviewFor, interviewId } from "@/content/interviews";
 import { labs } from "@/content/labs";
 import { signOut, useAccount } from "@/lib/account";
 import { replaceProgress, useProgress } from "@/lib/progress";
@@ -66,6 +67,7 @@ export function ProgressPanel() {
               <th className="py-2 text-right font-normal">Lessons</th>
               <th className="py-2 text-right font-normal">Labs</th>
               <th className="py-2 text-right font-normal">Best quiz</th>
+              <th className="py-2 text-right font-normal">Interview</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -90,6 +92,9 @@ export function ProgressPanel() {
                   </td>
                   <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
                     {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : <span className="font-sans text-muted">not taken</span>}
+                  </td>
+                  <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
+                    {interviewFor(c.slug).filter((q) => done.includes(interviewId(c.slug, q.id))).length}/{interviewFor(c.slug).length}
                   </td>
                 </tr>
               );

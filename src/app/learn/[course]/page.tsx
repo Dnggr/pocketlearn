@@ -5,6 +5,7 @@ import { LabCard } from "@/components/LabCard";
 import { LessonList } from "@/components/LessonList";
 import { Rich } from "@/components/Rich";
 import { courses, getCourse } from "@/content";
+import { interviewFor } from "@/content/interviews";
 import { labsFor } from "@/content/labs";
 import { SITE } from "@/lib/site";
 
@@ -45,6 +46,19 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
               <LabCard key={lab.id} lab={lab} />
             ))}
           </div>
+        </>
+      )}
+
+      {interviewFor(slug).length > 0 && (
+        <>
+          <h2 className="mt-12 mb-2 text-3xl">Interview practice</h2>
+          <p className="mb-4 max-w-[60ch]">
+            When you have finished the lessons, answer {interviewFor(slug).length} questions a junior developer could be asked about {course.title} in
+            a job interview. Each one comes with a strong answer and what the interviewer listens for.
+          </p>
+          <Link className="btn btn-quiet" href={`/learn/${slug}/interview`}>
+            Practise for an interview
+          </Link>
         </>
       )}
 

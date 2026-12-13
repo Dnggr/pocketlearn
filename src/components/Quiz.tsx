@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { interviewFor } from "@/content/interviews";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
 import { Burst } from "./Burst";
@@ -49,9 +50,15 @@ export function Quiz({
           >
             Take the quiz again
           </button>
-          <Link className="btn" href={`/learn/${slug}`}>
-            Back to the course
-          </Link>
+          {percent >= PASS && interviewFor(slug).length > 0 ? (
+            <Link className="btn" href={`/learn/${slug}/interview`}>
+              Try the interview questions
+            </Link>
+          ) : (
+            <Link className="btn" href={`/learn/${slug}`}>
+              Back to the course
+            </Link>
+          )}
         </div>
       </div>
     );

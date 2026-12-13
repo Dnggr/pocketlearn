@@ -82,3 +82,18 @@ export type Lab = {
   hints: string[];
   solution: string; // never sent to the app; used to check the lab itself
 };
+
+// A question a junior developer could be asked in a job interview, on what the course teaches.
+// Nothing grades free text in the browser: the learner answers (out loud or typed), then compares
+// with a strong answer and marks themselves.
+export type InterviewQuestion = {
+  id: string; // unique within the course, kebab-case
+  level: 1 | 2 | 3; // 1 warm-up, 2 core, 3 stretch
+  lesson: string; // the slug of the lesson it draws on, for "revise this"
+  q: string;
+  code?: { code: string; lang: Lang };
+  listen: string[]; // what the interviewer listens for: two to four key points
+  answer: Block[]; // a strong answer, the way you would say it
+  trap?: string; // the usual weak or wrong answer, and why it falls short
+  followUp?: { q: string; answer: string }; // what they might ask next
+};

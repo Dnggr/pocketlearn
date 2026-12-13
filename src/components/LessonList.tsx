@@ -1,14 +1,17 @@
 "use client";
 import Link from "next/link";
 import { getCourse } from "@/content";
+import { interviewFor, interviewId } from "@/content/interviews";
 import { LANGS } from "@/lib/langs";
 import { useProgress } from "@/lib/progress";
 
-// A course's folder: its lessons as files, then the quiz.
+// A course's folder: its lessons as files, then the quiz and the interview questions.
 export function LessonList({ slug, current }: { slug: string; current?: string }) {
   const progress = useProgress();
   const course = getCourse(slug)!;
   const best = progress.quiz[slug];
+  const asked = interviewFor(slug);
+  const ready = asked.filter((q) => progress.done.includes(interviewId(slug, q.id))).length;
   const row = (href: string, label: string, ok: boolean, here: boolean, last: boolean) => (
     <li key={href} className="flex items-center gap-2">
       <span className="text-muted select-none" aria-hidden>
@@ -33,7 +36,8 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
       {course.lessons.map((l) =>
         row(`/learn/${slug}/${l.slug}`, `${l.slug}${LANGS[course.lang].ext}`, progress.done.includes(`${slug}/${l.slug}`), l.slug === current, false),
       )}
-      {row(`/learn/${slug}/quiz`, best !== undefined ? `quiz (best ${best}%)` : "quiz", best >= 70, false, true)}
+      {row(`/learn/${slug}/quiz`, best !== undefined ? `quiz (best ${best}%)` : "quiz", best >= 70, false, asked.length === 0)}
+      {asked.length > 0 && row(`/learn/${slug}/interview`, `interview (${ready}/${asked.length})`, ready === asked.length, false, true)}
     </ol>
   );
 }

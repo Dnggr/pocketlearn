@@ -3,6 +3,7 @@ import { ContinueButton } from "@/components/Continue";
 import { CourseList } from "@/components/CourseList";
 import { HomeAccount } from "@/components/HomeAccount";
 import { courses } from "@/content";
+import { interviewFor } from "@/content/interviews";
 import { labs } from "@/content/labs";
 import { STAGES } from "@/lib/primm";
 import { SITE } from "@/lib/site";
@@ -39,6 +40,13 @@ function MiniEditor({ lines, output }: { lines: string; output: boolean }) {
   );
 }
 
+const JOURNEY = [
+  ["The lessons", `${courses[0].lessons.length} short lessons that take you from reading code to writing it.`],
+  ["The Pocket Labs", "One per lesson: a real program on your phone, checked by tests."],
+  ["The course quiz", `${courses[0].quiz.length} questions on the whole course, with every wrong answer explained.`],
+  ["Interview practice", `${interviewFor(courses[0].slug).length} questions a junior developer is asked in interviews, each with a strong answer to compare yours with.`],
+];
+
 export default function Home() {
   return (
     <>
@@ -48,7 +56,8 @@ export default function Home() {
         <div>
           <p className="max-w-[46ch] text-xl">
             Seven languages, from your first <code className="font-mono">print</code> to tables, loops and functions. Every lesson goes predict, run,
-            investigate, modify, make. Then open a Pocket Lab in PocketCode and write the real thing on your phone.
+            investigate, modify, make. Write the real thing in a Pocket Lab on your phone, then answer the questions a junior developer is asked
+            in a job interview.
           </p>
           <div className="mt-6 flex flex-col items-start gap-4">
             <ContinueButton />
@@ -106,6 +115,22 @@ export default function Home() {
             Get PocketCode
           </Link>
         </div>
+      </section>
+
+      <section className="mt-20">
+        <h2 className="text-4xl">Where a course takes you</h2>
+        <p className="mt-3 max-w-[62ch] text-xl">Each course ends where real work starts: explaining your code to someone who might hire you.</p>
+        <ol className="mt-6 grid max-w-4xl gap-x-8 gap-y-5 sm:grid-cols-2">
+          {JOURNEY.map(([name, what], i) => (
+            <li key={name} className="flex gap-4">
+              <span className="font-mono text-lg text-pair-blue">{i + 1}</span>
+              <div>
+                <p className="font-display text-2xl">{name}</p>
+                <p className="mt-1 text-base">{what}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
     </>
   );

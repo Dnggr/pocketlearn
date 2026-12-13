@@ -1,4 +1,5 @@
 import { courses, lessonIds } from "@/content";
+import { interviewFor, interviewId } from "@/content/interviews";
 import { type Progress, today } from "./progress";
 
 // Noon, so a daylight-saving change can never move a date by one.
@@ -51,6 +52,13 @@ export const BADGES: { id: string; mark: string; name: string; how: string; earn
   { id: "ten-labs", mark: "10", name: "Lab regular", how: "Solve ten Pocket Labs.", earned: (p) => p.done.filter((id) => id.startsWith("lab/")).length >= 10 },
   { id: "quiz-pass", mark: "70+", name: "Quiz passed", how: "Score 70% or more on a course quiz.", earned: (p) => Object.values(p.quiz).some((n) => n >= 70) },
   { id: "quiz-ace", mark: "100", name: "Full marks", how: "Score 100% on a course quiz.", earned: (p) => Object.values(p.quiz).some((n) => n === 100) },
+  {
+    id: "interview-ready",
+    mark: "Q&A",
+    name: "Interview ready",
+    how: "Mark every interview question in one course as got.",
+    earned: (p) => courses.some((c) => interviewFor(c.slug).length > 0 && interviewFor(c.slug).every((q) => p.done.includes(interviewId(c.slug, q.id)))),
+  },
   { id: "streak-3", mark: "3d", name: "Three in a row", how: "Learn something three days running.", earned: (p) => streak(p.days).best >= 3 },
   { id: "streak-7", mark: "7d", name: "A full week", how: "Learn something seven days running.", earned: (p) => streak(p.days).best >= 7 },
   { id: "streak-30", mark: "30d", name: "A month of code", how: "Learn something thirty days running.", earned: (p) => streak(p.days).best >= 30 },
