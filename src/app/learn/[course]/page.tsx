@@ -6,7 +6,7 @@ import { LessonList } from "@/components/LessonList";
 import { Rich } from "@/components/Rich";
 import { courses, getCourse } from "@/content";
 import { interviewFor } from "@/content/interviews";
-import { labsFor } from "@/content/labs";
+import { isProject, labsFor } from "@/content/labs";
 import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => courses.map((c) => ({ course: c.slug }));
@@ -40,12 +40,27 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
       {labs.length > 0 && (
         <>
           <h2 className="mt-12 mb-2 text-3xl">Pocket Labs</h2>
-          <p className="mb-4">Practise what the lessons teach, in PocketCode on your phone.</p>
+          <p className="mb-4">One for each lesson, to practise what it teaches in PocketCode on your phone.</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            {labs.map((lab) => (
-              <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} />
-            ))}
+            {labs
+              .filter((lab) => !isProject(lab))
+              .map((lab) => (
+                <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} />
+              ))}
           </div>
+          {labs.some(isProject) && (
+            <>
+              <h3 className="mt-8 mb-2 text-2xl">Projects</h3>
+              <p className="mb-4 max-w-[60ch]">
+                Bigger programs that combine several lessons into one, the kind of thing you would build at work. Best after the lessons.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {labs.filter(isProject).map((lab) => (
+                  <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} project />
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
 

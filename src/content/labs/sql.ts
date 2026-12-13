@@ -236,4 +236,74 @@ export const sqlLabs: Lab[] = [
     solution:
       "DROP VIEW IF EXISTS regulars;\nDROP VIEW IF EXISTS big_readers;\nDROP TABLE IF EXISTS loans;\n\nCREATE TABLE loans (member TEXT, book TEXT, genre TEXT, pages INTEGER);\nINSERT INTO loans VALUES\n  ('Ana', 'Matilda', 'fiction', 240),\n  ('Ben', 'Dog Man', 'comics', 240),\n  ('Eli', 'Wonder', 'fiction', 310),\n  ('Ana', 'Wonder', 'fiction', 310),\n  ('Cy', 'Coraline', 'fiction', 162),\n  ('Dina', 'The Hobbit', 'fiction', 310),\n  ('Eli', 'Holes', 'fiction', 272),\n  ('Ben', 'Bone', 'comics', 1332),\n  ('Ana', 'Dog Man', 'comics', 240),\n  ('Eli', 'Matilda', 'fiction', 240),\n  ('Dina', 'Charlotte''s Web', 'fiction', 192),\n  ('Ben', 'The Hobbit', 'fiction', 310),\n  ('Eli', 'Dog Man', 'comics', 240),\n  ('Ana', 'Holes', 'fiction', 272),\n  ('Eli', 'Coraline', 'fiction', 162);\n\nCREATE VIEW regulars AS\nSELECT member, COUNT(*)\nFROM loans\nGROUP BY member\nHAVING COUNT(*) >= 3\nORDER BY COUNT(*) DESC;\n\nCREATE VIEW big_readers AS\nSELECT member, SUM(pages)\nFROM loans\nWHERE genre <> 'comics'\nGROUP BY member\nHAVING SUM(pages) > 500\nORDER BY SUM(pages) DESC;\n\nSELECT * FROM regulars;\nSELECT * FROM big_readers;\n",
   },
+  {
+    id: "sql-sports-day",
+    course: "sql",
+    title: "Sports day",
+    level: 3,
+    brief: [
+      "This is a **project**: it combines *Making a table*, *Adding rows*, *Finding rows*, *Counting and adding up*, *Changing rows and joining tables*, *Better filters* and *Picking groups with HAVING*.",
+      "It is **sports day**, and the four houses are collecting points. The starter makes the `houses` table (1 Red, 2 Blue, 3 Green, 4 Yellow) and has every result ready to add, but the `results` table does not exist yet. Do five things:",
+      "1. Make `results` with four columns, in this order: `id`, a **primary key** that numbers itself; `event`, TEXT that can **never be empty**; `house_id`, a whole number that can **never be empty**; and `points`, a whole number.",
+      "2. Green came third in the tug of war: add a result for `Tug of war`, house 3, 1 point.",
+      "3. Blue tied for second in the long jump: change Blue's `Long jump` points from 1 to 3. Then Green was disqualified from the relay: delete Green's `Relay` result.",
+      "4. Make a view `leaderboard`: each house's **name** and **total points**, most points first.",
+      "5. Make a view `race_stars`: counting only the events whose name **ends in** `race`, each house's name and race points, keeping houses with **8 or more**, most first.",
+      { code: "leaderboard:      race_stars:\nYellow | 15       Red  | 9\nBlue   | 14       ...\n...", lang: "sql" },
+      { tip: "Each fix needs two conditions joined with AND, such as the event and the house, so it changes only one row. Do the fixes before the views: a view always shows the table as it is now." },
+    ],
+    file: "sports_day.sql",
+    starter:
+      "DROP VIEW IF EXISTS leaderboard;\nDROP VIEW IF EXISTS race_stars;\nDROP TABLE IF EXISTS results;\nDROP TABLE IF EXISTS houses;\n\nCREATE TABLE houses (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO houses (name) VALUES ('Red'), ('Blue'), ('Green'), ('Yellow');\n\n-- 1. Make the results table: id, event, house_id, points.\n\n\nINSERT INTO results (event, house_id, points) VALUES\n  ('Sack race', 1, 5), ('Sack race', 2, 3), ('Sack race', 3, 1),\n  ('Egg and spoon race', 3, 5), ('Egg and spoon race', 4, 3), ('Egg and spoon race', 1, 1),\n  ('Three-legged race', 2, 5), ('Three-legged race', 1, 3), ('Three-legged race', 4, 1),\n  ('Relay', 3, 5), ('Relay', 2, 3), ('Relay', 4, 1),\n  ('Long jump', 4, 5), ('Long jump', 3, 3), ('Long jump', 2, 1),\n  ('Tug of war', 4, 5), ('Tug of war', 1, 3);\n\n-- 2. Green came third in the tug of war: 1 point.\n\n-- 3. Blue's long jump points go from 1 to 3.\n\n-- 4. Green's relay result is deleted.\n\n-- 5. View leaderboard: house name and total points, most first.\n\n-- 6. View race_stars: house name and points from races only, 8 or more, most first.\n\n\nSELECT * FROM leaderboard;\n",
+    tests: [
+      { name: "results: columns, types and keys", query: "SELECT name, upper(type), \"notnull\", pk FROM pragma_table_info('results') ORDER BY cid", rows: [["id", "INTEGER", 0, 1], ["event", "TEXT", 1, 0], ["house_id", "INTEGER", 1, 0], ["points", "INTEGER", 0, 0]] },
+      { name: "17 results, 51 points in all", query: "SELECT COUNT(*), SUM(points) FROM results", rows: [[17, 51]] },
+      { name: "the three fixes", query: "SELECT event, house_id, points FROM results WHERE event IN ('Long jump', 'Relay', 'Tug of war') ORDER BY event, house_id", rows: [["Long jump", 2, 3], ["Long jump", 3, 3], ["Long jump", 4, 5], ["Relay", 2, 3], ["Relay", 4, 1], ["Tug of war", 1, 3], ["Tug of war", 3, 1], ["Tug of war", 4, 5]] },
+      { name: "leaderboard: every house's total", query: "SELECT * FROM leaderboard ORDER BY 1", rows: [["Blue", 14], ["Green", 10], ["Red", 12], ["Yellow", 15]] },
+      { name: "leaderboard: most points first", query: "SELECT * FROM leaderboard", rows: [["Yellow", 15], ["Blue", 14], ["Red", 12], ["Green", 10]] },
+      { name: "race_stars: races only, 8 or more, most first", query: "SELECT * FROM race_stars", rows: [["Red", 9], ["Blue", 8]] },
+    ],
+    hints: [
+      "Go through the steps in order: the table must exist before the INSERTs run, and the fixes must happen before you check the views.",
+      "CREATE TABLE results (id INTEGER PRIMARY KEY, event TEXT NOT NULL, house_id INTEGER NOT NULL, points INTEGER); and for the fixes: UPDATE results SET points = 3 WHERE event = 'Long jump' AND house_id = 2; then DELETE FROM results WHERE event = 'Relay' AND house_id = 3;",
+      "Both views use FROM results JOIN houses ON results.house_id = houses.id with GROUP BY houses.name and ORDER BY SUM(results.points) DESC. For race_stars, put WHERE results.event LIKE '%race' before GROUP BY and HAVING SUM(results.points) >= 8 after it.",
+    ],
+    solution:
+      "DROP VIEW IF EXISTS leaderboard;\nDROP VIEW IF EXISTS race_stars;\nDROP TABLE IF EXISTS results;\nDROP TABLE IF EXISTS houses;\n\nCREATE TABLE houses (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO houses (name) VALUES ('Red'), ('Blue'), ('Green'), ('Yellow');\n\nCREATE TABLE results (\n  id INTEGER PRIMARY KEY,\n  event TEXT NOT NULL,\n  house_id INTEGER NOT NULL,\n  points INTEGER\n);\n\nINSERT INTO results (event, house_id, points) VALUES\n  ('Sack race', 1, 5), ('Sack race', 2, 3), ('Sack race', 3, 1),\n  ('Egg and spoon race', 3, 5), ('Egg and spoon race', 4, 3), ('Egg and spoon race', 1, 1),\n  ('Three-legged race', 2, 5), ('Three-legged race', 1, 3), ('Three-legged race', 4, 1),\n  ('Relay', 3, 5), ('Relay', 2, 3), ('Relay', 4, 1),\n  ('Long jump', 4, 5), ('Long jump', 3, 3), ('Long jump', 2, 1),\n  ('Tug of war', 4, 5), ('Tug of war', 1, 3);\n\nINSERT INTO results (event, house_id, points) VALUES ('Tug of war', 3, 1);\nUPDATE results SET points = 3 WHERE event = 'Long jump' AND house_id = 2;\nDELETE FROM results WHERE event = 'Relay' AND house_id = 3;\n\nCREATE VIEW leaderboard AS\nSELECT houses.name, SUM(results.points) AS total\nFROM results\nJOIN houses ON results.house_id = houses.id\nGROUP BY houses.name\nORDER BY total DESC;\n\nCREATE VIEW race_stars AS\nSELECT houses.name, SUM(results.points) AS race_points\nFROM results\nJOIN houses ON results.house_id = houses.id\nWHERE results.event LIKE '%race'\nGROUP BY houses.name\nHAVING SUM(results.points) >= 8\nORDER BY race_points DESC;\n\nSELECT * FROM leaderboard;\nSELECT * FROM race_stars;\n",
+  },
+  {
+    id: "sql-pet-clinic",
+    course: "sql",
+    title: "Pet clinic",
+    level: 3,
+    brief: [
+      "This is a **project**: it combines *Making a table*, *Adding rows*, *Finding rows*, *Counting and adding up*, *Changing rows and joining tables*, *Better filters* and *Picking groups with HAVING*.",
+      "A small **pet clinic** wants a database of its owners and their pets. The starter has the pets ready to add, but neither table exists yet. Do six things:",
+      "1. Make `owners` with three columns, in this order: `id`, a **primary key** that numbers itself; `name`, TEXT that can **never be empty**; and `phone`, TEXT.",
+      "2. Add three owners, in this order so they get ids 1, 2 and 3: Mika (phone `0917 111 2222`), Juan (phone `0918 333 4444`) and Lea, who has no phone yet, so hers must be **NULL**.",
+      "3. Make `pets` so the starter's INSERTs work, with five columns in this order: `id`, a primary key that numbers itself; `name`, TEXT that can never be empty; `animal`, TEXT; `age`, a whole number; and `owner_id`, a whole number, the `id` of the pet's owner.",
+      "4. Bantay had a birthday: add 1 to his age.",
+      "5. Make three views. `no_phone`: the **name** of every owner with no phone. `pet_list`: the pet's **name**, **animal**, **age** and **owner's name** for the **cats and dogs** only, sorted by pet name. `busy_owners`: each owner's name and **how many pets** they have, keeping owners with **2 or more**, most first.",
+      { code: "pet_list:\nBantay   | dog | 5    | Mika\nChoco    | dog | 7    | Juan\nMingming | cat | NULL | Mika\n...", lang: "sql" },
+      { tip: "Nobody knows Mingming's age, so it stays NULL. To find a missing phone, write `phone IS NULL`, because `phone = NULL` never matches anything." },
+    ],
+    file: "pet_clinic.sql",
+    starter:
+      "DROP VIEW IF EXISTS no_phone;\nDROP VIEW IF EXISTS pet_list;\nDROP VIEW IF EXISTS busy_owners;\nDROP TABLE IF EXISTS pets;\nDROP TABLE IF EXISTS owners;\n\n-- 1. Make the owners table: id, name, phone.\n\n\n-- 2. Add Mika, Juan and Lea, in that order. Lea has no phone yet.\n\n\n-- 3. Make the pets table so these INSERTs work: id, name, animal, age, owner_id.\n\n\nINSERT INTO pets (name, animal, age, owner_id) VALUES\n  ('Bantay', 'dog', 4, 1),\n  ('Muning', 'cat', 2, 1),\n  ('Choco', 'dog', 7, 2),\n  ('Kiwi', 'bird', 1, 3),\n  ('Bubbles', 'fish', 1, 2);\nINSERT INTO pets (name, animal, owner_id) VALUES ('Mingming', 'cat', 1);\n\n-- 4. Bantay had a birthday: add 1 to his age.\n\n-- 5. View no_phone: names of owners with no phone.\n\n-- 6. View pet_list: pet, animal, age and owner of the cats and dogs, by pet name.\n\n-- 7. View busy_owners: owner and number of pets, 2 or more, most first.\n\n\nSELECT * FROM pet_list;\n",
+    tests: [
+      { name: "owners: columns, types and keys", query: "SELECT name, upper(type), \"notnull\", pk FROM pragma_table_info('owners') ORDER BY cid", rows: [["id", "INTEGER", 0, 1], ["name", "TEXT", 1, 0], ["phone", "TEXT", 0, 0]] },
+      { name: "pets: columns, types and keys", query: "SELECT name, upper(type), \"notnull\", pk FROM pragma_table_info('pets') ORDER BY cid", rows: [["id", "INTEGER", 0, 1], ["name", "TEXT", 1, 0], ["animal", "TEXT", 0, 0], ["age", "INTEGER", 0, 0], ["owner_id", "INTEGER", 0, 0]] },
+      { name: "owners in order, Lea has no phone", query: "SELECT id, name, phone FROM owners ORDER BY id", rows: [[1, "Mika", "0917 111 2222"], [2, "Juan", "0918 333 4444"], [3, "Lea", null]] },
+      { name: "no_phone: only Lea", query: "SELECT * FROM no_phone ORDER BY 1", rows: [["Lea"]] },
+      { name: "pet_list: cats and dogs by name, Bantay is 5", query: "SELECT * FROM pet_list", rows: [["Bantay", "dog", 5, "Mika"], ["Choco", "dog", 7, "Juan"], ["Mingming", "cat", null, "Mika"], ["Muning", "cat", 2, "Mika"]] },
+      { name: "busy_owners: 2 or more pets, most first", query: "SELECT * FROM busy_owners", rows: [["Mika", 3], ["Juan", 2]] },
+    ],
+    hints: [
+      "Make each table before you add rows to it. Leave the id out of your INSERTs so SQLite numbers the rows itself, and leave the phone out for Lea so it is NULL.",
+      "CREATE TABLE owners (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT); and the birthday is UPDATE pets SET age = age + 1 WHERE name = 'Bantay';",
+      "no_phone uses WHERE phone IS NULL. pet_list and busy_owners both use FROM pets JOIN owners ON pets.owner_id = owners.id. Add WHERE pets.animal IN ('cat', 'dog') to pet_list, and GROUP BY owners.name HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC to busy_owners.",
+    ],
+    solution:
+      "DROP VIEW IF EXISTS no_phone;\nDROP VIEW IF EXISTS pet_list;\nDROP VIEW IF EXISTS busy_owners;\nDROP TABLE IF EXISTS pets;\nDROP TABLE IF EXISTS owners;\n\nCREATE TABLE owners (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  phone TEXT\n);\n\nINSERT INTO owners (name, phone) VALUES ('Mika', '0917 111 2222'), ('Juan', '0918 333 4444');\nINSERT INTO owners (name) VALUES ('Lea');\n\nCREATE TABLE pets (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  animal TEXT,\n  age INTEGER,\n  owner_id INTEGER\n);\n\nINSERT INTO pets (name, animal, age, owner_id) VALUES\n  ('Bantay', 'dog', 4, 1),\n  ('Muning', 'cat', 2, 1),\n  ('Choco', 'dog', 7, 2),\n  ('Kiwi', 'bird', 1, 3),\n  ('Bubbles', 'fish', 1, 2);\nINSERT INTO pets (name, animal, owner_id) VALUES ('Mingming', 'cat', 1);\n\nUPDATE pets SET age = age + 1 WHERE name = 'Bantay';\n\nCREATE VIEW no_phone AS\nSELECT name FROM owners WHERE phone IS NULL;\n\nCREATE VIEW pet_list AS\nSELECT pets.name AS pet, pets.animal, pets.age, owners.name AS owner\nFROM pets\nJOIN owners ON pets.owner_id = owners.id\nWHERE pets.animal IN ('cat', 'dog')\nORDER BY pets.name;\n\nCREATE VIEW busy_owners AS\nSELECT owners.name, COUNT(*) AS pets\nFROM pets\nJOIN owners ON pets.owner_id = owners.id\nGROUP BY owners.name\nHAVING COUNT(*) >= 2\nORDER BY COUNT(*) DESC;\n\nSELECT * FROM no_phone;\nSELECT * FROM pet_list;\nSELECT * FROM busy_owners;\n",
+  },
 ];

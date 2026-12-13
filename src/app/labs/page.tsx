@@ -3,7 +3,7 @@ import { Badge } from "@/components/Badge";
 import { LabProgress } from "@/components/LabProgress";
 import { LabCard } from "@/components/LabCard";
 import { courses } from "@/content";
-import { labsFor } from "@/content/labs";
+import { isProject, labsFor } from "@/content/labs";
 
 export const metadata = {
   title: "Pocket Labs",
@@ -45,7 +45,7 @@ export default function LabsPage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {list.map((lab) => (
-                <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} />
+                <LabCard key={lab.id} lab={{ id: lab.id, title: lab.title, level: lab.level, file: lab.file }} project={isProject(lab)} />
               ))}
             </div>
           </section>

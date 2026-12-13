@@ -6,7 +6,7 @@ import { Code } from "@/components/Code";
 import { LabResult } from "@/components/LabResult";
 import { OpenInPocketCode } from "@/components/OpenInPocketCode";
 import { getCourse, summarise } from "@/content";
-import { getLab, labs, labsFor } from "@/content/labs";
+import { getLab, isProject, labs, labsFor } from "@/content/labs";
 import type { LabTest } from "@/content/types";
 import { SITE } from "@/lib/site";
 
@@ -48,6 +48,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const course = getCourse(lab.course);
   const siblings = labsFor(lab.course);
   const next = siblings[siblings.findIndex((l) => l.id === lab.id) + 1];
+  const lesson = course?.lessons.find((l) => l.make.lab === lab.id);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
@@ -59,13 +60,34 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
               <Link href="/labs" className="font-bold underline">
                 Pocket Labs
               </Link>{" "}
-              / {course?.title} / {levels[lab.level]}
+              / {course?.title} / {isProject(lab) ? "Project" : levels[lab.level]}
             </span>
           </p>
           <h1 className="mt-4 text-4xl sm:text-5xl">{lab.title}</h1>
+          {!lesson && course && (
+            <p className="mt-3 text-base">
+              A project: it brings several{" "}
+              <Link className="font-bold underline underline-offset-4" href={`/learn/${course.slug}`}>
+                {course.title}
+              </Link>{" "}
+              lessons together in one {course.lang === "html" ? "page" : "program"}.
+            </p>
+          )}
+          {lesson && course && (
+            <p className="mt-3 text-base">
+              Practises the lesson{" "}
+              <Link className="font-bold underline underline-offset-4" href={`/learn/${course.slug}/${lesson.slug}`}>
+                {lesson.title}
+              </Link>
+            </p>
+          )}
         </header>
         <LabResult id={lab.id} next={next && { id: next.id, title: next.title }} />
         <Blocks blocks={lab.brief} />
+        {/* On a phone the button comes right after the task; on a wide screen it stays in the side column. */}
+        <div className="lg:hidden">
+          <OpenInPocketCode id={lab.id} file={lab.file} />
+        </div>
         <section>
           <h2 className="mb-3 text-3xl">Start from this</h2>
           <Code code={lab.starter} lang={course?.lang ?? "python"} caption={lab.file} />
@@ -99,7 +121,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
           </Link>
         )}
       </article>
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
         <OpenInPocketCode id={lab.id} file={lab.file} />
       </aside>
     </div>

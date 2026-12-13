@@ -1,3 +1,4 @@
+import { courses } from "..";
 import type { Lab } from "../types";
 import { cLabs } from "./c";
 import { cppLabs } from "./cpp";
@@ -7,7 +8,19 @@ import { pythonLabs } from "./python";
 import { shellLabs } from "./shell";
 import { sqlLabs } from "./sql";
 
-export const labs: Lab[] = [...pythonLabs, ...javascriptLabs, ...cLabs, ...cppLabs, ...sqlLabs, ...shellLabs, ...htmlLabs];
+// In course order, and within a course in the order of the lessons that link them, so "Next lab"
+// follows the course. Labs no lesson links (extra practice) come after, in file order.
+const position = (lab: Lab) => {
+  const lessons = courses.find((c) => c.slug === lab.course)?.lessons ?? [];
+  const at = lessons.findIndex((l) => l.make.lab === lab.id);
+  return at < 0 ? lessons.length : at;
+};
+export const labs: Lab[] = [pythonLabs, javascriptLabs, cLabs, cppLabs, sqlLabs, shellLabs, htmlLabs].flatMap((list) =>
+  list.map((lab, i) => ({ lab, i })).sort((a, b) => position(a.lab) - position(b.lab) || a.i - b.i).map(({ lab }) => lab),
+);
+
+// A project is a lab no lesson links: a bigger program that combines the whole course.
+export const isProject = (lab: Lab) => !courses.some((c) => c.lessons.some((l) => l.make.lab === lab.id));
 
 export const getLab = (id: string) => labs.find((l) => l.id === id);
 export const labsFor = (course: string) => labs.filter((l) => l.course === course);

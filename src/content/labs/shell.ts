@@ -203,4 +203,74 @@ export const shellLabs: Lab[] = [
     solution:
       'bar() {\n  local filled=$(($1 / 10))\n  local s=""\n  for i in {1..10}; do\n    if [ "$i" -le "$filled" ]; then\n      s="$s#"\n    else\n      s="$s-"\n    fi\n  done\n  echo "[$s]"\n}\n\nwhile read -r p; do\n  echo "$(bar "$p") $p%"\ndone\n',
   },
+  {
+    id: "sh-log-report",
+    course: "shell",
+    title: "Log report",
+    level: 3,
+    brief: [
+      "A project that combines **Input and arguments**, **Variables and quoting**, **Tests and exit codes**, **Loops**, **Choosing with case** and **Functions**.",
+      "Apps and servers keep a **log**: one line per event, starting with its **level**. Write a script that reads log lines until the input ends and reports on them. The first word of a line is the level and the rest is the message.",
+      "`info`, `warn` or `warning`, and `error` or `err` are the levels, in any mix of capitals. Any other first word is **other**. Skip blank lines.",
+      "With **no argument**, print `Lines: `, `INFO: `, `WARN: `, `ERROR: ` and `Other: `, each with its count. Then `Status: all good` if there were no errors, or `Status: check the errors` if there were.",
+      "With a level as the **argument**, like `bash logreport.sh error`, print only the messages of that level, numbered `1. `, `2. ` and so on, then `Found: ` and how many.",
+      "With an argument that is not a level, print `Unknown level: ` and the argument, then `Use info, warn or error`.",
+      { code: "Input:\nINFO started\nERROR disk full\nwarning battery low\nerr no network\nOutput (no argument):\nLines: 4\nINFO: 1\nWARN: 1\nERROR: 2\nOther: 0\nStatus: check the errors\nOutput (bash logreport.sh error):\n1. disk full\n2. no network\nFound: 2", lang: "shell" },
+      { tip: "Write one function, `level_of`, that turns a word into `INFO`, `WARN`, `ERROR` or `OTHER`, and use it for the log lines and for the argument. `read -r level message` puts the first word in level and the rest in message. In PocketCode, tap ✎ → **Run with arguments**, send the lines, then tap End." },
+    ],
+    file: "logreport.sh",
+    starter:
+      '# level_of turns a word into INFO, WARN, ERROR or OTHER.\n# Small letters first with ${1,,}, so Error and ERROR match too.\nlevel_of() {\n  case "${1,,}" in\n    info) echo "INFO" ;;\n    # add warn|warning and error|err here\n    *) echo "OTHER" ;;\n  esac\n}\n\n# 1. If there is an argument, turn it into a level with level_of.\n#    OTHER means it is not a level: print the two error lines and stop.\nwant=""\n\n# 2. Read every line: the first word is the level, the rest the message.\n#    Skip blank lines, count each level, and in filter mode print the\n#    matching messages numbered 1., 2., ...\ninfo=0\nwarn=0\nerror=0\nother=0\nwhile read -r level message; do\n  kind=$(level_of "$level")\n  case "$kind" in\n    INFO) info=$((info + 1)) ;;\n    *) other=$((other + 1)) ;;\n  esac\ndone\n\n# 3. With no argument, print the summary. With one, print Found: and the count.\necho "Lines: $((info + warn + error + other))"\necho "INFO: $info"\n# the other lines of the summary here\n',
+    tests: [
+      { name: "a summary", stdin: "INFO started\nWARN disk 80% full\nERROR disk full\nINFO stopped\n", stdout: "Lines: 4\nINFO: 2\nWARN: 1\nERROR: 1\nOther: 0\nStatus: check the errors" },
+      { name: "capitals, spaces and blank lines", stdin: "info   backup started\n\n  Warning battery at 15%\nDEBUG x=5\nINFO backup done\n", stdout: "Lines: 4\nINFO: 2\nWARN: 1\nERROR: 0\nOther: 1\nStatus: all good" },
+      { name: "only the errors", stdin: "INFO started\nerr no   network\nWARN slow\nError disk full\n", args: ["ERROR"], stdout: "1. no   network\n2. disk full\nFound: 2" },
+      { name: "no warnings to show", stdin: "INFO hi\nerror oops\n", args: ["warn"], stdout: "Found: 0" },
+      { name: "an empty log", stdin: "", stdout: "Lines: 0\nINFO: 0\nWARN: 0\nERROR: 0\nOther: 0\nStatus: all good" },
+      { name: "not a level", stdin: "INFO hi\n", args: ["debug"], stdout: "Unknown level: debug\nUse info, warn or error" },
+    ],
+    hints: [
+      'Start with the function. Inside it, case "${1,,}" in turns the word into small letters, so warn|warning) echo "WARN" ;; catches Warn and WARNING too.',
+      'Before the loop: want="", and if [ "$#" -gt 0 ]; then want=$(level_of "$1"); fi. If want is OTHER, print the two error lines; put everything else in the else part.',
+      "In the loop, if [ \"$level\" != \"\" ] skips blank lines. kind=$(level_of \"$level\"), add 1 to that level's count with case, and if [ \"$kind\" = \"$want\" ] add 1 to found and echo \"$found. $message\". After done: if [ -z \"$want\" ] print the summary, else echo \"Found: $found\".",
+    ],
+    solution:
+      '# level_of turns a word into INFO, WARN, ERROR or OTHER.\nlevel_of() {\n  case "${1,,}" in\n    info) echo "INFO" ;;\n    warn|warning) echo "WARN" ;;\n    error|err) echo "ERROR" ;;\n    *) echo "OTHER" ;;\n  esac\n}\n\nwant=""\nif [ "$#" -gt 0 ]; then\n  want=$(level_of "$1")\nfi\n\nif [ "$want" = "OTHER" ]; then\n  echo "Unknown level: $1"\n  echo "Use info, warn or error"\nelse\n  info=0\n  warn=0\n  error=0\n  other=0\n  found=0\n  while read -r level message; do\n    if [ "$level" != "" ]; then\n      kind=$(level_of "$level")\n      case "$kind" in\n        INFO) info=$((info + 1)) ;;\n        WARN) warn=$((warn + 1)) ;;\n        ERROR) error=$((error + 1)) ;;\n        *) other=$((other + 1)) ;;\n      esac\n      if [ "$kind" = "$want" ]; then\n        found=$((found + 1))\n        echo "$found. $message"\n      fi\n    fi\n  done\n\n  if [ -z "$want" ]; then\n    echo "Lines: $((info + warn + error + other))"\n    echo "INFO: $info"\n    echo "WARN: $warn"\n    echo "ERROR: $error"\n    echo "Other: $other"\n    if [ "$error" -eq 0 ]; then\n      echo "Status: all good"\n    else\n      echo "Status: check the errors"\n    fi\n  else\n    echo "Found: $found"\n  fi\nfi\n',
+  },
+  {
+    id: "sh-grade-report",
+    course: "shell",
+    title: "Grade report",
+    level: 3,
+    brief: [
+      "A project that combines **Input and arguments**, **Variables and quoting**, **Tests and exit codes**, **Loops**, **Choosing with case** and **Functions**.",
+      "A teacher has marked a test and wants a **report**. Read lines of `score name` until the input ends, like `36 Mika`. The name can have spaces in it. The **argument** is what the test was out of, like `bash grades.sh 40`. With no argument, it is out of 100.",
+      "For each student, print `name: percent% (letter)`. The percentage is `score * 100 / maximum`, a whole number with the part after the point dropped. Skip blank lines.",
+      "The letter is `A` from 80%, `B` from 65%, `C` from 50%, and `F` below that. Everyone without an `F` has passed.",
+      "Then print `Students: ` and how many, `Average: ` and the average percentage (also a whole number), `Passed: <passed> of <students>`, and `Top: name (percent%)`. If two share the top mark, the first one stays top.",
+      "With no students at all, print only `No students`.",
+      "If the argument is not a whole number from 1 to 999, print `Bad maximum: ` and the argument, then `Give a whole number from 1 to 999`.",
+      { code: "Run:     bash grades.sh 40\nInput:\n36 Mika\n22 Jo Ann\n15 Sam\nOutput:\nMika: 90% (A)\nJo Ann: 55% (C)\nSam: 37% (F)\nStudents: 3\nAverage: 60%\nPassed: 2 of 3\nTop: Mika (90%)", lang: "shell" },
+      { tip: "`read -r score name` puts the first word in score and all the rest, spaces included, in name. Write a function `grade` that echoes the letter for a percentage. In PocketCode, tap ✎ → **Run with arguments**, send the lines, then tap End." },
+    ],
+    file: "grades.sh",
+    starter:
+      '# grade turns a percentage into a letter: A from 80, B from 65, C from 50, else F.\ngrade() {\n  if [ "$1" -ge 80 ]; then\n    echo "A"\n  else\n    echo "F"\n  fi\n}\n\n# 1. The maximum score is $1, or 100 when there is no argument.\n#    Check it is a whole number from 1 to 999 (case with [1-9] patterns helps).\nmax=100\n\n# 2. Read "score name" lines until the input ends, skipping blank ones.\n#    For each: work out the percentage, print "name: percent% (letter)",\n#    and keep the count, the total, how many passed and the top student.\nstudents=0\nwhile read -r score name; do\n  percent=$((score * 100 / max))\n  echo "$name: $percent% ($(grade "$percent"))"\n  students=$((students + 1))\ndone\n\n# 3. Print the summary, or "No students" if there were none.\necho "Students: $students"\n',
+    tests: [
+      { name: "a test out of 40", stdin: "36 Mika\n22 Jo Ann\n15 Sam\n", args: ["40"], stdout: "Mika: 90% (A)\nJo Ann: 55% (C)\nSam: 37% (F)\nStudents: 3\nAverage: 60%\nPassed: 2 of 3\nTop: Mika (90%)" },
+      { name: "no argument means out of 100", stdin: "72 Mika\n85 Priya\n", stdout: "Mika: 72% (B)\nPriya: 85% (A)\nStudents: 2\nAverage: 78%\nPassed: 2 of 2\nTop: Priya (85%)" },
+      { name: "a shared top mark", stdin: "60 Ana\n60 Ben\n40 Cy\n", args: ["80"], stdout: "Ana: 75% (B)\nBen: 75% (B)\nCy: 50% (C)\nStudents: 3\nAverage: 66%\nPassed: 3 of 3\nTop: Ana (75%)" },
+      { name: "odd spacing and a blank line", stdin: "  9   Jo Ann\n\n10 Lee\n", args: ["10"], stdout: "Jo Ann: 90% (A)\nLee: 100% (A)\nStudents: 2\nAverage: 95%\nPassed: 2 of 2\nTop: Lee (100%)" },
+      { name: "no students", stdin: "", args: ["40"], stdout: "No students" },
+      { name: "a bad maximum", stdin: "5 Mika\n", args: ["ten"], stdout: "Bad maximum: ten\nGive a whole number from 1 to 999" },
+    ],
+    hints: [
+      "Do it in three parts: check the argument, read and print each student, then print the summary after done.",
+      'To check the maximum, use case with square brackets: [1-9]|[1-9][0-9]|[1-9][0-9][0-9]) matches 1 to 999, and *) catches everything else. Put the case in a function good_max that does return 0 or return 1, then write if good_max "$max"; then.',
+      'Before the loop set students, total and passed to 0, top="" and best=-1. In the loop: percent=$((score * 100 / max)), letter=$(grade "$percent"), add to the counts, and if [ "$percent" -gt "$best" ] keep best and top. After done, divide total by students only if students is not 0.',
+    ],
+    solution:
+      '# grade turns a percentage into a letter.\ngrade() {\n  if [ "$1" -ge 80 ]; then\n    echo "A"\n  elif [ "$1" -ge 65 ]; then\n    echo "B"\n  elif [ "$1" -ge 50 ]; then\n    echo "C"\n  else\n    echo "F"\n  fi\n}\n\n# good_max succeeds for a whole number from 1 to 999.\ngood_max() {\n  case "$1" in\n    [1-9]|[1-9][0-9]|[1-9][0-9][0-9]) return 0 ;;\n    *) return 1 ;;\n  esac\n}\n\nmax=100\nif [ "$#" -gt 0 ]; then\n  max=$1\nfi\n\nif good_max "$max"; then\n  students=0\n  total=0\n  passed=0\n  top=""\n  best=-1\n  while read -r score name; do\n    if [ "$score" != "" ]; then\n      percent=$((score * 100 / max))\n      letter=$(grade "$percent")\n      echo "$name: $percent% ($letter)"\n      students=$((students + 1))\n      total=$((total + percent))\n      if [ "$letter" != "F" ]; then\n        passed=$((passed + 1))\n      fi\n      if [ "$percent" -gt "$best" ]; then\n        best=$percent\n        top=$name\n      fi\n    fi\n  done\n\n  if [ "$students" -eq 0 ]; then\n    echo "No students"\n  else\n    echo "Students: $students"\n    echo "Average: $((total / students))%"\n    echo "Passed: $passed of $students"\n    echo "Top: $top ($best%)"\n  fi\nelse\n  echo "Bad maximum: $max"\n  echo "Give a whole number from 1 to 999"\nfi\n',
+  },
+
 ];

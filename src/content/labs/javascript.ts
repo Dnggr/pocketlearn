@@ -208,4 +208,81 @@ export const javascriptLabs: Lab[] = [
       READ +
       'const goal = 10000;\nconst steps = lines.filter((line) => line.trim() !== "").map(Number);\nconst goalDays = steps.filter((s) => s >= goal);\nlet total = 0;\nsteps.forEach((s) => {\n  total = total + s;\n});\nconsole.log(`Days: ${steps.length}`);\nif (goalDays.length === 0) {\n  console.log("Goal days: none");\n} else {\n  console.log(`Goal days: ${goalDays.join(", ")}`);\n}\nconsole.log(`Total steps: ${total}`);\n',
   },
+  {
+    id: "js-quiz-marker",
+    course: "javascript",
+    title: "Quiz marker",
+    level: 3,
+    brief: [
+      "A project that combines **Strings and input**, **Making decisions**, **Loops**, **Functions, arrays and objects**, **String methods** and **Array methods**.",
+      "Mark a class quiz. The first line is the **answer key**: one letter per question, with spaces between them. Every next line is one student: a name, a `:` and that student's answers in the same form.",
+      "Print one line per student, in the order they are given: `name: score/total pass` or `name: score/total fail`. Then print `Top: name (score/total)`.",
+      "Answers match **ignoring case**, so `b` is the same as `B`.",
+      "Extra spaces anywhere do not matter, and blank lines are skipped.",
+      "A missing answer counts as wrong, and answers beyond the last question are ignored.",
+      "A student **passes** with at least half the questions right.",
+      "On a tie for the top score, the student listed first wins.",
+      "With no students at all, print only `No students`.",
+      { code: "Input:\nA C B D\nMika: a c b d\nJuan: A B B D\nSara: d c a a\nOutput:\nMika: 4/4 pass\nJuan: 3/4 pass\nSara: 1/4 fail\nTop: Mika (4/4)", lang: "javascript" },
+      { tip: "Write a function `mark(answers)` that takes a student's array of answers and returns the score. `split(\" \")` leaves empty strings where there were extra spaces: drop them with `filter`." },
+    ],
+    file: "quiz_marker.js",
+    starter:
+      READ +
+      'const key = lines[0].split(" ");\n\n// 1. a function mark(answers) that counts the answers matching the key\n\nfunction mark(answers) {\n  let score = 0;\n  // compare answers[i] with key[i] for every question\n  return score;\n}\n\n// 2. for every student line: skip blank lines, cut the name from the answers at the ":"\n// 3. print the name, the score, and pass or fail\n// 4. remember the top student, then print Top: ... or No students\n',
+    tests: [
+      { name: "three students", stdin: "A C B D\nMika: a c b d\nJuan: A B B D\nSara: d c a a\n", stdout: "Mika: 4/4 pass\nJuan: 3/4 pass\nSara: 1/4 fail\nTop: Mika (4/4)" },
+      { name: "a tie for the top", stdin: "B B A\nAna: B A A\nBen: b b c\nCy: c c c\n", stdout: "Ana: 2/3 pass\nBen: 2/3 pass\nCy: 0/3 fail\nTop: Ana (2/3)" },
+      { name: "odd spacing and missing answers", stdin: "  C   A D B  \nLee:   c  a\n  Mo :D D D B\n\nKit: a\n", stdout: "Lee: 2/4 pass\nMo: 2/4 pass\nKit: 0/4 fail\nTop: Lee (2/4)" },
+      { name: "no students", stdin: "A B C\n", stdout: "No students" },
+      { name: "extra answers are ignored", stdin: "A\nZoe: B A A\n", stdout: "Zoe: 0/1 fail\nTop: Zoe (0/1)" },
+      { name: "no line break at the end", stdin: "D A\nMary Ann: d a\nJo: D B", stdout: "Mary Ann: 2/2 pass\nJo: 1/2 pass\nTop: Mary Ann (2/2)" },
+    ],
+    hints: [
+      "Tidy every list of answers the same way: text.toUpperCase().split(\" \").filter((a) => a !== \"\") gives an array like [\"A\", \"C\", \"B\", \"D\"].",
+      "In mark, loop over the key, not the answers: for (let i = 0; i < key.length; i++) { if (answers[i] === key[i]) score++; } A missing answer is undefined, so it never matches.",
+      "For each line, const colon = line.indexOf(\":\"); then line.slice(0, colon).trim() is the name and line.slice(colon + 1) the answers. Keep topName and topScore, and only replace them when score > topScore.",
+    ],
+    solution:
+      READ +
+      'function tidy(text) {\n  return text.toUpperCase().split(" ").filter((a) => a !== "");\n}\n\nconst key = tidy(lines[0]);\n\nfunction mark(answers) {\n  let score = 0;\n  for (let i = 0; i < key.length; i++) {\n    if (answers[i] === key[i]) score++;\n  }\n  return score;\n}\n\nlet topName = "";\nlet topScore = -1;\nfor (let i = 1; i < lines.length; i++) {\n  const line = lines[i].trim();\n  if (line !== "") {\n    const colon = line.indexOf(":");\n    const name = line.slice(0, colon).trim();\n    const score = mark(tidy(line.slice(colon + 1)));\n    let result = "fail";\n    if (score * 2 >= key.length) result = "pass";\n    console.log(`${name}: ${score}/${key.length} ${result}`);\n    if (score > topScore) {\n      topName = name;\n      topScore = score;\n    }\n  }\n}\nif (topScore === -1) {\n  console.log("No students");\n} else {\n  console.log(`Top: ${topName} (${topScore}/${key.length})`);\n}\n',
+  },
+  {
+    id: "js-leaderboard",
+    course: "javascript",
+    title: "Game leaderboard",
+    level: 3,
+    brief: [
+      "A project that combines **Strings and input**, **Making decisions**, **Loops**, **Functions, arrays and objects**, **String methods** and **Array methods**.",
+      "Build the **leaderboard** for a game night. Each line of input is the result of one round: a player's name, a space and the points they scored. A player can play many rounds; add up their points.",
+      "Print one line per player, `place. name total`, with the **biggest total first**. Then print `Rounds: n`, the number of rounds played.",
+      "Names match **ignoring case**: `ana` and `Ana` are the same player. Show each name the way it was **first written**.",
+      "Points can be negative (a penalty).",
+      "Extra spaces do not matter, and blank lines are skipped.",
+      "Players with the same total **share a place** and keep the order in which they first appeared. The next place skips: `1`, `1`, `3`.",
+      "With no rounds at all, print only `No scores yet`.",
+      { code: "Input:\nAna 120\nBen 90\nana 30\nCy 200\nBen 60\nOutput:\n1. Cy 200\n2. Ana 150\n2. Ben 150\nRounds: 5", lang: "javascript" },
+      { tip: "Keep an array of player objects like `{ name: \"Ana\", total: 150 }`. `find` tells you whether a player is already on the board. `sort((a, b) => b.total - a.total)` puts the biggest total first and keeps players with equal totals in their order." },
+    ],
+    file: "leaderboard.js",
+    starter:
+      READ +
+      'const players = [];  // objects like { name: "Ana", total: 150 }\nlet rounds = 0;\n\n// 1. for every line that is not blank: split it into the name and the points\n// 2. find the player (ignoring case) or add a new one, then add the points\n// 3. sort the players, biggest total first\n// 4. print each place, then the rounds, or No scores yet\n\nfor (let i = 0; i < players.length; i++) {\n  console.log(`${i + 1}. ${players[i].name} ${players[i].total}`);\n}\nconsole.log(`Rounds: ${rounds}`);\n',
+    tests: [
+      { name: "five rounds, a shared place", stdin: "Ana 120\nBen 90\nana 30\nCy 200\nBen 60\n", stdout: "1. Cy 200\n2. Ana 150\n2. Ben 150\nRounds: 5" },
+      { name: "names in any case", stdin: "mo 10\nMO 15\nLi 30\nmO 10\n", stdout: "1. mo 35\n2. Li 30\nRounds: 4" },
+      { name: "three share first place", stdin: "Ana 5\nBen 5\nCy 1\nDev 5\n", stdout: "1. Ana 5\n1. Ben 5\n1. Dev 5\n4. Cy 1\nRounds: 4" },
+      { name: "spaces, blank lines and penalties", stdin: "  Zed   40 \n\nYan -10\n zed -50\n", stdout: "1. Zed -10\n1. Yan -10\nRounds: 3" },
+      { name: "no rounds", stdin: "\n", stdout: "No scores yet" },
+      { name: "one round, no line break at the end", stdin: "Kai 7", stdout: "1. Kai 7\nRounds: 1" },
+    ],
+    hints: [
+      "Split each line into words and drop the empty ones: const parts = line.split(\" \").filter((p) => p !== \"\"); Skip the line when parts.length is 0.",
+      "let player = players.find((p) => p.name.toLowerCase() === name.toLowerCase()); gives undefined for a new player: then push { name: name, total: 0 } and use that. Add with player.total += Number(parts[1]);",
+      "After sorting, keep a place variable. For player i, if i is 0 or their total differs from players[i - 1].total, set place = i + 1; otherwise keep the old place.",
+    ],
+    solution:
+      READ +
+      'const players = [];\nlet rounds = 0;\n\nfunction findPlayer(name) {\n  return players.find((p) => p.name.toLowerCase() === name.toLowerCase());\n}\n\nfor (const line of lines) {\n  const parts = line.split(" ").filter((p) => p !== "");\n  if (parts.length > 0) {\n    const name = parts[0];\n    let player = findPlayer(name);\n    if (player === undefined) {\n      player = { name: name, total: 0 };\n      players.push(player);\n    }\n    player.total += Number(parts[1]);\n    rounds++;\n  }\n}\n\nif (rounds === 0) {\n  console.log("No scores yet");\n} else {\n  players.sort((a, b) => b.total - a.total);\n  let place = 1;\n  for (let i = 0; i < players.length; i++) {\n    if (i === 0 || players[i].total !== players[i - 1].total) {\n      place = i + 1;\n    }\n    console.log(`${place}. ${players[i].name} ${players[i].total}`);\n  }\n  console.log(`Rounds: ${rounds}`);\n}\n',
+  },
 ];
