@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 
-// **term** becomes bold and `code` becomes inline code.
+// **term** becomes bold, *phrase* italic and `code` inline code.
 export function Rich({ text }: { text: string }) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2)
       return (
@@ -10,6 +10,7 @@ export function Rich({ text }: { text: string }) {
           {part.slice(1, -1)}
         </code>
       );
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
     return <Fragment key={i}>{part}</Fragment>;
   });
 }

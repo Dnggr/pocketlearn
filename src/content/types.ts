@@ -28,7 +28,25 @@ export type Block =
   | { real: string }
   | { widget: Widget };
 
-export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[] };
+// Every lesson follows PRIMM (Predict, Run, Investigate, Modify, Make), a method for teaching
+// programming: read code before writing it, and take more ownership of it at each step.
+//   body         Learn: the idea, explained with short code examples (no widgets here)
+//   predict      Predict + Run: guess what a program prints, then run it and compare
+//   investigate  Investigate: step through a program and watch its variables
+//   check        Investigate: a question about how the code works
+//   modify       Modify: change working code (fill the gaps, or put lines in order)
+//   make         Make: write your own program; `lab` links the Pocket Lab that checks it
+export type Lesson = {
+  slug: string;
+  title: string;
+  body: Block[];
+  predict: Extract<Widget, { kind: "predict" }>;
+  investigate: Extract<Widget, { kind: "trace" }>;
+  check: Question;
+  modify: Extract<Widget, { kind: "fill" | "order" }>;
+  make: { task: string; lab?: string };
+  tricks?: string[];
+};
 
 export type Course = {
   slug: string;

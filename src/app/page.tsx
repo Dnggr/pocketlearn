@@ -4,6 +4,7 @@ import { CourseList } from "@/components/CourseList";
 import { HomeAccount } from "@/components/HomeAccount";
 import { courses } from "@/content";
 import { labs } from "@/content/labs";
+import { STAGES } from "@/lib/primm";
 import { SITE } from "@/lib/site";
 import { WidgetView } from "@/widgets";
 import { HelloEditor } from "@/components/HelloEditor";
@@ -20,7 +21,7 @@ const courseData = {
   provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
 };
 
-const demo = courses[0].lessons.find((l) => l.slug === "variables")?.body.find((b) => typeof b === "object" && "widget" in b);
+const demo = courses[0].lessons.find((l) => l.slug === "variables")?.investigate;
 
 export default function Home() {
   return (
@@ -30,8 +31,8 @@ export default function Home() {
         <HelloEditor />
         <div>
           <p className="max-w-[46ch] text-xl">
-            Seven languages, from your first <code className="font-mono">print</code> to tables, loops and functions. Every lesson has code to step
-            through, predict or fix. Then open a Pocket Lab in PocketCode and write the real thing on your phone.
+            Seven languages, from your first <code className="font-mono">print</code> to tables, loops and functions. Every lesson goes predict, run,
+            investigate, modify, make. Then open a Pocket Lab in PocketCode and write the real thing on your phone.
           </p>
           <div className="mt-6 flex flex-col items-start gap-4">
             <ContinueButton />
@@ -40,11 +41,11 @@ export default function Home() {
         </div>
       </section>
 
-      {demo && typeof demo === "object" && "widget" in demo && (
+      {demo && (
         <section className="mt-16">
           <h2 className="text-4xl">Try it now</h2>
           <p className="mt-3 mb-5 max-w-[58ch]">Step through a four-line program and watch what the computer keeps in memory.</p>
-          <WidgetView w={demo.widget} />
+          <WidgetView w={demo} />
         </section>
       )}
 
@@ -53,32 +54,35 @@ export default function Home() {
         <CourseList compact />
       </section>
 
-      <section className="mt-20 grid items-center gap-8 md:grid-cols-2">
-        <div>
-          <h2 className="text-4xl">Learn here, build in PocketCode</h2>
-          <p className="mt-4 text-xl">
-            {labs.length} Pocket Labs turn each lesson into a task. Tap <strong>Open in PocketCode</strong>: the app makes the file, you write the
-            code, and its <strong>Check</strong> button runs the tests. Pass them all and PocketLearn ticks the lab off on your account.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/labs" className="btn">
-              See the labs
-            </Link>
-            <Link href="/pocketcode" className="btn btn-quiet">
-              Get PocketCode
-            </Link>
-          </div>
-        </div>
-        <ol className="space-y-3">
-          {["Read a short lesson and try its examples.", "Answer the quick check.", "Open the Pocket Lab in PocketCode.", "Tap Check until every test is green.", "Back to PocketLearn: solved."].map(
-            (step, i) => (
-              <li key={step} className="flex items-center gap-4 rounded-lg border-[1.5px] border-line bg-surface p-3">
-                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-ink font-mono font-bold text-on-ink">{i + 1}</span>
-                {step}
-              </li>
-            ),
-          )}
+      <section className="mt-20">
+        <h2 className="text-4xl">How every lesson teaches</h2>
+        <p className="mt-3 max-w-[62ch] text-xl">
+          Lessons follow <strong>PRIMM</strong>, a method made for teaching programming. You read and run code before you write it, and take a
+          little more of it into your own hands at each step.
+        </p>
+        <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {STAGES.map((stage, i) => (
+            <li key={stage.id} className="rounded-lg border-[1.5px] border-line bg-surface p-4">
+              <p className="font-display text-2xl">
+                <span className="mr-2 font-mono text-lg text-pair-blue">{i + 1}</span>
+                {stage.name}
+              </p>
+              <p className="mt-2 text-base">{stage.why}</p>
+            </li>
+          ))}
         </ol>
+        <p className="mt-6 max-w-[62ch]">
+          The last step happens on your phone. {labs.length} Pocket Labs open in PocketCode, which runs the tests and tells PocketLearn when you
+          pass.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href="/labs" className="btn">
+            See the labs
+          </Link>
+          <Link href="/pocketcode" className="btn btn-quiet">
+            Get PocketCode
+          </Link>
+        </div>
       </section>
     </>
   );

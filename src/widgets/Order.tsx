@@ -26,8 +26,8 @@ export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
   const right = full && chosen.every((line, i) => w.lines[line] === w.lines[i]);
 
   return (
-    <div className="visual card space-y-4 p-4 sm:p-5">
-      <p className="font-display text-xl font-bold">Put the lines in order</p>
+    <div className="card space-y-4 p-4 sm:p-5">
+      
       <p>{w.prompt}</p>
       <div>
         <p className="mb-1 text-sm font-bold text-muted">Your program (tap a line to send it back)</p>

@@ -12,8 +12,8 @@ export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
   const parts = w.code.split(/(\[\[\d+\]\])/);
 
   return (
-    <div className="visual card space-y-4 p-4 sm:p-5">
-      <p className="font-display text-xl font-bold">Fill the gaps</p>
+    <div className="card space-y-4 p-4 sm:p-5">
+      
       <p>{w.prompt}</p>
       <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] p-3 font-mono text-[0.95rem] leading-loose whitespace-pre text-[var(--code-ink)]">
         {parts.map((part, k) => {

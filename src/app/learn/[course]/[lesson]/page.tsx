@@ -5,8 +5,10 @@ import { LessonCheck } from "@/components/LessonCheck";
 import { LessonList } from "@/components/LessonList";
 import { Rich } from "@/components/Rich";
 import { courses, getCourse, summarise } from "@/content";
-import { labsFor } from "@/content/labs";
+import { getLab } from "@/content/labs";
+import { STAGES } from "@/lib/primm";
 import { SITE } from "@/lib/site";
+import { WidgetView } from "@/widgets";
 
 export const generateStaticParams = () => courses.flatMap((c) => c.lessons.map((l) => ({ course: c.slug, lesson: l.slug })));
 
@@ -22,6 +24,21 @@ export async function generateMetadata({ params }: PageProps<"/learn/[course]/[l
   };
 }
 
+// One PRIMM step: its number and name in the margin, the activity beside it.
+function Stage({ n, children, intro, title, number }: { n: number; children: React.ReactNode; intro?: string; title?: string; number?: string }) {
+  const stage = STAGES[n];
+  return (
+    <section id={stage.id} className="scroll-mt-24 border-t-[1.5px] border-line pt-6">
+      <h2 className="flex items-baseline gap-3 text-3xl">
+        <span className="font-mono text-xl text-pair-blue">{number ?? n + 1}</span>
+        {title ?? stage.name}
+      </h2>
+      <p className="mt-1 mb-4 text-muted">{intro ?? stage.why}</p>
+      {children}
+    </section>
+  );
+}
+
 export default async function LessonPage({ params }: PageProps<"/learn/[course]/[lesson]">) {
   const { course: slug, lesson: lessonSlug } = await params;
   const course = getCourse(slug);
@@ -29,9 +46,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
   if (!course || index < 0) notFound();
   const lesson = course.lessons[index];
   const next = course.lessons[index + 1];
-  // Halfway through and at the end of a course, suggest a lab.
-  const labs = labsFor(slug);
-  const lab = labs.length ? labs[Math.min(labs.length - 1, Math.floor((index / course.lessons.length) * labs.length))] : undefined;
+  const lab = lesson.make.lab ? getLab(lesson.make.lab) : undefined;
 
   return (
     <div className="grid gap-10 md:grid-cols-[15rem_1fr]">
@@ -42,16 +57,62 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
         <LessonList slug={slug} current={lessonSlug} />
       </nav>
 
-      <article className="max-w-3xl min-w-0">
-        <p className="text-base text-muted">
-          Lesson {index + 1} of {course.lessons.length}
-        </p>
-        <h1 className="mb-6 text-4xl sm:text-5xl">{lesson.title}</h1>
-        <Blocks blocks={lesson.body} />
+      <article className="max-w-3xl min-w-0 space-y-10">
+        <header>
+          <p className="text-base text-muted">
+            Lesson {index + 1} of {course.lessons.length}
+          </p>
+          <h1 className="mb-4 text-4xl sm:text-5xl">{lesson.title}</h1>
+          <ol className="flex flex-wrap gap-1.5 font-mono text-sm" aria-label="The steps of this lesson">
+            {STAGES.map((s, i) => (
+              <li key={s.id}>
+                <a href={`#${s.id === "run" ? "predict" : s.id}`} className="block rounded border-[1.5px] border-line bg-surface px-2 py-1 hover:border-ink">
+                  <span className="text-pair-blue">{i + 1}</span> {s.name}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </header>
+
+        <section>
+          <Blocks blocks={lesson.body} />
+        </section>
+
+        <Stage n={0} number="1–2" title="Predict, then run" intro="Read the program and pick what you think it prints. Then run it and compare.">
+          <WidgetView w={lesson.predict} />
+        </Stage>
+
+        <Stage n={2}>
+          <WidgetView w={lesson.investigate} />
+          <div className="mt-6">
+            <LessonCheck key={lessonSlug} id={`${slug}/${lessonSlug}`} question={lesson.check} />
+          </div>
+        </Stage>
+
+        <Stage n={3}>
+          <WidgetView w={lesson.modify} />
+        </Stage>
+
+        <Stage n={4}>
+          <p className="text-lg">
+            <Rich text={lesson.make.task} />
+          </p>
+          {lab ? (
+            <Link href={`/labs/${lab.id}`} className="card mt-4 block p-5">
+              <p className="text-base text-muted">Pocket Lab, checked in PocketCode</p>
+              <p className="font-display text-2xl">{lab.title}</p>
+              <p className="mt-1 font-mono text-sm text-muted">{lab.file}</p>
+            </Link>
+          ) : (
+            <p className="mt-3 text-muted">
+              In PocketCode, tap <strong>+</strong>, pick {course.title} and write it. Run it until it does what you meant.
+            </p>
+          )}
+        </Stage>
 
         {lesson.tricks && (
-          <section className="mt-10 rounded-lg border-[1.5px] border-line bg-surface p-5">
-            <h2 className="mb-3 text-3xl">Tips and tricks</h2>
+          <section className="rounded-lg border-[1.5px] border-line bg-surface p-5">
+            <h2 className="mb-3 text-2xl">Tips and tricks</h2>
             <ul className="space-y-2">
               {lesson.tricks.map((trick) => (
                 <li key={trick} className="flex gap-3">
@@ -65,20 +126,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
           </section>
         )}
 
-        <section className="mt-12 border-t-2 border-ink pt-6">
-          <h2 className="mb-4 text-3xl">Quick check</h2>
-          <LessonCheck key={lessonSlug} id={`${slug}/${lessonSlug}`} question={lesson.check} />
-        </section>
-
-        {lab && (index === course.lessons.length - 1 || index === Math.floor(course.lessons.length / 2) - 1) && (
-          <Link href={`/labs/${lab.id}`} className="card mt-10 block p-5">
-            <p className="text-base text-muted">Try it for real</p>
-            <p className="font-display text-2xl font-bold">Pocket Lab: {lab.title}</p>
-            <p className="mt-1">Solve it in PocketCode on your phone. The app checks your answer.</p>
-          </Link>
-        )}
-
-        <Link className="btn mt-8 whitespace-normal" href={next ? `/learn/${slug}/${next.slug}` : `/learn/${slug}/quiz`}>
+        <Link className="btn whitespace-normal" href={next ? `/learn/${slug}/${next.slug}` : `/learn/${slug}/quiz`}>
           {next ? `Next lesson: ${next.title}` : "Take the course quiz"}
         </Link>
       </article>

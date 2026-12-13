@@ -18,19 +18,28 @@ export const sql: Course = {
           caption: "pets.sql",
         },
         "This makes a table with three columns (`name`, `animal` and `age`), adds two rows and shows them. `SELECT * FROM pets` means *show every column of every row*: the star stands for *all columns*. Each **statement** ends with a semicolon `;`.",
-        {
-          widget: {
-            kind: "predict",
-            lang: "sql",
-            code: "CREATE TABLE pets (name TEXT, animal TEXT, age INTEGER);\nINSERT INTO pets VALUES ('Rex', 'dog', 3);\nINSERT INTO pets VALUES ('Tom', 'cat', 5);\nSELECT name FROM pets;",
-            options: ["Rex\nTom", "name", "Rex | dog | 3\nTom | cat | 5", "An error"],
-            answer: 0,
-            why: "SELECT name asks for one column only, so you get a table with one column and one row per pet: Rex and Tom. The star would have given all three columns.",
-          },
-        },
         { tip: "In PocketCode, tap + to make a new SQL file called pets.sql and tap ▶. The data is kept in pets.db, a database file next to it, and every SELECT shows as a table under the code." },
         { real: "Your phone's contacts, messages and the settings of many apps are kept in SQLite databases. SQLite is the most used database in the world." },
       ],
+      predict: {
+        kind: "predict",
+        lang: "sql",
+        code: "CREATE TABLE pets (name TEXT, animal TEXT, age INTEGER);\nINSERT INTO pets VALUES ('Rex', 'dog', 3);\nINSERT INTO pets VALUES ('Tom', 'cat', 5);\nSELECT name FROM pets;",
+        options: ["Rex\nTom", "name", "Rex | dog | 3\nTom | cat | 5", "An error"],
+        answer: 0,
+        why: "SELECT name asks for one column only, so you get a table with one column and one row per pet: Rex and Tom. The star would have given all three columns.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "sql",
+        code: "CREATE TABLE pets (name TEXT, animal TEXT, age INTEGER);\nINSERT INTO pets VALUES ('Rex', 'dog', 3);\nINSERT INTO pets VALUES ('Tom', 'cat', 5);\nSELECT * FROM pets;",
+        steps: [
+          { line: 1, vars: { pets: "empty", columns: "name, animal, age" }, note: "CREATE TABLE makes the table and names its columns. It has no rows yet." },
+          { line: 2, vars: { pets: "1 row", columns: "name, animal, age", "row 1": "Rex | dog | 3" }, note: "The three values fill the three columns in order: name, animal, age." },
+          { line: 3, vars: { pets: "2 rows", columns: "name, animal, age", "row 1": "Rex | dog | 3", "row 2": "Tom | cat | 5" } },
+          { line: 4, vars: { pets: "2 rows", columns: "name, animal, age", "row 1": "Rex | dog | 3", "row 2": "Tom | cat | 5" }, out: "Rex | dog | 3\nTom | cat | 5", note: "The star means every column, and with no WHERE you get every row. SELECT only reads: the table does not change." },
+        ],
+      },
       check: {
         q: "A table has the columns name, animal and age, and holds 4 pets. How many rows and columns does it have?",
         options: ["4 rows, 3 columns", "3 rows, 4 columns", "12 rows, 1 column", "1 row, 4 columns"],
@@ -41,6 +50,17 @@ export const sql: Course = {
         "SQL does not care about capitals in its own words: `select` works as well as `SELECT`. Writing them in capitals makes them easy to tell apart from your table and column names.",
         "Select only the `SELECT` line and tap ▶ to run just that line, without making the table again.",
       ],
+      modify: {
+        kind: "fill",
+        lang: "sql",
+        prompt: "Complete the file so it makes the table, adds a third pet, and shows every column of every row.",
+        code: "[[0]] TABLE pets (name TEXT, animal TEXT, age INTEGER);\nINSERT INTO pets VALUES ('Rex', 'dog', 3);\nINSERT INTO pets VALUES ('Tom', 'cat', 5);\n[[1]] INTO pets VALUES ('Bubbles', 'fish', 1);\nSELECT [[2]] FROM pets;",
+        answers: [["CREATE", "create"], ["INSERT", "insert"], ["*"]],
+        why: "CREATE TABLE makes the table, INSERT INTO adds a row, and the star in SELECT * stands for all the columns.",
+      },
+      make: {
+        task: "Make a table `foods` with the columns `name`, `colour` and `price`, add three foods you like, and show them all with `SELECT *`. Then show only the names.",
+      },
     },
     {
       slug: "create-table",
@@ -50,19 +70,28 @@ export const sql: Course = {
         { code: "CREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  pages INTEGER,\n  price REAL\n);", lang: "sql", caption: "books.sql" },
         "The main types in SQLite are **INTEGER** (whole numbers), **REAL** (numbers with a decimal point) and **TEXT**. A column that has no value holds **NULL**, which means *unknown* or *empty*. NULL is not 0 and not an empty text: it is no value at all.",
         "A **PRIMARY KEY** tells rows apart: no two rows can have the same one. An `INTEGER PRIMARY KEY` fills itself with 1, 2, 3... when you leave it out. **NOT NULL** means the column must always have a value.",
-        {
-          widget: {
-            kind: "fill",
-            lang: "sql",
-            prompt: "Complete the statement so it makes a table `songs` whose `id` numbers itself and whose `title` can never be empty.",
-            code: "CREATE [[0]] songs (\n  id INTEGER PRIMARY [[1]],\n  title TEXT NOT [[2]],\n  seconds INTEGER\n);",
-            answers: [["TABLE", "table"], ["KEY", "key"], ["NULL", "null"]],
-            why: "CREATE TABLE makes the table. INTEGER PRIMARY KEY numbers the rows by itself, and NOT NULL refuses a row without a title.",
-          },
-        },
         { tip: "The database remembers. Run `CREATE TABLE books` twice and the second run fails with *table books already exists*. While you practise, start the file with `DROP TABLE IF EXISTS books;` so each run starts fresh. DROP deletes the table and all its rows, so do not use it on data you want to keep." },
         { tip: "PocketCode's **+ table** key opens the Create table form: type the table name and the columns, tick primary key or not empty, tap Create, and the `CREATE TABLE` is written into your file and run." },
       ],
+      predict: {
+        kind: "predict",
+        lang: "sql",
+        code: "CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, price REAL);\nINSERT INTO books (title, price) VALUES ('Matilda', 6.5);\nINSERT INTO books (title) VALUES ('Wonder');\nSELECT id, title, price FROM books;",
+        options: ["Matilda | 6.5\nWonder | NULL", "NULL | Matilda | 6.5\nNULL | Wonder | NULL", "1 | Matilda | 6.5\n2 | Wonder | NULL", "1 | Matilda | 6.5\n2 | Wonder | 0"],
+        answer: 2,
+        why: "The id was left out, so the INTEGER PRIMARY KEY numbered the rows 1 and 2 by itself. Wonder was given no price, so its price is NULL: no value at all, not 0.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "sql",
+        code: "CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, pages INTEGER);\nINSERT INTO books (title, pages) VALUES ('Matilda', 240);\nINSERT INTO books (title) VALUES ('Wonder');\nINSERT INTO books (pages) VALUES (100);",
+        steps: [
+          { line: 1, vars: { books: "empty" }, note: "id numbers itself, title must always have a value, pages may be empty." },
+          { line: 2, vars: { books: "1 row", "row 1": "1 | Matilda | 240" }, note: "No id was given, so the PRIMARY KEY gives the first row the number 1." },
+          { line: 3, vars: { books: "2 rows", "row 1": "1 | Matilda | 240", "row 2": "2 | Wonder | NULL" }, note: "pages is allowed to be empty, so it is NULL." },
+          { line: 4, vars: { books: "2 rows", "row 1": "1 | Matilda | 240", "row 2": "2 | Wonder | NULL" }, note: "This row has no title, and title is NOT NULL. SQLite refuses the row with the error NOT NULL constraint failed: books.title, and the table stays as it was." },
+        ],
+      },
       check: {
         q: "Which type fits a price like 4.99?",
         options: ["INTEGER", "REAL", "TEXT", "NULL"],
@@ -73,6 +102,17 @@ export const sql: Course = {
         "Tap a `.db` file in PocketCode's files drawer to open the database browser: every table, its columns and its rows.",
         "Names without spaces are easiest: `first_name`, not `first name`.",
       ],
+      modify: {
+        kind: "fill",
+        lang: "sql",
+        prompt: "Complete the statement so it makes a table `songs` whose `id` numbers itself and whose `title` can never be empty.",
+        code: "CREATE [[0]] songs (\n  id INTEGER PRIMARY [[1]],\n  title TEXT NOT [[2]],\n  seconds INTEGER\n);",
+        answers: [["TABLE", "table"], ["KEY", "key"], ["NULL", "null"]],
+        why: "CREATE TABLE makes the table. INTEGER PRIMARY KEY numbers the rows by itself, and NOT NULL refuses a row without a title.",
+      },
+      make: {
+        task: "Make a table `games` with an `id` that numbers itself, a `name` that can never be empty, a whole-number `players` and a `price` with decimals. Run the file twice to see the *already exists* error, then add `DROP TABLE IF EXISTS games;` at the top.",
+      },
     },
     {
       slug: "insert",
@@ -84,23 +124,28 @@ export const sql: Course = {
           lang: "sql",
         },
         "Text goes in **single quotes**: `'Rex'`. Numbers have no quotes. One INSERT can add many rows: put each row in its own brackets, with commas between. The `id` was left out, so SQLite numbered the rows 1, 2 and 3 by itself.",
-        "Step through the statements below and watch the rows of the table on the right.",
-        {
-          widget: {
-            kind: "trace",
-            lang: "sql",
-            code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age) VALUES ('Rex', 3);\nINSERT INTO pets (name) VALUES ('Tom');\nINSERT INTO pets (name, age) VALUES ('Bubbles', 1);\nSELECT name, age FROM pets;",
-            steps: [
-              { line: 1, vars: { pets: "empty" }, note: "The table exists, with three columns and no rows yet." },
-              { line: 2, vars: { pets: "1 row", "row 1": "1 | Rex | 3" }, note: "id was left out, so SQLite gives the first row the number 1." },
-              { line: 3, vars: { pets: "2 rows", "row 1": "1 | Rex | 3", "row 2": "2 | Tom | NULL" }, note: "Only the name was given. The age has no value, so it is NULL." },
-              { line: 4, vars: { pets: "3 rows", "row 1": "1 | Rex | 3", "row 2": "2 | Tom | NULL", "row 3": "3 | Bubbles | 1" } },
-              { line: 5, vars: { pets: "3 rows", "row 1": "1 | Rex | 3", "row 2": "2 | Tom | NULL", "row 3": "3 | Bubbles | 1" }, out: "Rex | 3\nTom | NULL\nBubbles | 1", note: "SELECT only reads. It shows the two columns you asked for and changes nothing." },
-            ],
-          },
-        },
         { tip: "Text with an apostrophe in it needs the apostrophe twice: `'It''s mine'` is stored as *It's mine*." },
       ],
+      predict: {
+        kind: "predict",
+        lang: "sql",
+        code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (age, name) VALUES (3, 'Rex');\nINSERT INTO pets (name, age) VALUES ('Tom', 5), ('Luna', 2);\nSELECT * FROM pets;",
+        options: ["1 | 3 | Rex\n2 | Tom | 5\n3 | Luna | 2", "1 | Rex | 3\n2 | Tom | 5\n3 | Luna | 2", "1 | Rex | 3\n2 | Tom | 5", "Rex | 3\nTom | 5\nLuna | 2"],
+        answer: 1,
+        why: "The values go into the columns you list, in that order, so 3 lands in age and Rex in name even though they were written the other way round. One INSERT with two bracketed rows adds both, and the id numbers them 1, 2, 3.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "sql",
+        code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age) VALUES ('Rex', 3);\nINSERT INTO pets (name) VALUES ('Tom');\nINSERT INTO pets (name, age) VALUES ('Bubbles', 1);\nSELECT name, age FROM pets;",
+        steps: [
+          { line: 1, vars: { pets: "empty" }, note: "The table exists, with three columns and no rows yet." },
+          { line: 2, vars: { pets: "1 row", "row 1": "1 | Rex | 3" }, note: "id was left out, so SQLite gives the first row the number 1." },
+          { line: 3, vars: { pets: "2 rows", "row 1": "1 | Rex | 3", "row 2": "2 | Tom | NULL" }, note: "Only the name was given. The age has no value, so it is NULL." },
+          { line: 4, vars: { pets: "3 rows", "row 1": "1 | Rex | 3", "row 2": "2 | Tom | NULL", "row 3": "3 | Bubbles | 1" } },
+          { line: 5, vars: { pets: "3 rows", "row 1": "1 | Rex | 3", "row 2": "2 | Tom | NULL", "row 3": "3 | Bubbles | 1" }, out: "Rex | 3\nTom | NULL\nBubbles | 1", note: "SELECT only reads. It shows the two columns you asked for and changes nothing." },
+        ],
+      },
       check: {
         q: "Which INSERT is written correctly?",
         options: [
@@ -116,6 +161,18 @@ export const sql: Course = {
         "List the columns in the INSERT even when you fill them all. The statement keeps working if a column is added to the table later.",
         "Every run of the file adds the rows again. Start practice files with `DROP TABLE IF EXISTS` so the table starts empty each time.",
       ],
+      modify: {
+        kind: "fill",
+        lang: "sql",
+        prompt: "Complete the INSERT so one statement adds Bubbles, who is 1, and Luna, whose age nobody knows.",
+        code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT [[0]] pets (name, age) [[1]] ('Bubbles', 1), ('Luna', [[2]]);\nSELECT * FROM pets;",
+        answers: [["INTO", "into"], ["VALUES", "values"], ["NULL", "null"]],
+        why: "INSERT INTO names the table, VALUES starts the rows, and NULL means no value: Luna's age is unknown. The SELECT shows 1 | Bubbles | 1 and 2 | Luna | NULL.",
+      },
+      make: {
+        task: "Do the Pocket Lab **Your first table**: make a `friends` table with an id that numbers itself and a name that can never be empty, then add three friends in one go.",
+        lab: "sql-first-table",
+      },
     },
     {
       slug: "select",
@@ -128,27 +185,27 @@ export const sql: Course = {
           caption: "Shows Luna | 2 and Tom | 5",
         },
         "Conditions compare with `=` (one equals sign in SQL), `<>` or `!=` (not equal), `<`, `>`, `<=` and `>=`. Join them with `AND` and `OR`. `ORDER BY age DESC` sorts from biggest to smallest, and `LIMIT 3` keeps only the first 3 rows.",
-        {
-          widget: {
-            kind: "predict",
-            lang: "sql",
-            code: "-- the pets table from above\nSELECT name FROM pets\nWHERE age > 1\nORDER BY age DESC\nLIMIT 2;",
-            options: ["Tom\nRex", "Rex\nTom", "Tom\nRex\nLuna", "Bubbles\nLuna"],
-            answer: 0,
-            why: "WHERE keeps Rex (3), Tom (5) and Luna (2); Bubbles is 1, not more than 1. DESC puts the oldest first: Tom, Rex, Luna. LIMIT 2 keeps the first two.",
-          },
-        },
-        {
-          widget: {
-            kind: "order",
-            lang: "sql",
-            prompt: "Put the parts of the query in the order SQL needs them: the names of the cats, youngest first, at most 2.",
-            lines: ["SELECT name", "FROM pets", "WHERE animal = 'cat'", "ORDER BY age", "LIMIT 2;"],
-            why: "The order is always SELECT, FROM, WHERE, ORDER BY, LIMIT. The rows are picked first, then sorted, then cut short.",
-          },
-        },
         { tip: "`WHERE name LIKE 'T%'` finds names that start with T: `%` stands for any number of characters. To find missing values write `WHERE age IS NULL`, because `age = NULL` never matches anything." },
       ],
+      predict: {
+        kind: "predict",
+        lang: "sql",
+        code: "-- the pets table from above\nSELECT name FROM pets\nWHERE age > 1\nORDER BY age DESC\nLIMIT 2;",
+        options: ["Tom\nRex", "Rex\nTom", "Tom\nRex\nLuna", "Bubbles\nLuna"],
+        answer: 0,
+        why: "WHERE keeps Rex (3), Tom (5) and Luna (2); Bubbles is 1, not more than 1. DESC puts the oldest first: Tom, Rex, Luna. LIMIT 2 keeps the first two.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "sql",
+        code: "-- the pets table from above\nSELECT name, age\nFROM pets\nWHERE animal = 'cat'\nORDER BY name;",
+        steps: [
+          { line: 3, vars: { rows: "Rex, Tom, Bubbles, Luna", columns: "name, animal, age" }, note: "SELECT is written first, but the database starts with FROM: every row of pets." },
+          { line: 4, vars: { rows: "Tom, Luna", columns: "name, animal, age" }, note: "WHERE keeps only the rows where animal is 'cat'. Rex and Bubbles are dropped." },
+          { line: 5, vars: { rows: "Luna, Tom", columns: "name, animal, age" }, note: "ORDER BY name sorts what is left, A to Z: Luna comes before Tom." },
+          { line: 2, vars: { rows: "Luna, Tom", columns: "name, age" }, out: "Luna | 2\nTom | 5", note: "Last, SELECT keeps only the columns you asked for, and the result is shown." },
+        ],
+      },
       check: {
         q: "Which query lists the pets from oldest to youngest?",
         options: ["SELECT * FROM pets ORDER BY age DESC;", "SELECT * FROM pets ORDER BY age;", "SELECT * FROM pets WHERE age DESC;", "SELECT * FROM pets SORT age;"],
@@ -159,6 +216,17 @@ export const sql: Course = {
         "Without ORDER BY, the order of the rows is not promised. If the order matters, say it.",
         "Put each part on its own line (SELECT, FROM, WHERE, ORDER BY). Long queries stay easy to read on a phone screen.",
       ],
+      modify: {
+        kind: "order",
+        lang: "sql",
+        prompt: "Put the parts of the query in the order SQL needs them: the names of the cats, youngest first, at most 2.",
+        lines: ["SELECT name", "FROM pets", "WHERE animal = 'cat'", "ORDER BY age", "LIMIT 2;"],
+        why: "The order is always SELECT, FROM, WHERE, ORDER BY, LIMIT. The rows are picked first, then sorted, then cut short.",
+      },
+      make: {
+        task: "Do the Pocket Lab **Old books**: find the title and year of every book from before 2000, oldest first. Save your query as a view by starting it with `CREATE VIEW answer AS`, so PocketCode can run it by name to check it.",
+        lab: "sql-old-books",
+      },
     },
     {
       slug: "aggregates",
@@ -171,28 +239,28 @@ export const sql: Course = {
           caption: "Shows 6 | 460 | 90",
         },
         "**GROUP BY** splits the rows into groups, one for each value of a column, and the aggregate runs once per group. Here it makes one row per student.",
-        {
-          widget: {
-            kind: "predict",
-            lang: "sql",
-            code: "-- the scores table from above\nSELECT student, COUNT(*), AVG(score)\nFROM scores\nGROUP BY student\nORDER BY student;",
-            options: ["Ana | 2 | 82.5\nBen | 4 | 73.75", "Ana | 2 | 165\nBen | 4 | 295", "Ana | 82.5\nBen | 73.75", "6 | 76.67"],
-            answer: 0,
-            why: "There is one row per student. Ana has 2 scores averaging (80 + 85) / 2 = 82.5. Ben has 4 averaging 295 / 4 = 73.75. 165 and 295 would be SUM, not AVG.",
-          },
-        },
-        {
-          widget: {
-            kind: "fill",
-            lang: "sql",
-            prompt: "Complete the query: how many scores there are for each subject, one row per subject.",
-            code: "SELECT subject, [[0]](*)\nFROM scores\n[[1]] BY subject;",
-            answers: [["COUNT", "count"], ["GROUP", "group"]],
-            why: "COUNT(*) counts the rows, and GROUP BY subject makes it count once for each subject.",
-          },
-        },
+        { code: "SELECT student, MAX(score)\nFROM scores\nGROUP BY student;", lang: "sql", caption: "Shows Ana | 85 and Ben | 90" },
         { tip: "To keep only some groups, use **HAVING** after GROUP BY: `HAVING COUNT(*) > 2`. WHERE picks rows before they are grouped; HAVING picks groups after." },
       ],
+      predict: {
+        kind: "predict",
+        lang: "sql",
+        code: "-- the scores table from above\nSELECT student, COUNT(*), AVG(score)\nFROM scores\nGROUP BY student\nORDER BY student;",
+        options: ["Ana | 2 | 82.5\nBen | 4 | 73.75", "Ana | 2 | 165\nBen | 4 | 295", "Ana | 82.5\nBen | 73.75", "6 | 76.67"],
+        answer: 0,
+        why: "There is one row per student. Ana has 2 scores averaging (80 + 85) / 2 = 82.5. Ben has 4 averaging 295 / 4 = 73.75. 165 and 295 would be SUM, not AVG.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "sql",
+        code: "-- the scores table from above\nSELECT student, SUM(score)\nFROM scores\nGROUP BY student\nORDER BY student;",
+        steps: [
+          { line: 3, vars: { rows: "6 rows" }, note: "FROM first: all six rows of scores." },
+          { line: 4, vars: { groups: "2", "group Ana": "80, 85", "group Ben": "70, 90, 65, 70" }, note: "GROUP BY student puts the rows with the same student together. Six rows become two groups." },
+          { line: 2, vars: { groups: "2", "Ana: SUM": "165", "Ben: SUM": "295" }, note: "SUM runs once for each group: 80 + 85 = 165 for Ana, 70 + 90 + 65 + 70 = 295 for Ben. Each group becomes one row." },
+          { line: 5, vars: { groups: "2", "Ana: SUM": "165", "Ben: SUM": "295" }, out: "Ana | 165\nBen | 295", note: "ORDER BY sorts the result rows by name, and they are shown." },
+        ],
+      },
       check: {
         q: "With the scores table above, what does `SELECT COUNT(*) FROM scores WHERE score > 80;` show?",
         options: ["2", "3", "4", "6"],
@@ -203,26 +271,25 @@ export const sql: Course = {
         "Give a result column a name with `AS`: `SELECT AVG(score) AS average FROM scores;`.",
         "`ROUND(AVG(score), 1)` rounds the average to one decimal place.",
       ],
+      modify: {
+        kind: "fill",
+        lang: "sql",
+        prompt: "Complete the query: how many scores there are for each subject, one row per subject.",
+        code: "SELECT subject, [[0]](*)\nFROM scores\n[[1]] BY subject;",
+        answers: [["COUNT", "count"], ["GROUP", "group"]],
+        why: "COUNT(*) counts the rows, and GROUP BY subject makes it count once for each subject.",
+      },
+      make: {
+        task: "Do the Pocket Lab **Report card**: one row per student with how many scores they have, their average and their best score.",
+        lab: "sql-report-card",
+      },
     },
     {
       slug: "change-and-join",
       title: "Changing rows and joining tables",
       body: [
         "**UPDATE** changes values in rows that already exist, and **DELETE** removes rows. Both take a `WHERE` that picks the rows. Leave the WHERE out and **every** row changes.",
-        {
-          widget: {
-            kind: "trace",
-            lang: "sql",
-            code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age) VALUES ('Rex', 3), ('Tom', 5), ('Luna', 2);\nUPDATE pets SET age = age + 1 WHERE name = 'Rex';\nDELETE FROM pets WHERE age > 4;\nUPDATE pets SET age = 0;",
-            steps: [
-              { line: 1, vars: { pets: "empty" } },
-              { line: 2, vars: { "row 1": "1 | Rex | 3", "row 2": "2 | Tom | 5", "row 3": "3 | Luna | 2" }, note: "One INSERT, three rows." },
-              { line: 3, vars: { "row 1": "1 | Rex | 4", "row 2": "2 | Tom | 5", "row 3": "3 | Luna | 2" }, note: "Only the row where name is Rex changes. age + 1 uses the old age, 3." },
-              { line: 4, vars: { "row 1": "1 | Rex | 4", "row 3": "3 | Luna | 2" }, note: "Only Tom is older than 4. Rex is 4, which is not more than 4, so he stays." },
-              { line: 5, vars: { "row 1": "1 | Rex | 0", "row 3": "3 | Luna | 0" }, note: "No WHERE, so every row changed. This is the mistake to avoid." },
-            ],
-          },
-        },
+        { code: "UPDATE pets SET age = 4 WHERE name = 'Rex';\nDELETE FROM pets WHERE age > 4;", lang: "sql", caption: "Rex is now 4, and every pet older than 4 is gone" },
         "Real databases split data over several tables and link them by id. A **JOIN** puts matching rows of two tables side by side.",
         {
           code: "CREATE TABLE owners (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE pets (name TEXT, owner_id INTEGER);\nINSERT INTO owners (name) VALUES ('Mika'), ('Juan');\nINSERT INTO pets VALUES ('Rex', 1), ('Tom', 2), ('Luna', 1);\n\nSELECT pets.name, owners.name\nFROM pets\nJOIN owners ON pets.owner_id = owners.id\nORDER BY pets.name;",
@@ -232,6 +299,26 @@ export const sql: Course = {
         "`ON` says which rows belong together: each pet goes with the owner whose `id` is the pet's `owner_id`. Both tables have a `name` column, so write `table.column` to say which one you mean.",
         { tip: "Before an UPDATE or DELETE, run the same WHERE in a SELECT first: `SELECT * FROM pets WHERE age > 4;`. You see exactly which rows are about to change." },
       ],
+      predict: {
+        kind: "predict",
+        lang: "sql",
+        code: "CREATE TABLE owners (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE pets (name TEXT, owner_id INTEGER);\nINSERT INTO owners (name) VALUES ('Mika'), ('Juan');\nINSERT INTO pets VALUES ('Rex', 2), ('Tom', 1);\nUPDATE pets SET owner_id = 1 WHERE name = 'Rex';\n\nSELECT pets.name, owners.name\nFROM pets\nJOIN owners ON pets.owner_id = owners.id\nORDER BY pets.name;",
+        options: ["Rex | Juan\nTom | Mika", "Rex | 1\nTom | 1", "Mika | Rex\nMika | Tom", "Rex | Mika\nTom | Mika"],
+        answer: 3,
+        why: "Mika got id 1 and Juan id 2. The UPDATE moved Rex to owner 1 before the SELECT ran, so both pets now match Mika. The columns come out in the order the SELECT lists them: the pet's name, then the owner's.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "sql",
+        code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age) VALUES ('Rex', 3), ('Tom', 5), ('Luna', 2);\nUPDATE pets SET age = age + 1 WHERE name = 'Rex';\nDELETE FROM pets WHERE age > 4;\nUPDATE pets SET age = 0;",
+        steps: [
+          { line: 1, vars: { pets: "empty" } },
+          { line: 2, vars: { "row 1": "1 | Rex | 3", "row 2": "2 | Tom | 5", "row 3": "3 | Luna | 2" }, note: "One INSERT, three rows." },
+          { line: 3, vars: { "row 1": "1 | Rex | 4", "row 2": "2 | Tom | 5", "row 3": "3 | Luna | 2" }, note: "Only the row where name is Rex changes. age + 1 uses the old age, 3." },
+          { line: 4, vars: { "row 1": "1 | Rex | 4", "row 3": "3 | Luna | 2" }, note: "Only Tom is older than 4. Rex is 4, which is not more than 4, so he stays." },
+          { line: 5, vars: { "row 1": "1 | Rex | 0", "row 3": "3 | Luna | 0" }, note: "No WHERE, so every row changed. This is the mistake to avoid." },
+        ],
+      },
       check: {
         q: "What does `DELETE FROM pets;` do?",
         options: ["Deletes every row and keeps the empty table", "Deletes the table itself", "Asks which row to delete", "Nothing, because there is no WHERE"],
@@ -242,6 +329,18 @@ export const sql: Course = {
         "Short names save typing: `FROM pets p JOIN owners o ON p.owner_id = o.id` lets you write `p.name` and `o.name`.",
         "A JOIN without its ON pairs every row with every row. PocketCode stops a query that runs for too long.",
       ],
+      modify: {
+        kind: "fill",
+        lang: "sql",
+        prompt: "Make Tom 6 years old and remove Luna, without changing any other row.",
+        code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age) VALUES ('Rex', 3), ('Tom', 5), ('Luna', 2);\nUPDATE pets [[0]] age = 6 [[1]] name = 'Tom';\n[[2]] FROM pets WHERE name = 'Luna';\nSELECT * FROM pets;",
+        answers: [["SET", "set"], ["WHERE", "where"], ["DELETE", "delete"]],
+        why: "UPDATE ... SET changes a value, and the WHERE keeps the change to Tom's row. DELETE FROM removes rows; its WHERE picks only Luna. The SELECT shows 1 | Rex | 3 and 2 | Tom | 6.",
+      },
+      make: {
+        task: "Do the Pocket Lab **Shop orders**: update a customer's city, delete a cancelled order, then join the orders to the customers to list who bought what and how much each customer spent.",
+        lab: "sql-shop-orders",
+      },
     },
   ],
   quiz: [

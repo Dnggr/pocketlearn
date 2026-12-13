@@ -11,8 +11,8 @@ export function Trace({ w }: { w: Extract<Widget, { kind: "trace" }> }) {
   const vars = step ? Object.entries(step.vars) : [];
 
   return (
-    <div className="visual card space-y-4 p-4 sm:p-5">
-      <p className="font-display text-xl font-bold">Step through it</p>
+    <div className="card space-y-4 p-4 sm:p-5">
+      
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] py-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
           {lines.map((text, i) => {
