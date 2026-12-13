@@ -6,6 +6,7 @@ import { labs } from "@/content/labs";
 import { signOut, useAccount } from "@/lib/account";
 import { replaceProgress, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
+import { Achievements } from "./Achievements";
 
 function AccountCard() {
   const account = useAccount();
@@ -52,6 +53,7 @@ export function ProgressPanel() {
   return (
     <div className="max-w-2xl space-y-10">
       <AccountCard />
+      <Achievements />
       <section>
         <p className="text-xl">
           <strong className="text-3xl">{lessonsDone}</strong> of {total} lessons and <strong className="text-3xl">{solved}</strong> of{" "}

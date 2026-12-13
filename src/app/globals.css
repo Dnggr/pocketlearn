@@ -36,6 +36,58 @@
   color-scheme: dark;
 }
 
+/* Cyberpunk: neon on night, cut corners, scanlines. Actions in hot pink, done in mint. */
+[data-theme="cyber"] {
+  --panel: #0c0a17;
+  --surface: #151129;
+  --ink: #eceaff;
+  --on-ink: #0c0a17;
+  --muted: #a39dd0;
+  --line: #342c5e;
+  --warn: #ff5c85;
+  --orange: #fcee0a;
+  --green: #00f0a8;
+  --blue: #ff2a6d;
+  --brown: #ff5c85;
+  --code-bg: #07060e;
+  --code-ink: #d9f7ff;
+  color-scheme: dark;
+}
+/* Swiss: white, black and one red. Square corners, tight heavy headings, hairline rules. */
+[data-theme="swiss"] {
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --ink: #000000;
+  --on-ink: #ffffff;
+  --muted: #555555;
+  --line: #cfcfcf;
+  --warn: #c8000f;
+  --orange: #e30613;
+  --green: #00803a;
+  --blue: #e30613;
+  --brown: #c8000f;
+  --code-bg: #000000;
+  --code-ink: #f2f2f2;
+  color-scheme: light;
+}
+/* Neo-brutalist: thick black outlines, hard shadows, flat loud colours. */
+[data-theme="brutal"] {
+  --panel: #ffe970;
+  --surface: #ffffff;
+  --ink: #000000;
+  --on-ink: #ffffff;
+  --muted: #3d3d3d;
+  --line: #000000;
+  --warn: #d4002a;
+  --orange: #e85d00;
+  --green: #007f3a;
+  --blue: #2b50ff;
+  --brown: #d4002a;
+  --code-bg: #16161d;
+  --code-ink: #f4f4f4;
+  color-scheme: light;
+}
+
 @theme inline {
   --color-panel: var(--panel);
   --color-surface: var(--surface);
@@ -251,4 +303,115 @@ kbd,
   summary {
     padding-block: 0.5rem;
   }
+}
+
+/* Pop-up notifications and badge marks, in every theme. */
+.toast {
+  border: 2px solid var(--color-ink);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.badge-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--code-bg);
+  color: var(--color-pair-orange);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-ligatures: none;
+}
+.theme-menu:not(:popover-open) {
+  display: none;
+}
+.theme-menu {
+  position: fixed;
+  inset: auto;
+  top: 3.75rem;
+  right: 1rem;
+  color: var(--color-ink);
+}
+
+/* Cyberpunk */
+[data-theme="cyber"] body {
+  background-image: linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 100% 3px;
+}
+[data-theme="cyber"] :is(h1, h2, h3) {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+[data-theme="cyber"] h1 {
+  text-shadow: 0 0 22px rgb(255 42 109 / 0.55);
+}
+[data-theme="cyber"] :is(.card, .toast) {
+  border-color: var(--color-line);
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+[data-theme="cyber"] .card:focus-visible {
+  clip-path: none;
+}
+[data-theme="cyber"] .btn {
+  border-radius: 0;
+  color: #0c0a17;
+  box-shadow: 0 0 18px rgb(255 42 109 / 0.45);
+}
+[data-theme="cyber"] .btn-quiet {
+  border-color: #00e5ff;
+  color: #00e5ff;
+  box-shadow: 0 0 14px rgb(0 229 255 / 0.25);
+}
+[data-theme="cyber"] .site-header,
+[data-theme="cyber"] .tab-bar {
+  border-color: var(--color-pair-blue);
+}
+
+/* Swiss */
+[data-theme="swiss"] * {
+  border-radius: 0 !important;
+}
+[data-theme="swiss"] :is(h1, h2, h3, .font-display) {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+[data-theme="swiss"] h1 {
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
+}
+[data-theme="swiss"] :is(.card, .toast) {
+  border-width: 1px;
+  box-shadow: none;
+}
+[data-theme="swiss"] .site-header {
+  border-bottom: 4px solid var(--color-pair-blue);
+}
+
+/* Brutalist */
+[data-theme="brutal"] :is(.card, .toast, .btn, .badge-mark) {
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+}
+[data-theme="brutal"] .btn {
+  transition: transform 80ms, box-shadow 80ms;
+}
+[data-theme="brutal"] .btn:hover:not(:disabled) {
+  filter: none;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #000;
+}
+[data-theme="brutal"] .btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000;
+}
+[data-theme="brutal"] :is(h1, h2) {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+[data-theme="brutal"] .site-header,
+[data-theme="brutal"] .tab-bar {
+  border-width: 3px;
 }

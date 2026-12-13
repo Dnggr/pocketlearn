@@ -50,7 +50,7 @@ export const html: Course = {
       },
       tricks: [
         "Close tags in the opposite order to how you opened them: `<p><strong>hi</strong></p>`, not `<p><strong>hi</p></strong>`.",
-        "Browsers ignore extra spaces and new lines in HTML. Indent freely so you can see which element is inside which.",
+        "Browsers squash any run of spaces and new lines in your text into one space. Indent freely so you can see which element is inside which.",
       ],
       modify: {
         kind: "order",
@@ -339,6 +339,120 @@ export const html: Course = {
         lab: "web-cards",
       },
     },
+    {
+      slug: "page-structure",
+      title: "Block, inline and the parts of a page",
+      body: [
+        "Every element is either **block** or **inline**. A block element starts on a new line and is as wide as the space it sits in: `<h1>`, `<p>`, `<div>`, `<ul>`, `<li>` and `<form>` are blocks. An inline element sits inside a line of text, like a word: `<a>`, `<strong>`, `<em>`, `<img>`, `<input>` and `<button>` are inline.",
+        "`<div>` is a plain block with no meaning, and `<span>` is its inline twin. Use a `<span>` with a class to style a few words without breaking the line.",
+        { code: '<p>Next meet: <span class="day">Friday</span>.</p>', lang: "html", caption: "One line: Next meet: Friday." },
+        "A page usually has the same parts: a **header** at the top with the name and a menu, the **main** content, and a **footer** at the bottom. HTML has a tag for each one. They show up just like a `<div>`, but they say what each part is, and screen readers use them to jump around the page.",
+        {
+          code: '<body>\n  <header>\n    <h1>Bake Club</h1>\n    <nav><a href="index.html">Home</a> <a href="recipes.html">Recipes</a></nav>\n  </header>\n  <main>\n    <section>\n      <h2>This week</h2>\n      <p>Lemon cake.</p>\n    </section>\n  </main>\n  <footer>Made on my phone</footer>\n</body>',
+          lang: "html",
+        },
+        "`<nav>` holds the menu links. `<main>` is the content that is different on every page, and there is only one of it. `<section>` groups the part of the page about one topic, usually with its own heading.",
+        { tip: "CSS can swap the two: `display: block` makes a link take a whole line, and `display: inline` puts list items side by side." },
+      ],
+      predict: {
+        kind: "predict",
+        lang: "html",
+        code: "<p>One    <strong>two</strong>\n    three</p>\n<div>Four</div><span>Five</span> <span>Six</span>",
+        options: ["One two three\nFour\nFive Six", "One    two\n    three\nFour\nFive Six", "One two three\nFour Five Six", "One\ntwo\nthree\nFour\nFive\nSix"],
+        answer: 0,
+        why: "The spaces and the new line inside the paragraph squash into single spaces, and the inline strong stays in the line. The div is a block, so Four gets a line of its own, and whatever comes after it starts on a new line. The two spans are inline, so Five and Six share that line, with the one space between them.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "html",
+        code: '<header>\n  <h1>Bake Club</h1>\n  <nav><a href="#">Home</a> <a href="#">Recipes</a></nav>\n</header>\n<main>\n  <p>Next meet: <span class="day">Friday</span>.</p>\n</main>\n<footer>Made on my phone</footer>',
+        steps: [
+          { line: 1, vars: { "line 1": "(nothing yet)" }, note: "A header is a block, like a div. It shows nothing by itself; it holds the top of the page." },
+          { line: 2, vars: { "line 1": "Bake Club (big heading)" }, note: "The h1 is a block inside the header: a big, bold heading on its own line." },
+          { line: 3, vars: { "line 1": "Bake Club (big heading)", "line 2": "Home Recipes" }, note: "nav is a block, so the menu starts on a new line. The links are inline, so they sit side by side with the space between them." },
+          { line: 5, vars: { "line 1": "Bake Club (big heading)", "line 2": "Home Recipes" }, note: "The header is closed and main starts. main is a block too, and shows nothing until it has content." },
+          { line: 6, vars: { "line 1": "Bake Club (big heading)", "line 2": "Home Recipes", "line 3": "Next meet: Friday." }, note: "The span is inline, so Friday stays in the line. With a class, CSS can colour that one word." },
+          { line: 8, vars: { "line 1": "Bake Club (big heading)", "line 2": "Home Recipes", "line 3": "Next meet: Friday.", "line 4": "Made on my phone" }, note: "The footer is a block, so it starts a new line at the bottom of the page." },
+        ],
+      },
+      check: {
+        q: "Which of these starts on a new line by itself?",
+        options: ["<div>", "<span>", "<a>", "<strong>"],
+        answer: 0,
+        why: "A div is a block, so it takes a line of its own. span, a and strong are inline: they sit in the line of text.",
+      },
+      tricks: [
+        "`display: block` on menu links makes the whole width tappable, which is much easier on a phone.",
+        "To keep your spaces and new lines exactly as typed, put the text in `<pre>`.",
+      ],
+      modify: {
+        kind: "order",
+        lang: "html",
+        prompt: "Put the body in order: the club name at the top, the news in the main part, then the footer.",
+        lines: ["<body>", "  <header>", "    <h1>Bake Club</h1>", "  </header>", "  <main>", "    <p>Next meet: Friday.</p>", "  </main>", "  <footer>Made on my phone</footer>", "</body>"],
+        why: "The header comes first and holds the h1. main holds the content and comes after the header is closed, and the footer goes last, before </body>.",
+      },
+      make: {
+        task: "Make `club.html` with a `<header>` holding an `<h1>` and a `<nav>` of two links, a `<main>` with two paragraphs, and a `<footer>`. Wrap one word in a `<span class=\"hot\">` and give `.hot` a colour; check it stays in its line.",
+      },
+    },
+    {
+      slug: "media-queries",
+      title: "Media queries: one page for every screen",
+      body: [
+        "A **media query** is CSS that only counts when the screen matches a test. Rules inside `@media (min-width: 600px) { ... }` apply on screens at least 600px wide and are skipped on narrower ones.",
+        {
+          code: '<style>\n  .menu { display: flex; flex-direction: column; gap: 8px; }\n  @media (min-width: 600px) {\n    .menu { flex-direction: row; }\n  }\n</style>\n\n<nav class="menu">\n  <a href="index.html">Home</a>\n  <a href="recipes.html">Recipes</a>\n</nav>',
+          lang: "html",
+          caption: "Stacked on a phone, in a row on a wider screen",
+        },
+        "This is **mobile first**: write the phone styles first, outside any media query, then add `min-width` queries for wider screens. A phone held upright is about 360 to 430px wide; turned sideways, or on a tablet, it is wider than 600px.",
+        "A media query does not make a rule more specific. Inside the query, `.menu` is still just a class, so it wins over the first `.menu` rule only because it comes later. Put media queries after the rules they change.",
+        { real: "Media queries only see the phone's real width if the page has the viewport meta tag from the last lesson. Without it, the phone pretends to be about 980px wide and every `min-width: 600px` query switches on." },
+        { tip: "`img { max-width: 100%; height: auto; }` stops big photos spilling off the side of a phone screen." },
+      ],
+      predict: {
+        kind: "predict",
+        lang: "html",
+        code: '<!-- on a phone 375px wide, with the viewport tag -->\n<style>\n  p { color: blue; }\n  @media (min-width: 600px) {\n    p { color: green; }\n  }\n  @media (max-width: 400px) {\n    p { color: red; }\n  }\n</style>\n<p>Hi</p>',
+        options: ["red", "blue", "green", "black"],
+        answer: 0,
+        why: "375 is less than 600, so the green rule is skipped. max-width: 400px means *400px wide or less*, and 375 is, so the red rule counts. It comes after the blue rule, with the same selector, so it wins. The comment shows nothing on the page.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "html",
+        code: ".cards { display: flex; flex-direction: column; gap: 12px; }\n@media (min-width: 600px) {\n  .cards { flex-direction: row; }\n}\n@media (min-width: 1000px) {\n  .cards { gap: 24px; }\n}",
+        steps: [
+          { line: 1, vars: { "phone (380px)": "stacked, 12px gap", "tablet (800px)": "stacked, 12px gap", "laptop (1200px)": "stacked, 12px gap" }, note: "No media query around this rule, so it counts on every screen. These are the phone styles." },
+          { line: 2, vars: { "phone (380px)": "stacked, 12px gap", "tablet (800px)": "stacked, 12px gap", "laptop (1200px)": "stacked, 12px gap" }, note: "380 is less than 600, so the phone skips everything inside these brackets. The tablet and the laptop are at least 600px wide, so they read on." },
+          { line: 3, vars: { "phone (380px)": "stacked, 12px gap", "tablet (800px)": "in a row, 12px gap", "laptop (1200px)": "in a row, 12px gap" }, note: "Same selector as line 1, and this rule comes later, so its flex-direction wins. The gap is not mentioned, so 12px stays." },
+          { line: 5, vars: { "phone (380px)": "stacked, 12px gap", "tablet (800px)": "in a row, 12px gap", "laptop (1200px)": "in a row, 12px gap" }, note: "Only the laptop is at least 1000px wide." },
+          { line: 6, vars: { "phone (380px)": "stacked, 12px gap", "tablet (800px)": "in a row, 12px gap", "laptop (1200px)": "in a row, 24px gap" }, note: "The laptop gets the bigger gap and keeps the row from the 600px query: min-width queries add up as the screen gets wider." },
+        ],
+      },
+      check: {
+        q: "A page has `@media (min-width: 600px) { h1 { color: green; } }` and, after it, `h1 { color: blue; }`. What colour is the h1 on a screen 800px wide?",
+        options: ["Blue", "Green", "Black, the default", "Green on the top half, blue on the bottom"],
+        answer: 0,
+        why: "On an 800px screen both rules count, and both pick h1 with the same specificity. A media query does not make a rule stronger, so the later rule, blue, wins. Move the media query below the h1 rule to make it green.",
+      },
+      tricks: [
+        "Test a query by turning your phone sideways: most phones are wider than 600px that way round.",
+        "`@media (prefers-color-scheme: dark) { ... }` gives the page dark colours when the phone is in dark mode.",
+      ],
+      modify: {
+        kind: "fill",
+        lang: "html",
+        prompt: "Stack the menu links on phones, and put them in a row on screens at least 600px wide.",
+        code: ".menu { display: flex; flex-direction: column; }\n[[0]] (min-width: 600px) {\n  .menu { flex-direction: [[1]]; }\n}",
+        answers: [["@media"], ["row"]],
+        why: "@media starts a media query, and the rules inside its brackets only count when the test passes. flex-direction: row puts the links side by side on the wider screen.",
+      },
+      make: {
+        task: "Take your cards page from the last lesson. Make the cards stack on a phone held upright, then add `@media (min-width: 600px)` so they sit in a row and the `h1` gets bigger. Turn your phone sideways to watch the query switch on.",
+      },
+    },
   ],
   quiz: [
     { q: "What does HTML describe?", options: ["How fast a page loads", "What is on a web page: text, links, pictures", "Only the colours of a page", "The phone's settings"], answer: 1, why: "HTML says what is on the page. CSS says how it looks." },
@@ -349,6 +463,8 @@ export const html: Course = {
     { q: "How do you link a <label> to an <input>?", options: ["Put them on the same line", "Give the label for=\"x\" and the input id=\"x\"", "Give both the same class", "Use name on the label"], answer: 1, why: "The label's for matches the input's id. Tapping the label then puts the cursor in the box." },
     { q: "Which CSS selector picks every element with class=\"big\"?", options: ["big", "#big", ".big", "class.big"], answer: 2, why: "A dot means class. A hash (#) means id, and a plain name means a tag." },
     { q: "Which property makes the children of a box sit side by side?", options: ["display: flex", "float: row", "position: side", "align: row"], answer: 0, why: "display: flex on the container lines its children up in a row." },
+    { q: "You want one word in a paragraph to be red without breaking the line. Which tag do you wrap it in?", options: ["<span>", "<div>", "<section>", "<p>"], answer: 0, why: "A span is inline, so it stays in the line of text. div, section and p are blocks, and each would start a new line." },
+    { q: "When do the rules inside @media (min-width: 600px) { ... } count?", options: ["On screens at least 600px wide", "On screens less than 600px wide", "Only when the page is printed", "On every screen, but only after 600 milliseconds"], answer: 0, why: "min-width: 600px means the screen must be at least 600px wide. Narrower screens, like a phone held upright, skip those rules." },
   ],
   tips: [
     "Save often: the browser tab PocketCode opened reloads every time you save, so you see each change at once.",

@@ -30,9 +30,9 @@ export function AccountButton() {
   if (account.state === "out")
     return (
       <>
-        <button className="flex cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] border-ink px-2 py-1 text-base font-bold hover:bg-surface" onClick={() => signIn()}>
+        <button className="flex cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] border-ink px-2 py-1 text-base font-bold whitespace-nowrap hover:bg-surface" onClick={() => signIn()}>
           <GoogleMark />
-          <span>Sign in</span>
+          <span className="max-[399px]:sr-only">Sign in</span>
         </button>
         {account.error && (
           <p role="alert" className="pop fixed inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-md bg-ink px-4 py-3 text-on-ink">
@@ -49,7 +49,7 @@ export function AccountButton() {
       ) : (
         <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-on-ink">{account.name[0]}</span>
       )}
-      <span className="max-w-[8rem] truncate">{account.name.split(" ")[0]}</span>
+      <span className="max-w-[8rem] truncate max-[399px]:sr-only">{account.name.split(" ")[0]}</span>
     </Link>
   );
 }

@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // One document per person: users/{uid} = { progress: { done: [...], quiz: {...} }, name, updated }.
+    // One document per person: users/{uid} = { progress: { done: [...], quiz: {...}, days: [...] }, name, updated }.
     // Only its owner, signed in with Google, can read or write it. Nothing else is readable.
     match /users/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
@@ -13,7 +13,9 @@ service cloud.firestore {
         && request.resource.data.progress.done is list
         && request.resource.data.progress.done.size() <= 2000
         && request.resource.data.progress.quiz is map
-        && request.resource.data.progress.quiz.size() <= 100;
+        && request.resource.data.progress.quiz.size() <= 100
+        && (!('days' in request.resource.data.progress)
+            || (request.resource.data.progress.days is list && request.resource.data.progress.days.size() <= 400));
     }
   }
 }

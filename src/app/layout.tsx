@@ -3,6 +3,7 @@ import Link from "next/link";
 import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { Nav } from "@/components/Nav";
+import { Toasts } from "@/components/Toasts";
 import { SITE } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -38,6 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Your progress: saved in this browser, and on your account when you sign in.
           </Link>
         </footer>
+        <div className="h-16 sm:hidden" aria-hidden />
+        <Toasts />
       </body>
     </html>
   );
