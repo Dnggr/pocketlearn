@@ -83,7 +83,7 @@ export function ProgressPanel() {
       </section>
       <section>
         <h2 className="text-3xl">Start again</h2>
-        <p className="mt-2 max-w-[60ch]">This clears every tick and quiz score here and, when you are signed in, on your account. It cannot be undone.</p>
+        <p className="mt-2 max-w-[60ch]">This clears every tick and quiz score in this browser and on your account. A device that is signed in at the same time may add its own ticks back. It cannot be undone.</p>
         {!confirming ? (
           <button className="btn btn-quiet mt-3" onClick={() => setConfirming(true)}>
             Clear my progress

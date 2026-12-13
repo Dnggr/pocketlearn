@@ -29,10 +29,17 @@ export function AccountButton() {
   if (account.state === "loading") return <span className="h-8 w-8 animate-pulse rounded-full bg-panel" aria-hidden />;
   if (account.state === "out")
     return (
-      <button className="flex cursor-pointer items-center gap-1.5 rounded-md border-2 border-ink px-2 py-1 text-base font-bold hover:bg-panel" onClick={() => signIn()}>
-        <GoogleMark />
-        <span>Sign in</span>
-      </button>
+      <>
+        <button className="flex cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] border-ink px-2 py-1 text-base font-bold hover:bg-surface" onClick={() => signIn()}>
+          <GoogleMark />
+          <span>Sign in</span>
+        </button>
+        {account.error && (
+          <p role="alert" className="pop fixed inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-md bg-ink px-4 py-3 text-on-ink">
+            {account.error}
+          </p>
+        )}
+      </>
     );
   return (
     <Link href="/progress" className="flex items-center gap-2 rounded-full border-2 border-ink p-0.5 pr-3 text-base font-bold hover:bg-panel" title={account.email}>

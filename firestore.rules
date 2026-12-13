@@ -13,7 +13,7 @@ service cloud.firestore {
         && request.resource.data.progress.done is list
         && request.resource.data.progress.done.size() <= 2000
         && request.resource.data.progress.quiz is map
-        && request.resource.size() < 200 * 1024;
+        && request.resource.data.progress.quiz.size() <= 100;
     }
   }
 }
