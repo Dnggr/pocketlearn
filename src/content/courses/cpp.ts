@@ -52,7 +52,8 @@ export const cpp: Course = {
         why: "The arrows show which way the data goes: >> from cin into age, << from the text out to cout.",
       },
       make: {
-        task: "Write a program that reads two whole numbers with one `std::cin >> a >> b;` and prints their sum, their difference and their product, each on its own line with a label.",
+        task: "Do the Pocket calculator lab: read two whole numbers with one `std::cin >> a >> b;` and print their sum, their difference and their product, each on its own line with a label.",
+        lab: "cpp-calculator",
       },
       tricks: ["Writing `using namespace std;` under the includes lets you write `cout` instead of `std::cout`. Fine for small programs.", "`std::endl` also ends a line, like `\"\\n\"`."],
     },
@@ -261,7 +262,8 @@ export const cpp: Course = {
         why: "Both parameters must be references, or a would only be a copy and x would never change. t keeps the old value of a, because a = b has already replaced it.",
       },
       make: {
-        task: "Write a function `void addPoints(int& score, int points)` that adds points to a score, and a function `bool hasWon(int score)` that gives true from 100 up. Call addPoints a few times from main and print the score and whether it has won.",
+        task: "Do the Score keeper lab: write a function `void addPoints(int& score, int points)` that adds points to a score, and a function `bool hasWon(int score)` that gives true from 100 up. Call addPoints once per round from main, printing the score each time, then print whether it has won.",
+        lab: "cpp-score-keeper",
       },
       tricks: ["Use `&` when the function must change the caller's value, `const &` for big things like strings and vectors that it only reads.", "Like in C, write a function above main, or the compiler does not know it yet."],
     },
@@ -366,7 +368,8 @@ export const cpp: Course = {
         why: "A struct ends with a curly bracket and a semicolon. b.title and b.pages use a dot to reach each member.",
       },
       make: {
-        task: "Write a struct `Student` with a name and a mark. Make a `std::vector<Student>` of three students, print each name and mark with a range-for, then print the name of the student with the highest mark.",
+        task: "Do the Top of the class lab: write a struct `Student` with a name and a mark, read the students into a `std::vector<Student>`, print each name and mark with a range-for, then print the student with the highest mark.",
+        lab: "cpp-top-student",
       },
       tricks: ["Give a struct a capital letter, like `Pet` or `Point`, so it stands out from your variables.", "A **class** is almost the same as a struct: the difference is that a class keeps its members private unless you say otherwise. Start with struct."],
     },
@@ -417,7 +420,8 @@ export const cpp: Course = {
         why: "std::map comes from <map>. In each pair, .first is the key and .second is the value, and the loop visits the keys in alphabetical order.",
       },
       make: {
-        task: "Write a program that reads words with `while (std::cin >> word)`, counts each one in a `std::map<std::string, int>`, and then prints every word with its count, one per line.",
+        task: "Do the Word counter lab: read words with `while (std::cin >> word)`, count each one in a `std::map<std::string, int>`, and then print every word with its count, one per line.",
+        lab: "cpp-word-count",
       },
       tricks: ["`counts[word]++` counts in one step: a new word starts at 0 and goes up to 1.", "`std::unordered_map`, from `<unordered_map>`, works the same way but does not keep the keys sorted. It is often faster for big maps."],
     },

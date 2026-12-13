@@ -51,7 +51,8 @@ export const python: Course = {
         why: "Text inside the quotes is printed exactly as written. Outside the quotes, 5 + 7 is worked out first, so Python prints 12.",
       },
       make: {
-        task: "In PocketCode, write a program that prints three lines about yourself, then one line where Python works out a sum for you, such as your age in months.",
+        task: "Do the Match scoreboard lab: print the scoreboard for a football match, and let Python add up each team's goals with sums like `print(2 + 1)`.",
+        lab: "py-scoreboard",
       },
       tricks: ["Quotes mean **text**, no quotes mean **a value Python works out**.", "Forgot a closing quote or bracket? PocketCode shows a red bar above the editor with the line."],
     },
@@ -100,7 +101,8 @@ export const python: Course = {
         why: "coins + 3 uses the old value, 5, and the result 8 is stored back in coins. print then shows the text and the value with a space between.",
       },
       make: {
-        task: "In PocketCode, store a price and a number of items in two variables, work out the total in a third, then change the price and work the total out again. Print both totals.",
+        task: "Do the Cinema tickets lab: store a price and a number of tickets in variables, work out the total, then change the price and work the total out again.",
+        lab: "py-tickets",
       },
       tricks: ["Read `=` aloud as **gets**: *score gets score plus five*.", "`type(value)` tells you the type, for example `print(type(2.5))`."],
     },
@@ -358,7 +360,8 @@ export const python: Course = {
         why: "strip() removes the spaces at both ends and upper() turns every letter into a capital. Each gives back a new string, so the first result is stored back in name.",
       },
       make: {
-        task: "In PocketCode, read a sentence with `input()`. Print it in capitals, print how many words it has (use `split()` and `len`), and print its first and last character.",
+        task: "Do the Username maker lab: read a full name, tidy it with `split()`, `upper()` and `lower()`, and print the initials and a username such as `alovelace`.",
+        lab: "py-username",
       },
       tricks: ["`word[::-1]` is the string backwards.", "`\"a\" in word` is `True` when the text contains it: a quick way to look for a letter or a word."],
     },
@@ -413,7 +416,8 @@ export const python: Course = {
         why: "items() gives each key and its value together, so the loop has both item and price. Adding price to total each round gives 2 + 3 + 4, which is 9.",
       },
       make: {
-        task: "In PocketCode, make a dictionary of three friends and their favourite colours. Read a name with `input()` and print that friend's colour, or `I don't know them` if the name is not a key.",
+        task: "Do the Café receipt lab: look each ordered item up in a menu dictionary, print its price or `Sorry, no soup`, and print the total bill.",
+        lab: "py-cafe",
       },
       tricks: ["`len(d)` counts the pairs. `d.keys()` and `d.values()` give just the keys or just the values.", "Keys must be values that cannot change, such as strings and numbers. A list cannot be a key."],
     },

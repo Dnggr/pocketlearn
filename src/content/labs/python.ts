@@ -2,6 +2,50 @@ import type { Lab } from "../types";
 
 export const pythonLabs: Lab[] = [
   {
+    id: "py-scoreboard",
+    course: "python",
+    title: "Match scoreboard",
+    level: 1,
+    brief: [
+      "Rovers played City. Rovers scored 2 goals in the first half and 1 in the second. City scored 1 in each half. Write a program that prints the **scoreboard**.",
+      "Print the lines below exactly. For the two totals, let Python **work the sum out**: write `print(2 + 1)`, not `print(3)`.",
+      { code: "Output:\nRovers v City\nFirst half: 2 - 1\nSecond half: 1 - 1\nRovers goals:\n3\nCity goals:\n2", lang: "python" },
+      { tip: "Text you want printed as it is goes inside quotes. A sum you want worked out goes without quotes." },
+    ],
+    file: "scoreboard.py",
+    starter: '# Print the scoreboard. Let Python add up the goals.\n\nprint("Rovers v City")\nprint("First half: 2 - 1")\n# your code here\n',
+    tests: [
+      { name: "prints the scoreboard", stdout: "Rovers v City\nFirst half: 2 - 1\nSecond half: 1 - 1\nRovers goals:\n3\nCity goals:\n2" },
+      { name: "Python adds the Rovers goals", contains: "print\\(\\s*(2\\s*\\+\\s*1|1\\s*\\+\\s*2)\\s*\\)", hint: "Let Python add the Rovers goals: print(2 + 1), with no quotes." },
+      { name: "Python adds the City goals", contains: "print\\(\\s*1\\s*\\+\\s*1\\s*\\)", hint: "Let Python add the City goals: print(1 + 1), with no quotes." },
+    ],
+    hints: ['Each print starts a new line, so the scoreboard needs seven prints.', 'print("Rovers goals:") prints the label; print(2 + 1) on the next line prints 3.'],
+    solution: 'print("Rovers v City")\nprint("First half: 2 - 1")\nprint("Second half: 1 - 1")\nprint("Rovers goals:")\nprint(2 + 1)\nprint("City goals:")\nprint(1 + 1)\n',
+  },
+  {
+    id: "py-tickets",
+    course: "python",
+    title: "Cinema tickets",
+    level: 1,
+    brief: [
+      "You are buying **4** cinema tickets at **7.5** each. Then the cinema starts a sale and the price drops to **6.5**. Write a program that works out the cost before and after the sale.",
+      "Use three **variables**: `price`, `count` and `total`. Work `total` out from the other two with `price * count`. Then give `price` its new value and work `total` out again.",
+      { code: "Output:\nTickets: 4\nPrice: 7.5\nTotal: 30.0\nSale price: 6.5\nNew total: 26.0", lang: "python" },
+      { tip: "`print(\"Total:\", total)` prints the text, a space, then the value. Changing `price` does not change `total` by itself: you have to work it out again." },
+    ],
+    file: "tickets.py",
+    starter: '# Work out the cost of the tickets, before and after the sale.\n\nprice = 7.5\ncount = 4\n# your code here\n',
+    tests: [
+      { name: "prints both totals", stdout: "Tickets: 4\nPrice: 7.5\nTotal: 30.0\nSale price: 6.5\nNew total: 26.0" },
+      { name: "total is worked out", contains: "total\\s*=\\s*(price\\s*\\*\\s*count|count\\s*\\*\\s*price)", hint: "Store the sum in a variable: total = price * count" },
+      { name: "price changes", contains: "price\\s*=\\s*7\\.5.*price\\s*=\\s*6\\.5", hint: "Give price its sale value with price = 6.5, after the first total." },
+      { name: "total is worked out again", contains: "total\\s*=.*price\\s*=\\s*6\\.5.*total\\s*=", hint: "After changing price, work total out again with the same line: total = price * count" },
+    ],
+    hints: ["Read = as gets: total gets price times count.", 'Print each line with a comma between the text and the value: print("Tickets:", count)'],
+    solution:
+      'price = 7.5\ncount = 4\ntotal = price * count\nprint("Tickets:", count)\nprint("Price:", price)\nprint("Total:", total)\nprice = 6.5\ntotal = price * count\nprint("Sale price:", price)\nprint("New total:", total)\n',
+  },
+  {
     id: "py-greeting",
     course: "python",
     title: "Say hello",
@@ -82,5 +126,52 @@ export const pythonLabs: Lab[] = [
     hints: ["Read the scores with a for loop over range(count), appending int(input()) each time.", "max(scores), min(scores) and sum(scores) / len(scores) do the work."],
     solution:
       'def average(scores):\n    return sum(scores) / len(scores)\n\n\ncount = int(input())\nscores = []\nfor _ in range(count):\n    scores.append(int(input()))\nprint(f"Highest: {max(scores)}")\nprint(f"Lowest: {min(scores)}")\nprint(f"Average: {average(scores):.1f}")\n',
+  },
+  {
+    id: "py-username",
+    course: "python",
+    title: "Username maker",
+    level: 3,
+    brief: [
+      "Sign-up forms often make a **username** for you. Read a person's full name and print their **initials** and a username.",
+      "The name may have extra spaces and any mix of capitals. Use the **first** word and the **last** word only, so a middle name is left out. The initials are the first letter of each, in capitals. The username is the first letter of the first name followed by the whole surname, in small letters.",
+      { code: "Input:   ada lovelace\nOutput:\nInitials: AL\nUsername: alovelace", lang: "python" },
+      { tip: "`split()` with nothing in the brackets cuts on any run of spaces and ignores spaces at the ends. `words[-1]` is the last word in the list." },
+    ],
+    file: "username.py",
+    starter: '# Read a full name, print the initials and a username.\n# Example: ada lovelace  ->  Initials: AL / Username: alovelace\n\nname = input()\nwords = name.split()\nfirst = words[0]\n# your code here\n',
+    tests: [
+      { name: "ada lovelace", stdin: "ada lovelace\n", stdout: "Initials: AL\nUsername: alovelace" },
+      { name: "capitals", stdin: "GRACE HOPPER\n", stdout: "Initials: GH\nUsername: ghopper" },
+      { name: "extra spaces", stdin: "   alan    Turing  \n", stdout: "Initials: AT\nUsername: aturing" },
+      { name: "middle name", stdin: "Juan dela Cruz\n", stdout: "Initials: JC\nUsername: jcruz" },
+    ],
+    hints: ["words[0] is the first name and words[-1] is the surname. first[0] is its first letter.", 'Join the pieces with +, then call upper() or lower() on the result: (first[0] + last).lower()'],
+    solution:
+      'name = input()\nwords = name.split()\nfirst = words[0]\nlast = words[-1]\ninitials = (first[0] + last[0]).upper()\nusername = (first[0] + last).lower()\nprint("Initials:", initials)\nprint("Username:", username)\n',
+  },
+  {
+    id: "py-cafe",
+    course: "python",
+    title: "Café receipt",
+    level: 3,
+    brief: [
+      "Write the till for a small café. The **menu** is a dictionary of items and their prices, already in the starter.",
+      "The first line says how many items were ordered. Each next line is one item. Tidy each one with `strip()` and `lower()`. If it is on the menu, print `item: price` and add the price to the bill. If not, print `Sorry, no item`. At the end print `Total: ` and the bill.",
+      { code: "Input:\n3\ntea\ncake\nsoup\nOutput:\ntea: 2\ncake: 4\nSorry, no soup\nTotal: 6", lang: "python" },
+      { tip: "`item in menu` is `True` when item is a key. Check it before `menu[item]`, or the program stops with a `KeyError`." },
+    ],
+    file: "cafe.py",
+    starter: 'menu = {"tea": 2, "coffee": 3, "cake": 4, "toast": 2}\n\ncount = int(input())\ntotal = 0\nfor _ in range(count):\n    item = input()\n    # look the item up and print a line\n\nprint("Total:", total)\n',
+    tests: [
+      { name: "the example", stdin: "3\ntea\ncake\nsoup\n", stdout: "tea: 2\ncake: 4\nSorry, no soup\nTotal: 6" },
+      { name: "same item twice", stdin: "4\ncoffee\ntoast\ncoffee\ntea\n", stdout: "coffee: 3\ntoast: 2\ncoffee: 3\ntea: 2\nTotal: 10" },
+      { name: "messy typing", stdin: "2\n  Tea \nCAKE\n", stdout: "tea: 2\ncake: 4\nTotal: 6" },
+      { name: "nothing on the menu", stdin: "2\npizza\nchips\n", stdout: "Sorry, no pizza\nSorry, no chips\nTotal: 0" },
+      { name: "empty order", stdin: "0\n", stdout: "Total: 0" },
+    ],
+    hints: ["item = input().strip().lower() tidies the typing in one line.", 'Inside the loop: if item in menu: print the line with f"{item}: {menu[item]}" and add menu[item] to total. else: print the sorry line.'],
+    solution:
+      'menu = {"tea": 2, "coffee": 3, "cake": 4, "toast": 2}\n\ncount = int(input())\ntotal = 0\nfor _ in range(count):\n    item = input().strip().lower()\n    if item in menu:\n        print(f"{item}: {menu[item]}")\n        total = total + menu[item]\n    else:\n        print(f"Sorry, no {item}")\nprint("Total:", total)\n',
   },
 ];

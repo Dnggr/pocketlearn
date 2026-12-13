@@ -81,7 +81,10 @@ export const sqlLabs: Lab[] = [
     level: 3,
     brief: [
       "The starter makes two tables: `customers` (id, name, city) and `orders` (id, customer_id, item, price). Each order's `customer_id` is the `id` of the customer who placed it. Do four things:",
-      "1. Ben has moved: change his city to `Davao`. 2. Order 4 was cancelled: delete it. 3. Make a view `answer` that lists every order as the customer's **name**, the **item** and the **price**, sorted by order id. 4. Make a view `totals` with one row per customer who has orders: their **name** and the **total** they spent, sorted by name.",
+      "1. Ben has moved: change his city to `Davao`.",
+      "2. Order 4 was cancelled: delete it.",
+      "3. Make a view `answer` that lists every order as the customer's **name**, the **item** and the **price**, sorted by order id.",
+      "4. Make a view `totals` with one row per customer who has orders: their **name** and the **total** they spent, sorted by name.",
       { code: "answer:                 totals:\nAna | Notebook | 45     Ana | 395\nBen | Pen      | 12     ...\n...", lang: "sql" },
       { tip: "Views let PocketCode check your queries by name. Do the UPDATE and DELETE before you look at the views: a view always shows the table as it is now." },
     ],
@@ -100,5 +103,137 @@ export const sqlLabs: Lab[] = [
     ],
     solution:
       "DROP VIEW IF EXISTS answer;\nDROP VIEW IF EXISTS totals;\nDROP TABLE IF EXISTS orders;\nDROP TABLE IF EXISTS customers;\n\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nINSERT INTO customers VALUES (1, 'Ana', 'Manila'), (2, 'Ben', 'Cebu'), (3, 'Cy', 'Manila');\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT, price INTEGER);\nINSERT INTO orders VALUES\n  (1, 1, 'Notebook', 45),\n  (2, 2, 'Pen', 12),\n  (3, 1, 'Bag', 350),\n  (4, 3, 'Ruler', 20),\n  (5, 3, 'Pencil case', 85);\n\nUPDATE customers SET city = 'Davao' WHERE name = 'Ben';\nDELETE FROM orders WHERE id = 4;\n\nCREATE VIEW answer AS\nSELECT customers.name, orders.item, orders.price\nFROM orders\nJOIN customers ON orders.customer_id = customers.id\nORDER BY orders.id;\n\nCREATE VIEW totals AS\nSELECT customers.name, SUM(orders.price) AS total\nFROM orders\nJOIN customers ON orders.customer_id = customers.id\nGROUP BY customers.name\nORDER BY customers.name;\n\nSELECT * FROM answer;\nSELECT * FROM totals;\n",
+  },
+  {
+    id: "sql-sari-sari",
+    course: "sql",
+    title: "Sari-sari store",
+    level: 1,
+    brief: [
+      "Your tita runs a **sari-sari store** and wants to keep track of her snacks. Make a table called `snacks` with three columns, in this order: `name` (TEXT), `price` (INTEGER, in pesos) and `stock` (INTEGER, how many are on the shelf).",
+      "Then add three snacks, one `INSERT` each, in this order: Chippy for 10 pesos with 24 left, Skyflakes for 8 pesos with 30 left and Choc Nut for 2 pesos with 100 left. Finish with `SELECT * FROM snacks;` to see them.",
+      { code: "name      | price | stock\nChippy    | 10    | 24\nSkyflakes | 8     | 30\nChoc Nut  | 2     | 100", lang: "sql" },
+      { tip: "Keep the `DROP TABLE IF EXISTS snacks;` line at the top. It deletes the old table, so every run starts fresh instead of failing with *table snacks already exists*." },
+    ],
+    file: "snacks.sql",
+    starter:
+      "-- Start fresh on every run.\nDROP TABLE IF EXISTS snacks;\n\n-- 1. Make the snacks table: name, price, stock.\n\n\n-- 2. Add Chippy (10, 24), Skyflakes (8, 30) and Choc Nut (2, 100).\n\n\n-- 3. Show every column of every row.\n",
+    tests: [
+      { name: "columns name, price, stock", query: "SELECT name FROM pragma_table_info('snacks') ORDER BY cid", rows: [["name"], ["price"], ["stock"]] },
+      { name: "three snacks", query: "SELECT COUNT(*) FROM snacks", rows: [[3]] },
+      { name: "prices and stock", query: "SELECT name, price, stock FROM snacks ORDER BY name", rows: [["Chippy", 10, 24], ["Choc Nut", 2, 100], ["Skyflakes", 8, 30]] },
+      { name: "added in order", query: "SELECT name FROM snacks ORDER BY rowid", rows: [["Chippy"], ["Skyflakes"], ["Choc Nut"]] },
+    ],
+    hints: [
+      "CREATE TABLE snacks (name TEXT, price INTEGER, stock INTEGER);",
+      "Text goes in single quotes, numbers do not: INSERT INTO snacks VALUES ('Chippy', 10, 24);",
+    ],
+    solution:
+      "DROP TABLE IF EXISTS snacks;\n\nCREATE TABLE snacks (name TEXT, price INTEGER, stock INTEGER);\n\nINSERT INTO snacks VALUES ('Chippy', 10, 24);\nINSERT INTO snacks VALUES ('Skyflakes', 8, 30);\nINSERT INTO snacks VALUES ('Choc Nut', 2, 100);\n\nSELECT * FROM snacks;\n",
+  },
+  {
+    id: "sql-game-shelf",
+    course: "sql",
+    title: "Game shelf",
+    level: 1,
+    brief: [
+      "The starter adds three board games to a table called `games`, but the table does not exist yet. Write the `CREATE TABLE` so the INSERTs work. It needs four columns, in this order:",
+      "`id`, a **primary key** that numbers itself; `name`, TEXT that can **never be empty**; `players`, a whole number; and `price`, a number with decimals. Pick the right **type** for each.",
+      "Nobody knows what Snakes and ladders cost, so its price is left out and should come out as **NULL**.",
+      { code: "id | name               | players | price\n1  | Uno                | 10      | 4.99\n2  | Chess              | 2       | 12.5\n3  | Snakes and ladders | 4       | NULL", lang: "sql" },
+    ],
+    file: "games.sql",
+    starter:
+      "DROP TABLE IF EXISTS games;\n\n-- Make the games table here: id, name, players, price.\n\n\nINSERT INTO games (name, players, price) VALUES ('Uno', 10, 4.99);\nINSERT INTO games (name, players, price) VALUES ('Chess', 2, 12.5);\nINSERT INTO games (name, players) VALUES ('Snakes and ladders', 4);\n\nSELECT * FROM games;\n",
+    tests: [
+      {
+        name: "columns and types",
+        query: "SELECT name, upper(type) FROM pragma_table_info('games') ORDER BY cid",
+        rows: [["id", "INTEGER"], ["name", "TEXT"], ["players", "INTEGER"], ["price", "REAL"]],
+      },
+      { name: "id is the primary key", query: "SELECT name FROM pragma_table_info('games') WHERE pk > 0", rows: [["id"]] },
+      { name: "only name is NOT NULL", query: "SELECT name FROM pragma_table_info('games') WHERE \"notnull\" = 1", rows: [["name"]] },
+      {
+        name: "ids number themselves, missing price is NULL",
+        query: "SELECT id, name, players, price FROM games ORDER BY id",
+        rows: [[1, "Uno", 10, 4.99], [2, "Chess", 2, 12.5], [3, "Snakes and ladders", 4, null]],
+      },
+    ],
+    hints: [
+      "Whole numbers are INTEGER, numbers with a decimal point are REAL, words are TEXT.",
+      "CREATE TABLE games (id INTEGER PRIMARY KEY, name TEXT NOT NULL, players INTEGER, price REAL);",
+    ],
+    solution:
+      "DROP TABLE IF EXISTS games;\n\nCREATE TABLE games (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  players INTEGER,\n  price REAL\n);\n\nINSERT INTO games (name, players, price) VALUES ('Uno', 10, 4.99);\nINSERT INTO games (name, players, price) VALUES ('Chess', 2, 12.5);\nINSERT INTO games (name, players) VALUES ('Snakes and ladders', 4);\n\nSELECT * FROM games;\n",
+  },
+  {
+    id: "sql-film-night",
+    course: "sql",
+    title: "Film night",
+    level: 2,
+    brief: [
+      "It is film night and the starter has a table `films` with each film's title, year, genre and stars (1 to 5). Make three views to help everyone choose:",
+      "1. `noughties`: the **title** and **year** of the films from 2000 to 2009, using **BETWEEN**.",
+      "2. `laughs`: the **title** and **genre** of the comedy and adventure films, using **IN**.",
+      "3. `the_films`: the **title** of every film that starts with the word *The*, using **LIKE**.",
+      { code: "noughties:              laughs:                  the_films:\nSpirited Away | 2001    Shrek | comedy           The Lion King\nFinding Nemo  | 2003    Holes | adventure        The Incredibles\n...                     ...                      ...", lang: "sql" },
+      { tip: "Mind the ends: BETWEEN keeps both of them, so a film from 2000 or 2009 counts. Only the rows are checked, not their order." },
+    ],
+    file: "film_night.sql",
+    starter:
+      "DROP VIEW IF EXISTS noughties;\nDROP VIEW IF EXISTS laughs;\nDROP VIEW IF EXISTS the_films;\nDROP TABLE IF EXISTS films;\n\nCREATE TABLE films (title TEXT, year INTEGER, genre TEXT, stars INTEGER);\nINSERT INTO films VALUES\n  ('The Lion King', 1994, 'animation', 5),\n  ('Chicken Run', 2000, 'comedy', 4),\n  ('Spirited Away', 2001, 'animation', 5),\n  ('Shrek', 2001, 'comedy', 4),\n  ('Finding Nemo', 2003, 'animation', 4),\n  ('Holes', 2003, 'adventure', 3),\n  ('The Incredibles', 2004, 'animation', 5),\n  ('Up', 2009, 'adventure', 5),\n  ('Toy Story 3', 2010, 'animation', 4),\n  ('Paddington', 2014, 'comedy', 4),\n  ('Theodore Rex', 1995, 'comedy', 1),\n  ('The Wild Robot', 2024, 'animation', 5);\n\n-- 1. View noughties: title and year, 2000 to 2009 (BETWEEN).\n\n-- 2. View laughs: title and genre of the comedy and adventure films (IN).\n\n-- 3. View the_films: titles that start with the word The (LIKE).\n\n",
+    tests: [
+      {
+        name: "noughties: 2000 to 2009, both ends",
+        query: "SELECT * FROM noughties ORDER BY 1",
+        rows: [["Chicken Run", 2000], ["Finding Nemo", 2003], ["Holes", 2003], ["Shrek", 2001], ["Spirited Away", 2001], ["The Incredibles", 2004], ["Up", 2009]],
+      },
+      {
+        name: "laughs: comedy and adventure",
+        query: "SELECT * FROM laughs ORDER BY 1",
+        rows: [["Chicken Run", "comedy"], ["Holes", "adventure"], ["Paddington", "comedy"], ["Shrek", "comedy"], ["Theodore Rex", "comedy"], ["Up", "adventure"]],
+      },
+      {
+        name: "the_films: starts with the word The",
+        query: "SELECT * FROM the_films ORDER BY 1",
+        rows: [["The Incredibles"], ["The Lion King"], ["The Wild Robot"]],
+      },
+    ],
+    hints: [
+      "WHERE year BETWEEN 2000 AND 2009 and WHERE genre IN ('comedy', 'adventure').",
+      "'The%' also finds Theodore Rex. Put a space after The: WHERE title LIKE 'The %'.",
+      "Each view starts like this: CREATE VIEW noughties AS SELECT title, year FROM films WHERE ...;",
+    ],
+    solution:
+      "DROP VIEW IF EXISTS noughties;\nDROP VIEW IF EXISTS laughs;\nDROP VIEW IF EXISTS the_films;\nDROP TABLE IF EXISTS films;\n\nCREATE TABLE films (title TEXT, year INTEGER, genre TEXT, stars INTEGER);\nINSERT INTO films VALUES\n  ('The Lion King', 1994, 'animation', 5),\n  ('Chicken Run', 2000, 'comedy', 4),\n  ('Spirited Away', 2001, 'animation', 5),\n  ('Shrek', 2001, 'comedy', 4),\n  ('Finding Nemo', 2003, 'animation', 4),\n  ('Holes', 2003, 'adventure', 3),\n  ('The Incredibles', 2004, 'animation', 5),\n  ('Up', 2009, 'adventure', 5),\n  ('Toy Story 3', 2010, 'animation', 4),\n  ('Paddington', 2014, 'comedy', 4),\n  ('Theodore Rex', 1995, 'comedy', 1),\n  ('The Wild Robot', 2024, 'animation', 5);\n\nCREATE VIEW noughties AS\nSELECT title, year FROM films WHERE year BETWEEN 2000 AND 2009;\n\nCREATE VIEW laughs AS\nSELECT title, genre FROM films WHERE genre IN ('comedy', 'adventure');\n\nCREATE VIEW the_films AS\nSELECT title FROM films WHERE title LIKE 'The %';\n\nSELECT * FROM noughties;\nSELECT * FROM laughs;\nSELECT * FROM the_films;\n",
+  },
+  {
+    id: "sql-library-loans",
+    course: "sql",
+    title: "Library loans",
+    level: 3,
+    brief: [
+      "The school library keeps a table `loans` with one row per book borrowed: the **member**, the **book**, its **genre** and its **pages**. The librarian wants two lists:",
+      "1. `regulars`: each member with **3 or more** loans and how many they have, **busiest first**.",
+      "2. `big_readers`: each member's total pages, **not counting comics**, keeping only totals **over 500**, biggest first.",
+      { code: "regulars:     big_readers:\nEli | 5       Eli  | 984\nAna | 4       Ana  | 822\nBen | 3       Dina | 502", lang: "sql" },
+      { tip: "Comics are rows, so drop them with WHERE before grouping. A condition on COUNT(*) or SUM(pages) picks groups, so it goes in HAVING." },
+    ],
+    file: "library_loans.sql",
+    starter:
+      "DROP VIEW IF EXISTS regulars;\nDROP VIEW IF EXISTS big_readers;\nDROP TABLE IF EXISTS loans;\n\nCREATE TABLE loans (member TEXT, book TEXT, genre TEXT, pages INTEGER);\nINSERT INTO loans VALUES\n  ('Ana', 'Matilda', 'fiction', 240),\n  ('Ben', 'Dog Man', 'comics', 240),\n  ('Eli', 'Wonder', 'fiction', 310),\n  ('Ana', 'Wonder', 'fiction', 310),\n  ('Cy', 'Coraline', 'fiction', 162),\n  ('Dina', 'The Hobbit', 'fiction', 310),\n  ('Eli', 'Holes', 'fiction', 272),\n  ('Ben', 'Bone', 'comics', 1332),\n  ('Ana', 'Dog Man', 'comics', 240),\n  ('Eli', 'Matilda', 'fiction', 240),\n  ('Dina', 'Charlotte''s Web', 'fiction', 192),\n  ('Ben', 'The Hobbit', 'fiction', 310),\n  ('Eli', 'Dog Man', 'comics', 240),\n  ('Ana', 'Holes', 'fiction', 272),\n  ('Eli', 'Coraline', 'fiction', 162);\n\n-- 1. View regulars: member and number of loans, 3 or more, busiest first.\nCREATE VIEW regulars AS\nSELECT member, COUNT(*)\nFROM loans\nGROUP BY member;\n\n-- 2. View big_readers: member and pages without comics, over 500, biggest first.\n\n\nSELECT * FROM regulars;\n",
+    tests: [
+      { name: "regulars: 3 or more loans", query: "SELECT * FROM regulars ORDER BY 1", rows: [["Ana", 4], ["Ben", 3], ["Eli", 5]] },
+      { name: "regulars: busiest first", query: "SELECT * FROM regulars", rows: [["Eli", 5], ["Ana", 4], ["Ben", 3]] },
+      { name: "big_readers: no comics, over 500", query: "SELECT * FROM big_readers ORDER BY 1", rows: [["Ana", 822], ["Dina", 502], ["Eli", 984]] },
+      { name: "big_readers: biggest first", query: "SELECT * FROM big_readers", rows: [["Eli", 984], ["Ana", 822], ["Dina", 502]] },
+    ],
+    hints: [
+      "For regulars, add HAVING COUNT(*) >= 3 after GROUP BY, then ORDER BY COUNT(*) DESC.",
+      "For big_readers: WHERE genre <> 'comics' comes before GROUP BY member, and HAVING SUM(pages) > 500 after it.",
+      "The order is always SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY.",
+    ],
+    solution:
+      "DROP VIEW IF EXISTS regulars;\nDROP VIEW IF EXISTS big_readers;\nDROP TABLE IF EXISTS loans;\n\nCREATE TABLE loans (member TEXT, book TEXT, genre TEXT, pages INTEGER);\nINSERT INTO loans VALUES\n  ('Ana', 'Matilda', 'fiction', 240),\n  ('Ben', 'Dog Man', 'comics', 240),\n  ('Eli', 'Wonder', 'fiction', 310),\n  ('Ana', 'Wonder', 'fiction', 310),\n  ('Cy', 'Coraline', 'fiction', 162),\n  ('Dina', 'The Hobbit', 'fiction', 310),\n  ('Eli', 'Holes', 'fiction', 272),\n  ('Ben', 'Bone', 'comics', 1332),\n  ('Ana', 'Dog Man', 'comics', 240),\n  ('Eli', 'Matilda', 'fiction', 240),\n  ('Dina', 'Charlotte''s Web', 'fiction', 192),\n  ('Ben', 'The Hobbit', 'fiction', 310),\n  ('Eli', 'Dog Man', 'comics', 240),\n  ('Ana', 'Holes', 'fiction', 272),\n  ('Eli', 'Coraline', 'fiction', 162);\n\nCREATE VIEW regulars AS\nSELECT member, COUNT(*)\nFROM loans\nGROUP BY member\nHAVING COUNT(*) >= 3\nORDER BY COUNT(*) DESC;\n\nCREATE VIEW big_readers AS\nSELECT member, SUM(pages)\nFROM loans\nWHERE genre <> 'comics'\nGROUP BY member\nHAVING SUM(pages) > 500\nORDER BY SUM(pages) DESC;\n\nSELECT * FROM regulars;\nSELECT * FROM big_readers;\n",
   },
 ];

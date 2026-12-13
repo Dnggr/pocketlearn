@@ -52,7 +52,8 @@ export const javascript: Course = {
         why: "Text inside the quotes is printed exactly as written. Outside the quotes, * multiplies, so 5 * 6 is worked out and 30 is printed.",
       },
       make: {
-        task: "In PocketCode, write a `.js` program that prints three lines about yourself, then one line where JavaScript works out a sum for you, such as your age in months.",
+        task: "Do the Pizza party lab: print a party plan for 3 pizzas of 8 slices shared by 4 friends, and let JavaScript work out the slices with `*` and `/`.",
+        lab: "js-pizza",
       },
       tricks: [
         'Commas print several values with a space between: `console.log("Age:", 15)` shows `Age: 15`.',
@@ -105,7 +106,8 @@ export const javascript: Course = {
         why: "count is changed on line 2, so it needs let: with const that line would stop the program. typeof word gives the type of the value, string.",
       },
       make: {
-        task: "In PocketCode, store a price and a number of items, work out the total in a `const`, then use `let` for a discount that you change once. Print the total before and after the discount, and the `typeof` of the total.",
+        task: "Do the Game score lab: keep a score and lives in `let` variables, change them after each level, then print the final score and its `typeof`.",
+        lab: "js-score",
       },
       tricks: [
         "Use `const` unless you know the value will change. Then use `let`.",
@@ -388,7 +390,8 @@ export const javascript: Course = {
         why: 'toLowerCase turns "Apple" into "apple", so a capital A is found too. includes gives true when "a" is somewhere in the word.',
       },
       make: {
-        task: "In PocketCode, read a word from standard input. Print its length, the word in capitals, its first letter, its last letter (`word[word.length - 1]`) and `true` or `false` for whether it has an `e` in it.",
+        task: "Do the Check an email address lab: tidy an email with `trim` and `toLowerCase`, check it with `indexOf` and `includes`, and print the part before the `@` with `slice`.",
+        lab: "js-email",
       },
       tricks: [
         '`text.split(" ")` cuts a sentence into an array of words.',
@@ -450,7 +453,8 @@ export const javascript: Course = {
         why: "filter keeps the items for which s >= 50 is true. >= lets 50 itself in. join turns the array into one string with \", \" between the items.",
       },
       make: {
-        task: "In PocketCode, read some numbers from standard input, one per line. Use `map` to turn the lines into numbers and `filter` to keep the even ones. Print the even numbers joined with spaces, then their total, added up with `forEach`.",
+        task: "Do the Step goal lab: turn the lines into numbers with `filter` and `map`, keep the days that reached 10000 steps, `join` them, and add up the total with `forEach`.",
+        lab: "js-steps",
       },
       tricks: [
         "`find((x) => x > 5)` gives the first item that passes the test, or `undefined` when none does.",

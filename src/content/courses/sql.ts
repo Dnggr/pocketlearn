@@ -59,7 +59,8 @@ export const sql: Course = {
         why: "CREATE TABLE makes the table, INSERT INTO adds a row, and the star in SELECT * stands for all the columns.",
       },
       make: {
-        task: "Make a table `foods` with the columns `name`, `colour` and `price`, add three foods you like, and show them all with `SELECT *`. Then show only the names.",
+        task: "Do the Pocket Lab **Sari-sari store**: make a `snacks` table with the columns `name`, `price` and `stock`, add three snacks, and show them all with `SELECT *`.",
+        lab: "sql-sari-sari",
       },
     },
     {
@@ -111,7 +112,8 @@ export const sql: Course = {
         why: "CREATE TABLE makes the table. INTEGER PRIMARY KEY numbers the rows by itself, and NOT NULL refuses a row without a title.",
       },
       make: {
-        task: "Make a table `games` with an `id` that numbers itself, a `name` that can never be empty, a whole-number `players` and a `price` with decimals. Run the file twice to see the *already exists* error, then add `DROP TABLE IF EXISTS games;` at the top.",
+        task: "Do the Pocket Lab **Game shelf**: make a `games` table with an `id` that numbers itself, a `name` that can never be empty, a whole-number `players` and a `price` with decimals, so the three games in the starter go in.",
+        lab: "sql-game-shelf",
       },
     },
     {
@@ -399,7 +401,8 @@ export const sql: Course = {
         why: "IN checks the list of animals, BETWEEN keeps ages 2 to 4 with both ends, and LIKE 'L%' keeps names that start with L. Only Luna passes all three.",
       },
       make: {
-        task: "Make a table `films` with a `title`, a `year` and a `stars` rating from 1 to 5, and add six films. Then write three queries: the films from 2000 to 2009 with BETWEEN, the films with 4 or 5 stars with IN, and the films whose title starts with *The* with LIKE.",
+        task: "Do the Pocket Lab **Film night**: make three views of a `films` table, the films from 2000 to 2009 with BETWEEN, the comedy and adventure films with IN, and the films whose title starts with the word *The* with LIKE.",
+        lab: "sql-film-night",
       },
     },
     {
@@ -460,7 +463,8 @@ export const sql: Course = {
         why: "WHERE drops the pen rows before GROUP BY, HAVING comes straight after GROUP BY, and ORDER BY sorts at the end. The result is Cleo | 32 and Ben | 20.",
       },
       make: {
-        task: "Make a table `visits` with the columns `person` and `place`, and add at least eight visits. Then use GROUP BY and HAVING to list the places with more than two visits, busiest first.",
+        task: "Do the Pocket Lab **Library loans**: use GROUP BY and HAVING to list the members with 3 or more loans, busiest first, then add a WHERE to total each member's pages without the comics and keep only totals over 500.",
+        lab: "sql-library-loans",
       },
     },
   ],

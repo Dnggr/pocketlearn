@@ -51,7 +51,8 @@ export const c: Course = {
         why: "The include comes first so printf is known. Then main opens with {, the instructions run in order, and } closes main.",
       },
       make: {
-        task: "Write a program that prints three lines about you: your name, your age and your favourite food. Then change one printf so two of them end up on the same line.",
+        task: "Do the Launch countdown lab: print `Countdown starting`, then `3... 2... 1...` on one line using a separate printf for each number, then `Lift off!`. Only `\\n` starts a new line, so think about where you put it.",
+        lab: "c-countdown",
       },
       tricks: ["Forgot a semicolon? The compiler often points at the line **after** the one that is missing it.", "Changing the file makes PocketCode compile again. If nothing changed, ▶ runs the program it already built."],
     },
@@ -100,7 +101,8 @@ export const c: Course = {
         why: "a + b is the int 15. Dividing by the double 2.0 keeps the decimals, giving 7.5, and %.1f shows a double with one decimal.",
       },
       make: {
-        task: "Write a program that stores the price of one item as a double and how many you buy as an int, then prints the total cost with two decimals, for example `Total: 7.50`.",
+        task: "Do the Pizza night lab: store a pizza's price as a double and the pizzas, slices and friends as ints, then print the total and what each friend pays with two decimals, and how many whole slices each one gets.",
+        lab: "c-pizza",
       },
       tricks: ["Make one side a double to get decimals: `score / 2.0`.", "`%%` prints a percent sign: `printf(\"%d%%\\n\", 50);` shows `50%`."],
     },
@@ -362,7 +364,8 @@ export const c: Course = {
         why: "int *n makes the parameter a pointer to an int, and &value passes the address of value. Then *n = *n * 2 changes value itself, not a copy.",
       },
       make: {
-        task: "Write a function `void swap(int *a, int *b)` that swaps two ints. In main, read two numbers with scanf, call `swap(&x, &y)` and print them, so typing `3 8` prints `8 3`. You will need a third variable inside swap to hold one value for a moment.",
+        task: "Do the Film length lab: write `void split_time(int total, int *hours, int *minutes)`, which turns a number of minutes into hours and minutes through its two pointers, so `135` prints `2 h 15 min`. main passes the addresses: `split_time(total, &h, &m)`.",
+        lab: "c-film",
       },
       tricks: ["The star does two jobs: in a declaration (`int *p`) it makes a pointer, and in front of a pointer anywhere else (`*p`) it follows the address to the box.", "`%p` prints an address: `printf(\"%p\\n\", (void *)&score);`. The number changes from run to run, and that is normal."],
     },
@@ -417,7 +420,8 @@ export const c: Course = {
         why: "pet is a pointer, so -> reaches its age. &dog passes the address so birthday changes dog itself, not a copy, and dog.age reads the member back in main.",
       },
       make: {
-        task: "Define a `struct Student` with a name and a mark. Make an array of three students with their values written in the code, loop through it to print each name and mark, then print the name of the student with the highest mark.",
+        task: "Do the Café bill lab: keep a menu of three items in an array of `struct Item` with a name, a price and a count, read how many of each were ordered, then print a line for each item ordered and the total with two decimals.",
+        lab: "c-cafe",
       },
       tricks: ["`typedef struct { int x; int y; } Point;` lets you write `Point` instead of `struct Point` everywhere.", "You cannot compare two structs with `==`. Compare them member by member, for example `a.x == b.x && a.y == b.y`."],
     },

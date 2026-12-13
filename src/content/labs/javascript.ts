@@ -96,4 +96,116 @@ export const javascriptLabs: Lab[] = [
       READ +
       "const count = Number(lines[0]);\nconst votes = {};\nconst order = [];\nfor (let i = 1; i <= count; i++) {\n  const name = lines[i].trim();\n  if (votes[name] === undefined) {\n    votes[name] = 0;\n    order.push(name);\n  }\n  votes[name]++;\n}\nlet winner = order[0];\nfor (const name of order) {\n  console.log(`${name}: ${votes[name]}`);\n  if (votes[name] > votes[winner]) winner = name;\n}\nconsole.log(`Winner: ${winner}`);\n",
   },
+  {
+    id: "js-pizza",
+    course: "javascript",
+    title: "Pizza party",
+    level: 1,
+    brief: [
+      "Four friends order **3 pizzas**, and each pizza is cut into **8 slices**. Write a program that prints the party plan, and let JavaScript do the maths.",
+      "There is **no input**. Print exactly these four lines. Work out `24` with `*` and `6` with `/` in your code: do not type the answers in yourself.",
+      { code: "Input:   nothing\nOutput:\nPizza party!\nPizzas: 3\nSlices: 24\nSlices each: 6", lang: "javascript" },
+      { tip: "`\"Slices: \" + 3 * 8` shows `Slices: 24`, because `*` is worked out before `+`. But `\"Slices: \" + 3 + 8` joins, one value at a time, and shows `Slices: 38`." },
+    ],
+    file: "pizza.js",
+    starter:
+      '// 3 pizzas, 8 slices each, shared by 4 friends.\n// Let JavaScript work out the numbers.\n\nconsole.log("Pizza party!");\nconsole.log("Pizzas: 3");\n// print the number of slices, then the slices each friend gets\n',
+    tests: [
+      { name: "the party plan", stdout: "Pizza party!\nPizzas: 3\nSlices: 24\nSlices each: 6" },
+      { name: "JavaScript multiplies the slices", contains: "3\\s*\\*\\s*8|8\\s*\\*\\s*3", hint: "Let JavaScript multiply: 3 * 8, without quotes round it." },
+      { name: "JavaScript shares them out", contains: "[0-9)]\\s*/\\s*4", hint: "Divide the slices between the 4 friends: 3 * 8 / 4." },
+    ],
+    hints: [
+      'Outside the quotes, JavaScript works the sum out: console.log("Slices: " + 3 * 8);',
+      "Or use a comma, which puts a space in for you: console.log(\"Slices each:\", 3 * 8 / 4);",
+    ],
+    solution:
+      'console.log("Pizza party!");\nconsole.log("Pizzas: 3");\nconsole.log("Slices: " + 3 * 8);\nconsole.log("Slices each: " + 3 * 8 / 4);\n',
+  },
+  {
+    id: "js-score",
+    course: "javascript",
+    title: "Game score",
+    level: 1,
+    brief: [
+      "Keep the score of a short game in **variables**. The player starts with `0` points and `3` lives.",
+      "Level 1 earns **120** points. Level 2 earns **200** points but costs **one life**. Finishing the game **doubles** the score. Print the score and lives at the start and after each level, then the final score, then the **type** of the score.",
+      { code: "Input:   nothing\nOutput:\nScore: 0, lives: 3\nScore: 120, lives: 3\nScore: 320, lives: 2\nFinal score: 640\nnumber", lang: "javascript" },
+      { tip: "Change a variable without `let`: `score = score + 120;`. The right side is worked out first, with the old score." },
+    ],
+    file: "score.js",
+    starter:
+      'let score = 0;\nlet lives = 3;\nconsole.log("Score: " + score + ", lives: " + lives);\n\n// level 1: add 120 points\n\n// level 2: add 200 points and lose a life\n\n// the end: double the score, print the final score and its type\n',
+    tests: [
+      { name: "the whole game", stdout: "Score: 0, lives: 3\nScore: 120, lives: 3\nScore: 320, lives: 2\nFinal score: 640\nnumber" },
+      { name: "the score is a let variable", contains: "let\\s+score\\s*=\\s*0", hint: "Start with let score = 0; so the score can change later." },
+      { name: "the score is changed, not typed in", contains: "score\\s*=\\s*score\\s*\\+", hint: "Add the points to the score: score = score + 120;" },
+      { name: "typeof gives the type", contains: "typeof\\s*\\(?\\s*score", hint: "Print the type with console.log(typeof score);" },
+    ],
+    hints: [
+      'After each change, print the same line again: console.log("Score: " + score + ", lives: " + lives);',
+      "Losing a life is lives = lives - 1; and doubling is score = score * 2;",
+    ],
+    solution:
+      'let score = 0;\nlet lives = 3;\nconsole.log("Score: " + score + ", lives: " + lives);\nscore = score + 120;\nconsole.log("Score: " + score + ", lives: " + lives);\nscore = score + 200;\nlives = lives - 1;\nconsole.log("Score: " + score + ", lives: " + lives);\nscore = score * 2;\nconsole.log("Final score: " + score);\nconsole.log(typeof score);\n',
+  },
+  {
+    id: "js-email",
+    course: "javascript",
+    title: "Check an email address",
+    level: 2,
+    brief: [
+      "Read **one line**: an email address someone typed into a form. Tidy it first: take away the spaces at the ends with `trim` and make it all lower case.",
+      "The address is **valid** when it has an `@` that is not the first character, and the part **after** the `@` has a `.` in it. Then print `Email: <tidy address>` and `User: <the part before the @>`. Otherwise print `Not a valid email`.",
+      { code: "Input:   Mika.Laine@Example.com\nOutput:\nEmail: mika.laine@example.com\nUser: mika.laine\n\nInput:   mika@example\nOutput:  Not a valid email", lang: "javascript" },
+      { tip: "`indexOf(\"@\")` gives `-1` when there is no @, and `0` when the @ is the very first character. Both mean the address is not valid." },
+    ],
+    file: "email.js",
+    starter:
+      READ + "const email = lines[0];\n// tidy it: no spaces at the ends, all lower case\n// find the position of the @ with indexOf\n\nconsole.log(`Email: ${email}`);\n",
+    tests: [
+      { name: "capitals", stdin: "Mika.Laine@Example.com\n", stdout: "Email: mika.laine@example.com\nUser: mika.laine" },
+      { name: "spaces at the ends", stdin: "   ana@mail.org  \n", stdout: "Email: ana@mail.org\nUser: ana" },
+      { name: "no dot after the @", stdin: "mika.laine@example\n", stdout: "Not a valid email" },
+      { name: "starts with @", stdin: "@example.com\n", stdout: "Not a valid email" },
+      { name: "no @ at all", stdin: "mika.example.com\n", stdout: "Not a valid email" },
+    ],
+    hints: [
+      "Methods can be chained: const email = lines[0].trim().toLowerCase();",
+      "const at = email.indexOf(\"@\"); then email.slice(0, at) is the part before the @ and email.slice(at + 1) is the part after it.",
+      "Join both tests with &&: if (at > 0 && after.includes(\".\")) { ... } else { ... }",
+    ],
+    solution:
+      READ +
+      'const email = lines[0].trim().toLowerCase();\nconst at = email.indexOf("@");\nconst after = email.slice(at + 1);\nif (at > 0 && after.includes(".")) {\n  console.log(`Email: ${email}`);\n  console.log(`User: ${email.slice(0, at)}`);\n} else {\n  console.log("Not a valid email");\n}\n',
+  },
+  {
+    id: "js-steps",
+    course: "javascript",
+    title: "Step goal",
+    level: 3,
+    brief: [
+      "Your phone counts your steps. Each line of input is the number of steps on one day, and there can be any number of days. The goal is **10000** steps a day; exactly 10000 counts as reaching it.",
+      "Print three lines: how many days there are, the step counts of the days that reached the goal (in order, with `, ` between them, or `none`), and the total of all the steps.",
+      { code: "Input:\n8200\n12000\n10000\n2000\n15250\nOutput:\nDays: 5\nGoal days: 12000, 10000, 15250\nTotal steps: 47450", lang: "javascript" },
+      { tip: "The input usually ends with a line break, so the last item of `lines` is an empty string. Leave out empty lines with `filter` before you count the days." },
+    ],
+    file: "steps.js",
+    starter:
+      READ + "const goal = 10000;\n// 1. leave out empty lines and turn the rest into numbers\n// 2. keep the days that reached the goal\n// 3. add up all the steps\n\nconsole.log(`Days: ${lines.length}`);\n",
+    tests: [
+      { name: "five days", stdin: "8200\n12000\n10000\n2000\n15250\n", stdout: "Days: 5\nGoal days: 12000, 10000, 15250\nTotal steps: 47450" },
+      { name: "goal never reached", stdin: "4000\n9999\n", stdout: "Days: 2\nGoal days: none\nTotal steps: 13999" },
+      { name: "one day of exactly 10000", stdin: "10000\n", stdout: "Days: 1\nGoal days: 10000\nTotal steps: 10000" },
+      { name: "no line break at the end", stdin: "11000\n500", stdout: "Days: 2\nGoal days: 11000\nTotal steps: 11500" },
+    ],
+    hints: [
+      'const steps = lines.filter((line) => line !== "").map(Number); gives an array of numbers.',
+      "steps.filter((s) => s >= goal) keeps the goal days. If its length is 0, print none; otherwise join it with \", \".",
+      "Add up with forEach: let total = 0; steps.forEach((s) => { total = total + s; });",
+    ],
+    solution:
+      READ +
+      'const goal = 10000;\nconst steps = lines.filter((line) => line.trim() !== "").map(Number);\nconst goalDays = steps.filter((s) => s >= goal);\nlet total = 0;\nsteps.forEach((s) => {\n  total = total + s;\n});\nconsole.log(`Days: ${steps.length}`);\nif (goalDays.length === 0) {\n  console.log("Goal days: none");\n} else {\n  console.log(`Goal days: ${goalDays.join(", ")}`);\n}\nconsole.log(`Total steps: ${total}`);\n',
+  },
 ];

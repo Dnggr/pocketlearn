@@ -60,7 +60,8 @@ export const html: Course = {
         why: "The doctype comes first. Inside html, the head comes before the body, and each element is closed before the one around it.",
       },
       make: {
-        task: "Make a page called `notes.html` with your own title on the tab, an `<h1>` heading and three paragraphs. Check that the title shows on the tab and not on the page.",
+        task: "Do the Pocket Lab **Party invitation**: write the page skeleton yourself, with the doctype, a `lang` attribute and a title on the tab, then an `<h1>` heading and three paragraphs. Check that the title shows on the tab and not on the page.",
+        lab: "web-invitation",
       },
     },
     {
@@ -274,7 +275,8 @@ export const html: Course = {
         why: "A dot picks by class, so .price makes both prices green. A hash picks by id, so #total makes the total bold.",
       },
       make: {
-        task: "Give one of your own pages a style: a background colour for the `body`, a colour for the `h1`, and a class `.note` with a padding, a border and a background. Put the class on one paragraph.",
+        task: "Do the Pocket Lab **Recipe card**: style a recipe with a background for the `body`, a colour for the `h1`, a `.tip` class with a padding, a border and a background, and a `#time` id rule for the cooking time.",
+        lab: "web-recipe-card",
       },
     },
     {
@@ -393,7 +395,8 @@ export const html: Course = {
         why: "The header comes first and holds the h1. main holds the content and comes after the header is closed, and the footer goes last, before </body>.",
       },
       make: {
-        task: "Make `club.html` with a `<header>` holding an `<h1>` and a `<nav>` of two links, a `<main>` with two paragraphs, and a `<footer>`. Wrap one word in a `<span class=\"hot\">` and give `.hot` a colour; check it stays in its line.",
+        task: "Do the Pocket Lab **A club page**: give a club's home page a `<header>` holding the `<h1>` and a `<nav>` of two links, a `<main>` with the news, and a `<footer>`. Wrap the next trail in a `<span class=\"hot\">` and give `.hot` a colour; check it stays in its line.",
+        lab: "web-club-page",
       },
     },
     {
@@ -450,7 +453,8 @@ export const html: Course = {
         why: "@media starts a media query, and the rules inside its brackets only count when the test passes. flex-direction: row puts the links side by side on the wider screen.",
       },
       make: {
-        task: "Take your cards page from the last lesson. Make the cards stack on a phone held upright, then add `@media (min-width: 600px)` so they sit in a row and the `h1` gets bigger. Turn your phone sideways to watch the query switch on.",
+        task: "Do the Pocket Lab **A menu for every screen**: make a carinderia's dishes stack on a phone held upright, then add `@media (min-width: 600px)` so they sit in a row and the `h1` gets bigger. Turn your phone sideways to watch the query switch on.",
+        lab: "web-menu-every-screen",
       },
     },
   ],

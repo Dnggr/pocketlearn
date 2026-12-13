@@ -54,7 +54,8 @@ export const shell: Course = {
         why: "echo prints a line. Inside $(( )), * means times, so bash works out 3 * 4 and prints 12.",
       },
       make: {
-        task: "Write a script about yourself that prints three lines: your name, your favourite food, and how old you will be in 10 years, worked out with `$(( ))`.",
+        task: "Do the Snack bar receipt lab: print a four-line receipt for apples and juices, and let bash work out every price and the total with `$(( ))`.",
+        lab: "sh-receipt",
       },
       tricks: [
         "A first line `#!/bin/bash` (the **shebang**) says which program runs the script. PocketCode uses bash anyway, but it is a good habit.",
@@ -212,7 +213,8 @@ export const shell: Course = {
         why: "-ge means greater than or equal, so 13 itself is let in. else runs when the test fails.",
       },
       make: {
-        task: "Write a script that reads a whole number and prints `positive`, `negative` or `zero`. You need `if`, `elif` and `else`.",
+        task: "Do the Battery check lab: read a battery level and use `if`, `elif` and `else` to print `Full`, `Fine`, `Low` or `Charge now!`, and catch numbers that are not a battery level.",
+        lab: "sh-battery",
       },
       tricks: [
         "`exit 1` ends a script and tells whoever ran it that it failed. A lab check counts a non-zero exit as a fail, so end normally.",
@@ -379,7 +381,8 @@ export const shell: Course = {
         why: "* matches anything the vowels did not, so it catches every other letter. The block must end with esac.",
       },
       make: {
-        task: "Write a script that reads a day of the week, like `Saturday`, and uses `case` to print `Weekend` for Saturday or Sunday, `Weekday` for the other five days, and `Not a day` for anything else.",
+        task: "Do the File sorter lab: read file names until the input ends, use `case` with patterns like `*.sh` to sort each one, and print how many scripts, pictures, text files and others there were.",
+        lab: "sh-file-sorter",
       },
       tricks: [
         "`case \"${answer,,}\" in` turns the answer into small letters first, so Yes, YES and yes all match `yes)`.",
@@ -439,7 +442,8 @@ export const shell: Course = {
         why: "$1 and $2 are the function's first and second arguments, 3 and 4. $(add 3 4) runs the function and catches what it echoes, 7, in sum.",
       },
       make: {
-        task: "Write a function `max` that takes two numbers and echoes the bigger one. Use it with `$( )` to print the bigger of 4 and 9, then the bigger of 12 and 7.",
+        task: "Do the Progress bars lab: write a function `bar` that turns a percentage into a bar like `[###-------]`, and catch what it echoes with `$( )` for every number you read.",
+        lab: "sh-progress-bars",
       },
       tricks: [
         "`return 1` ends a function with a failed exit code, so a function can be a test: `if is_even 4; then`.",
