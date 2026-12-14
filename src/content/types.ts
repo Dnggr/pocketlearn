@@ -18,7 +18,10 @@ export type Widget =
       steps: { line: number; vars: Record<string, string>; out?: string; note?: string }[];
     }
   // Fill the gaps. In `code`, [[0]], [[1]]... mark the gaps; answers[i] lists every accepted text for gap i.
-  | { kind: "fill"; lang: Lang; prompt: string; code: string; answers: string[][]; why: string };
+  | { kind: "fill"; lang: Lang; prompt: string; code: string; answers: string[][]; why: string }
+  // Spot the bug: the program has exactly one wrong line. The reader taps it, then sees the fix.
+  // `line` is 1-based and points into `code`; `fix` is that line, corrected.
+  | { kind: "bug"; lang: Lang; prompt: string; code: string; line: number; fix: string; why: string };
 
 // A plain string is a paragraph; **double stars** mark a key term and `backticks` mark code.
 export type Block =
@@ -35,6 +38,7 @@ export type Block =
 //   investigate  Investigate: step through a program and watch its variables
 //   check        Investigate: a question about how the code works
 //   modify       Modify: change working code (fill the gaps, or put lines in order)
+//   practice     After Modify: a short round of questions and a spot-the-bug, to fix the idea in memory
 //   make         Make: write your own program; `lab` links the Pocket Lab that checks it
 export type Lesson = {
   slug: string;
@@ -44,6 +48,7 @@ export type Lesson = {
   investigate: Extract<Widget, { kind: "trace" }>;
   check: Question;
   modify: Extract<Widget, { kind: "fill" | "order" }>;
+  practice?: { quiz: Question[]; bug: Extract<Widget, { kind: "bug" }> };
   make: { task: string; lab?: string };
   tricks?: string[];
 };

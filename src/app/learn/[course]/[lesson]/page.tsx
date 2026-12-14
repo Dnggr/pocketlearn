@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Blocks } from "@/components/Blocks";
 import { LessonCheck } from "@/components/LessonCheck";
 import { LessonList } from "@/components/LessonList";
+import { Practice } from "@/components/Practice";
 import { Rich } from "@/components/Rich";
 import { courses, getCourse, summarise } from "@/content";
 import { getLab } from "@/content/labs";
@@ -95,6 +96,17 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
         <Stage n={3}>
           <WidgetView w={lesson.modify} />
         </Stage>
+
+        {lesson.practice && (
+          <section id="practice" className="scroll-mt-24 border-t-[1.5px] border-line pt-6">
+            <h2 className="flex items-baseline gap-3 text-3xl">
+              <span className="font-mono text-xl text-pair-blue">+</span>
+              Practice
+            </h2>
+            <p className="mt-1 mb-4 text-muted">A few quick questions, then find the bug. Recalling an idea is what makes it stick.</p>
+            <Practice key={lessonSlug} practice={lesson.practice} />
+          </section>
+        )}
 
         <Stage n={4}>
           <p className="text-lg">

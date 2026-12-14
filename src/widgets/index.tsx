@@ -1,4 +1,5 @@
 import type { Widget } from "@/content/types";
+import { Bug } from "./Bug";
 import { Fill } from "./Fill";
 import { Order } from "./Order";
 import { Predict } from "./Predict";
@@ -14,5 +15,7 @@ export function WidgetView({ w }: { w: Widget }) {
       return <Trace w={w} />;
     case "fill":
       return <Fill w={w} />;
+    case "bug":
+      return <Bug w={w} />;
   }
 }
