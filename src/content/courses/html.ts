@@ -59,6 +59,37 @@ export const html: Course = {
         lines: ["<!DOCTYPE html>", "<html>", "<head>", "  <title>Notes</title>", "</head>", "<body>", "  <p>Buy milk</p>", "</body>", "</html>"],
         why: "The doctype comes first. Inside html, the head comes before the body, and each element is closed before the one around it.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "What does this paragraph show?\n`<p>Good\n    morning,     Sam</p>`",
+            options: ["Good morning, Sam", "Good\nmorning, Sam", "Good morning,     Sam", "Good\n    morning,     Sam"],
+            answer: 0,
+            why: "Browsers squash every run of spaces and new lines in your text into one space, so the paragraph is one line with single spaces.",
+          },
+          {
+            q: "In `<html lang=\"en\">`, what is `lang=\"en\"`?",
+            options: ["An attribute: an extra setting inside the opening tag", "A second element inside html", "The title shown on the tab", "A closing tag"],
+            answer: 0,
+            why: "Settings written `name=\"value\"` inside an opening tag are **attributes**. This one says the page is in English.",
+          },
+          {
+            q: "Which head is written correctly?",
+            options: ["<head><title>Notes</title></head>", "<head><title>Notes</head></title>", "<head><title>Notes<title></head>", "<head><title>Notes</head>"],
+            answer: 0,
+            why: "The title opens inside the head, so it must close before the head does. A closing tag needs its slash: `</title>`.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "The page should show a big heading, then a normal paragraph under it. Instead the paragraph comes out big and bold too. Tap the wrong line.",
+          code: "<!DOCTYPE html>\n<html>\n<head>\n  <title>Pets</title>\n</head>\n<body>\n  <h1>My dog<h1>\n  <p>He loves walks.</p>\n</body>\n</html>",
+          line: 7,
+          fix: "  <h1>My dog</h1>",
+          why: "`<h1>` at the end has no slash, so it opens a second heading instead of closing the first. The paragraph lands inside that new heading, so it is big and bold.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **Party invitation**: write the page skeleton yourself, with the doctype, a `lang` attribute and a title on the tab, then an `<h1>` heading and three paragraphs. Check that the title shows on the tab and not on the page.",
         lab: "web-invitation",
@@ -113,6 +144,37 @@ export const html: Course = {
         answers: [["href"], ["src"], ["alt"]],
         why: "href says where a link goes, src says which picture to show, and alt describes the picture for people who cannot see it.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "What does this show?\n`<p>I <em>love</em> <strong>pizza</strong>.</p>`",
+            options: ["I love pizza. with love in italics and pizza in bold", "I love pizza. with love in bold and pizza in italics", "I love pizza. all in bold", "I <em>love</em> <strong>pizza</strong>."],
+            answer: 0,
+            why: "`<em>` stresses a word and is shown in italics; `<strong>` marks it as important and is shown bold. The tags themselves are never shown.",
+          },
+          {
+            q: "How many `<h1>` headings should a page usually have?",
+            options: ["One, for the title of the page", "One for every paragraph", "Six, from h1 to h6", "None: use <strong> for headings"],
+            answer: 0,
+            why: "`<h1>` is the most important heading, so a page has one, for its title. Use `<h2>` to `<h6>` for the smaller headings under it.",
+          },
+          {
+            q: "Which of these shows the picture cat.jpg?",
+            options: ['<img src="cat.jpg" alt="A cat">', '<img href="cat.jpg" alt="A cat">', '<a src="cat.jpg">A cat</a>', '<img alt="cat.jpg">'],
+            answer: 0,
+            why: "A picture is an `<img>`, and `src` names the file to show. `href` is for links, and `alt` only describes the picture.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "The word Wikipedia should be a link to the page about cats. Instead it is plain black text and tapping it does nothing. Tap the wrong line.",
+          code: '<h1>My cat</h1>\n<p>Her name is <strong>Luna</strong>.</p>\n<img src="luna.jpg" alt="A grey cat asleep">\n<p>More on <a src="https://en.wikipedia.org/wiki/Cat">Wikipedia</a>.</p>',
+          line: 4,
+          fix: '<p>More on <a href="https://en.wikipedia.org/wiki/Cat">Wikipedia</a>.</p>',
+          why: "A link's address goes in `href`. With `src` the `<a>` has nowhere to go, so the browser shows it as plain text.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **About me**: a small page about yourself with a title, an `<h1>` heading and two paragraphs, one with a `<strong>` word.",
         lab: "web-about-me",
@@ -162,6 +224,37 @@ export const html: Course = {
         code: "<[[0]]>\n  <li>Mix</li>\n  <[[1]]>Bake</li>\n  <li>Eat</li>\n</[[2]]>",
         answers: [["ol"], ["li"], ["ol"]],
         why: "<ol> makes a numbered list, each step is an <li>, and </ol> closes the list. The page shows 1. Mix, 2. Bake, 3. Eat.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does this show?\n`<ol start=\"3\">\n  <li>Fold</li>\n  <li>Cut</li>\n</ol>`",
+            options: ["3. Fold\n4. Cut", "1. Fold\n2. Cut", "3. Fold\n3. Cut", "• Fold\n• Cut"],
+            answer: 0,
+            why: "`start=\"3\"` makes the numbered list start counting at 3, and each `<li>` after that adds one.",
+          },
+          {
+            q: "What is the difference between `<th>` and `<td>`?",
+            options: ["th is a heading cell, shown bold and centred; td is a normal cell", "th is a table row; td is a cell in it", "th starts a new table; td ends it", "th is for numbers; td is for words"],
+            answer: 0,
+            why: "Both are cells inside a `<tr>`. A `<th>` is a **heading cell**, bold and centred, and a `<td>` holds the ordinary data.",
+          },
+          {
+            q: "Which is one table row with two cells?",
+            options: ["<tr><td>Ana</td><td>82</td></tr>", "<td><tr>Ana</tr><tr>82</tr></td>", "<tr>Ana</tr><tr>82</tr>", "<tr><li>Ana</li><li>82</li></tr>"],
+            answer: 0,
+            why: "The row `<tr>` holds the cells, and each cell is a `<td>`. `<li>` is a list item and does not belong in a table.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "The first row should be the table's headings, bold and centred. Instead Day and Club look just like the other cells. Tap the wrong line.",
+          code: "<table>\n  <tr><td>Day</td><td>Club</td></tr>\n  <tr><td>Mon</td><td>Chess</td></tr>\n  <tr><td>Wed</td><td>Art</td></tr>\n</table>",
+          line: 2,
+          fix: "  <tr><th>Day</th><th>Club</th></tr>",
+          why: "Heading cells are `<th>`, not `<td>`. With `<td>` the first row is just another row of normal cells.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **My favourites**: a bulleted list of three favourite things, a link to a web page about one of them, and a picture with alt text.",
@@ -221,6 +314,37 @@ export const html: Course = {
         answers: [["for"], ["email"]],
         why: "for=\"mail\" links the label to the input with id=\"mail\". type=\"email\" gives the keyboard with @ and checks the address looks like one.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "Inside a form, you type Paris in this box and tap Send. What is added to the address?\n`<label for=\"city\">City</label>\n<input type=\"text\" id=\"city\" name=\"town\">`",
+            options: ["?town=Paris", "?city=Paris", "?City=Paris", "?text=Paris"],
+            answer: 0,
+            why: "The value is sent under the input's `name`, here town. The `id` only links the box to its label.",
+          },
+          {
+            q: "What does `required` on an input do?",
+            options: ["Stops the form being sent while the box is empty", "Fills the box in for the user", "Lets the box take only numbers", "Shows grey example text in the box"],
+            answer: 0,
+            why: "With `required`, tapping Send is refused until the box has something in it.",
+          },
+          {
+            q: "Which gives a box for a long message, several lines tall?",
+            options: ['<textarea name="msg"></textarea>', '<input type="long" name="msg">', '<input type="textarea" name="msg">', '<select name="msg"></select>'],
+            answer: 0,
+            why: "`<textarea>` is its own element for longer text. An `<input>` is always one line, and an unknown `type` just gives a plain text box.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "On a phone, the email box should bring up the keyboard with @ and check that the address looks like one. Instead it shows the normal keyboard and accepts anything. Tap the wrong line.",
+          code: '<form>\n  <label for="name">Name</label>\n  <input type="text" id="name" name="name" required>\n  <label for="mail">Email</label>\n  <input type="text" id="mail" name="mail" required>\n  <button type="submit">Join</button>\n</form>',
+          line: 5,
+          fix: '  <input type="email" id="mail" name="mail" required>',
+          why: "`type=\"text\"` is a plain text box. `type=\"email\"` gives the keyboard with @ and refuses to send something that does not look like an address.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **Sign-up form**: a name box and an email box, each with its own label, both required, and a button that sends the form.",
         lab: "web-signup-form",
@@ -273,6 +397,37 @@ export const html: Course = {
         code: '<style>\n  [[0]]price { color: green; }\n  [[1]]total { font-weight: bold; }\n</style>\n<p class="price">4.99</p>\n<p class="price">5.99</p>\n<p id="total">Total: 10.98</p>',
         answers: [["."], ["#"]],
         why: "A dot picks by class, so .price makes both prices green. A hash picks by id, so #total makes the total bold.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does this show?\n`<style>\n  p { background: yellow; color: navy; }\n  .big { font-size: 24px; }\n</style>\n<p class=\"big\">Sale</p>`",
+            options: ["Navy, 24px text on a yellow background", "Navy text on yellow, at the normal size", "Black 24px text with no background", "Black text at the normal size"],
+            answer: 0,
+            why: "Both rules pick the paragraph and they set different properties, so nothing clashes and it gets all three: navy text, a yellow background and a 24px size.",
+          },
+          {
+            q: "Which part of a box is the space outside its border, between it and the next box?",
+            options: ["margin", "padding", "content", "border"],
+            answer: 0,
+            why: "**Margin** is outside the border. **Padding** is the space inside the border, around the content.",
+          },
+          {
+            q: "Which rule turns `<h1 id=\"top\">` red?",
+            options: ["#top { color: red; }", ".top { color: red; }", "top { color: red; }", "h1.top { color: red; }"],
+            answer: 0,
+            why: "A hash picks by id. `.top` looks for `class=\"top\"`, and plain `top` looks for a `<top>` tag, so neither matches this heading.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "The note should be white text on a tomato background. It gets its padding, but the text is black and there is no tomato. Tap the wrong line.",
+          code: '<style>\n  body { background: #f4f4f4; }\n  .note {\n    color: white\n    background: tomato;\n    padding: 10px;\n  }\n</style>\n<p class="note">Remember the milk.</p>',
+          line: 4,
+          fix: "    color: white;",
+          why: "Without the semicolon, the browser reads `color: white background: tomato` as one broken property and ignores it, so both the colour and the background are lost.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **Recipe card**: style a recipe with a background for the `body`, a colour for the `h1`, a `.tip` class with a padding, a border and a background, and a `#time` id rule for the cooking time.",
@@ -336,6 +491,37 @@ export const html: Course = {
         answers: [["flex"], ["gap"]],
         why: "display: flex lines the children of nav up in a row, and gap puts the space between them, not at the edges.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "The container holds three divs, A, B and C. What does this show?\n`.row { display: flex; flex-direction: column; gap: 8px; }`",
+            options: ["A, B and C stacked under each other, 8px apart", "A, B and C side by side, 8px apart", "A, B and C side by side, touching", "A, B and C stacked, touching"],
+            answer: 0,
+            why: "`flex-direction: column` stacks the children instead of putting them in a row, and `gap` still puts 8px between them.",
+          },
+          {
+            q: "Which element do you give `display: flex` to line up some cards?",
+            options: ["The container that holds the cards", "Each card", "The <head>", "Only the first card"],
+            answer: 0,
+            why: "`display: flex` makes an element a **flex container**, and it is that element's children that line up.",
+          },
+          {
+            q: "Cards in a flex row get squashed narrow on a phone. Which declaration on the container lets them move onto the next line instead?",
+            options: ["flex-wrap: wrap;", "flex-direction: wrap;", "justify-content: wrap;", "gap: wrap;"],
+            answer: 0,
+            why: "`flex-wrap: wrap` lets children move to the next line when there is no room. Without it they all stay on one line and shrink.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "The cards should wrap, with 12px of space between them. Instead they touch each other, and the space is around the whole group. Tap the wrong line.",
+          code: '<style>\n  .cards { display: flex; flex-wrap: wrap; margin: 12px; }\n  .card { flex: 1 1 140px; padding: 12px; background: #e0f0ff; }\n</style>\n<div class="cards">\n  <div class="card">Python</div>\n  <div class="card">SQL</div>\n  <div class="card">HTML</div>\n</div>',
+          line: 2,
+          fix: "  .cards { display: flex; flex-wrap: wrap; gap: 12px; }",
+          why: "`margin` on the container is space outside it, around the whole group. `gap` is what puts space between the cards.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **Cards that fit a phone**: add the viewport tag, lay three cards out with flexbox that wraps, and give each card padding, round corners and a colour.",
         lab: "web-cards",
@@ -393,6 +579,37 @@ export const html: Course = {
         prompt: "Put the body in order: the club name at the top, the news in the main part, then the footer.",
         lines: ["<body>", "  <header>", "    <h1>Bake Club</h1>", "  </header>", "  <main>", "    <p>Next meet: Friday.</p>", "  </main>", "  <footer>Made on my phone</footer>", "</body>"],
         why: "The header comes first and holds the h1. main holds the content and comes after the header is closed, and the footer goes last, before </body>.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does this show?\n`<button>Yes</button>\n<button>No</button>\n<div>Pick one</div>`",
+            options: ["[Yes] [No]\nPick one", "[Yes]\n[No]\nPick one", "[Yes] [No] Pick one", "[Yes]\n[No] Pick one"],
+            answer: 0,
+            why: "Buttons are inline, so they sit side by side, with the new line between them squashed into one space. The div is a block, so it starts a new line.",
+          },
+          {
+            q: "How many `<main>` elements should a page have?",
+            options: ["One", "One for each section", "One for each heading", "None: main is only for the home page"],
+            answer: 0,
+            why: "`<main>` is the content that is different on every page, and there is only one of it. Use `<section>` to split it into topics.",
+          },
+          {
+            q: "Which tag should hold the page's menu links?",
+            options: ["<nav>", "<main>", "<footer>", "<span>"],
+            answer: 0,
+            why: "`<nav>` is the tag for the menu. Screen readers use it to jump straight to the links.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "Friday should be tomato-coloured, inside the sentence. Instead it jumps onto a line of its own, and the full stop drops onto the next line. Tap the wrong line.",
+          code: '<style>\n  .day { color: tomato; }\n</style>\n<header>\n  <h1>Bake Club</h1>\n</header>\n<main>\n  <p>Next meet: <div class="day">Friday</div>.</p>\n</main>',
+          line: 8,
+          fix: '  <p>Next meet: <span class="day">Friday</span>.</p>',
+          why: "A `<div>` is a block, so it takes a line of its own (and the browser even ends the paragraph before it). A `<span>` is inline and stays in the line.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **A club page**: give a club's home page a `<header>` holding the `<h1>` and a `<nav>` of two links, a `<main>` with the news, and a `<footer>`. Wrap the next trail in a `<span class=\"hot\">` and give `.hot` a colour; check it stays in its line.",
@@ -452,6 +669,37 @@ export const html: Course = {
         answers: [["@media"], ["row"]],
         why: "@media starts a media query, and the rules inside its brackets only count when the test passes. flex-direction: row puts the links side by side on the wider screen.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "On a phone 390px wide, with the viewport tag, how big is the h1?\n`h1 { font-size: 24px; }\n@media (min-width: 600px) {\n  h1 { font-size: 40px; }\n}`",
+            options: ["24px", "40px", "64px", "The browser's default size"],
+            answer: 0,
+            why: "390 is less than 600, so the rule inside the media query is skipped and only the 24px rule counts.",
+          },
+          {
+            q: "What does **mobile first** mean?",
+            options: ["Write the phone styles outside any query, then add min-width queries for wider screens", "Write the wide-screen styles first, then add max-width queries for phones", "Make the page work on phones only", "Put the media queries before every other rule"],
+            answer: 0,
+            why: "Mobile first starts from the phone, with no query, and each `min-width` query adds changes as the screen gets wider.",
+          },
+          {
+            q: "Which media query is written correctly?",
+            options: ["@media (min-width: 600px) { h1 { color: red; } }", "@media min-width: 600px { h1 { color: red; } }", "@media (min-width 600px) { h1 { color: red; } }", "@media (min-width: 600px) h1 { color: red; }"],
+            answer: 0,
+            why: "The test goes in round brackets with a colon, and the rules go inside curly brackets. A broken test never matches, so its rules are skipped on every screen.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "The links should stack on a phone held upright and sit in a row on screens 600px or wider. Instead they are in a row on the phone and stacked on the wide screen. Tap the wrong line.",
+          code: '<style>\n  .menu { display: flex; flex-direction: column; gap: 8px; }\n  @media (max-width: 600px) {\n    .menu { flex-direction: row; }\n  }\n</style>\n<nav class="menu">\n  <a href="index.html">Home</a>\n  <a href="recipes.html">Recipes</a>\n</nav>',
+          line: 3,
+          fix: "  @media (min-width: 600px) {",
+          why: "`max-width: 600px` means *600px wide or less*, so the row switches on for phones. `min-width` makes it switch on for screens at least 600px wide.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **A menu for every screen**: make a carinderia's dishes stack on a phone held upright, then add `@media (min-width: 600px)` so they sit in a row and the `h1` gets bigger. Turn your phone sideways to watch the query switch on.",
         lab: "web-menu-every-screen",
@@ -469,6 +717,11 @@ export const html: Course = {
     { q: "Which property makes the children of a box sit side by side?", options: ["display: flex", "float: row", "position: side", "align: row"], answer: 0, why: "display: flex on the container lines its children up in a row." },
     { q: "You want one word in a paragraph to be red without breaking the line. Which tag do you wrap it in?", options: ["<span>", "<div>", "<section>", "<p>"], answer: 0, why: "A span is inline, so it stays in the line of text. div, section and p are blocks, and each would start a new line." },
     { q: "When do the rules inside @media (min-width: 600px) { ... } count?", options: ["On screens at least 600px wide", "On screens less than 600px wide", "Only when the page is printed", "On every screen, but only after 600 milliseconds"], answer: 0, why: "min-width: 600px means the screen must be at least 600px wide. Narrower screens, like a phone held upright, skip those rules." },
+    { q: "What is `<!DOCTYPE html>` at the top of a page for?", options: ["It tells the browser this is a modern HTML page", "It shows the page title on the tab", "It closes the page", "It makes the text bigger"], answer: 0, why: "The doctype says *this is a modern HTML page*. It shows nothing on the page itself." },
+    { q: "Which tag is one row of a table?", options: ["<tr>", "<td>", "<th>", "<row>"], answer: 0, why: "<tr> is a table row and holds the cells. <td> and <th> are cells, and there is no <row> tag." },
+    { q: "Which input type brings up the digits keyboard on a phone?", options: ["number", "text", "digits", "numeric"], answer: 0, why: "type=\"number\" shows the digits keyboard. digits and numeric are not input types, so the browser gives a plain text box." },
+    { q: "Which CSS declaration is written correctly?", options: ["color: #ff6347;", "colour: #ff6347;", "color: ff6347;", "color = #ff6347;"], answer: 0, why: "The property is spelled color, then a colon, and a hex code starts with #. The browser skips a declaration it cannot read." },
+    { q: "A page has no viewport meta tag. On a phone held upright, what happens to the rules inside @media (min-width: 600px)?", options: ["They count, because the phone pretends to be about 980px wide", "They are skipped, because the phone is narrow", "The page shows an error", "They count only when the phone is turned sideways"], answer: 0, why: "Without the viewport tag, the phone lays the page out as if it were about 980px wide, so every min-width: 600px query switches on." },
   ],
   tips: [
     "Save often: the browser tab PocketCode opened reloads every time you save, so you see each change at once.",
