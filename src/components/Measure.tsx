@@ -1,14 +1,16 @@
 "use client";
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 import { track } from "@vercel/analytics";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Progress } from "@/lib/progress";
+import { SITE } from "@/lib/site";
 
 // Vercel Web Analytics: page views and a few events, to see where learners stop. No cookies, and
 // nothing about the person: no account id, name or email, no class codes, no query strings.
-// It only loads on the production deployment on Vercel (which sets NEXT_PUBLIC_VERCEL_ENV): not in
-// development, preview deployments or local test builds, where its script does not exist.
-const ON = process.env.NEXT_PUBLIC_VERCEL_ENV === "production";
+// It only loads on the live site's own address (SITE.url): not in development, on preview
+// deployments or in local test builds, where its script does not exist. Decided in the browser, so
+// it does not depend on which build variables Vercel passes on.
+const live = () => typeof location !== "undefined" && location.host === new URL(SITE.url).host;
 
 // /class/AB12CD34 and similar: class codes are private, so every one is reported as ":code".
 const PRIVATE_SEGMENT = /^\/(class|classes|join|teach)\/[^/]+/;
@@ -43,8 +45,11 @@ function onClick(event: MouseEvent) {
 }
 
 export function Measure() {
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    if (!ON) return;
+    if (!live()) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is known only in the browser
+    setOn(true);
     window.addEventListener("earned", onEarned);
     document.addEventListener("click", onClick, { capture: true });
     return () => {
@@ -52,5 +57,5 @@ export function Measure() {
       document.removeEventListener("click", onClick, { capture: true });
     };
   }, []);
-  return ON ? <Analytics beforeSend={scrub} /> : null;
+  return on ? <Analytics mode="production" beforeSend={scrub} /> : null;
 }
