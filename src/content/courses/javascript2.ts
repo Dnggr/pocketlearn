@@ -362,8 +362,8 @@ export const javascript2: Course = {
       modify: {
         kind: "fill",
         lang: "javascript",
-        prompt: "Complete countAll so it counts every number in a nested array, however deep, and prints `4`.",
-        code: "function countAll(items) {\n  let count = 0;\n  for (const item of items) {\n    if (Array.[[0]](item)) {\n      count += [[1]](item);\n    } else {\n      count++;\n    }\n  }\n  return [[2]];\n}\nconsole.log(countAll([7, [8, 9], [[10]]]));",
+        prompt: "Complete countAll so it counts every number in a nested array, however deep, and prints `5`.",
+        code: "function countAll(items) {\n  let count = 0;\n  for (const item of items) {\n    if (Array.[[0]](item)) {\n      count += [[1]](item);\n    } else {\n      count++;\n    }\n  }\n  return [[2]];\n}\nconsole.log(countAll([7, [8, 9], [[10, 11]]]));",
         answers: [["isArray"], ["countAll"], ["count"]],
         why: "Array.isArray tells an inner array from a number. For an inner array, countAll calls itself and adds what that call counted; a number counts as 1. Each call returns its own count.",
       },

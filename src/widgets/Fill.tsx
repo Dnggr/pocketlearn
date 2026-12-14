@@ -18,8 +18,9 @@ export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
       <pre tabIndex={0} className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] p-3 font-mono text-[0.95rem] leading-loose whitespace-pre text-[var(--code-ink)]">
         {parts.map((part, k) => {
           const m = /^\[\[(\d+)\]\]$/.exec(part);
-          if (!m) return <span key={k}>{part}</span>;
-          const i = Number(m[1]);
+          const i = m ? Number(m[1]) : -1;
+          // Not a gap (or a nested array such as [[3]] in the code itself): plain text.
+          if (!m || !w.answers[i]) return <span key={k}>{part}</span>;
           const width = Math.max(3, ...w.answers[i].map((a) => a.length)) + 1;
           return (
             <input
