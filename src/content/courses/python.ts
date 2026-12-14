@@ -50,6 +50,37 @@ export const python: Course = {
         answers: [["Python"], ["+"]],
         why: "Text inside the quotes is printed exactly as written. Outside the quotes, 5 + 7 is worked out first, so Python prints 12.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `print("Hi" + "there")` show?',
+            options: ["Hithere", "Hi there", "Hi + there", "An error"],
+            answer: 0,
+            why: "+ joins two strings end to end and adds nothing between them. To get a space, put it inside the quotes: `\"Hi \" + \"there\"`.",
+          },
+          {
+            q: "What do the quotes around text in `print(\"Hello\")` do?",
+            options: ["Mark where the string starts and ends; they are not printed", "They are printed around the text", "They tell Python to work the text out as a sum", "They make print start a new line"],
+            answer: 0,
+            why: "Quotes make a **string**: they show Python where the text starts and ends. Only the text between them is printed.",
+          },
+          {
+            q: "Which line prints the number 10?",
+            options: ["print(5 + 5)", 'print("5 + 5")', 'print("5" + "5")', "print(5 5)"],
+            answer: 0,
+            why: "Without quotes, Python works out 5 + 5 and prints 10. `\"5 + 5\"` is printed as text, `\"5\" + \"5\"` joins to 55, and `5 5` has no operator, so it is an error.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should print a shopping list and then the total number of fruits, 9, but the last line shows `4 + 5`.",
+          code: 'print("Shopping")\nprint("Apples: 4")\nprint("Pears: 5")\nprint("Total fruits:")\nprint("4 + 5")',
+          line: 5,
+          fix: "print(4 + 5)",
+          why: "Inside quotes, `4 + 5` is just text and is printed as it is. Take the quotes away so Python works the sum out and prints 9.",
+        },
+      },
       make: {
         task: "Do the Match scoreboard lab: print the scoreboard for a football match, and let Python add up each team's goals with sums like `print(2 + 1)`.",
         lab: "py-scoreboard",
@@ -99,6 +130,37 @@ export const python: Course = {
         code: 'coins = 5\ncoins = [[0]] + 3\nprint("Coins:", [[1]])',
         answers: [["coins"], ["coins"]],
         why: "coins + 3 uses the old value, 5, and the result 8 is stored back in coins. print then shows the text and the value with a space between.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does this print? `x = 2`, then `y = x + 3`, then `x = 7`, then `print(x, y)`",
+            options: ["7 5", "7 10", "2 5", "5 7"],
+            answer: 0,
+            why: "y gets 2 + 3, which is 5, at the moment that line runs. Changing x to 7 afterwards does not change y.",
+          },
+          {
+            q: 'What type is the value `"15"`, written with quotes?',
+            options: ["str", "int", "float", "bool"],
+            answer: 0,
+            why: "Anything in quotes is a **str**, even when it is made of digits. Without the quotes, 15 would be an **int**.",
+          },
+          {
+            q: "Which of these is a valid variable name?",
+            options: ["score_2", "2nd_score", "second score", "score-2"],
+            answer: 0,
+            why: "Names can use letters, digits and underscores but cannot start with a digit. A space or a minus sign is not allowed: Python would read `score-2` as score minus 2.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should add the bonus to the score and print `Score: 14`, but it prints `Score: 10`.",
+          code: 'score = 10\nbonus = 4\nscore + bonus\nprint("Score:", score)',
+          line: 3,
+          fix: "score = score + bonus",
+          why: "`score + bonus` works out 14 but stores it nowhere, so score keeps 10. Use `=` to store the result back in score.",
+        },
       },
       make: {
         task: "Do the Cinema tickets lab: store a price and a number of tickets in variables, work out the total, then change the price and work the total out again.",
@@ -151,6 +213,37 @@ export const python: Course = {
         answers: [["int"], ["f"]],
         why: "int() turns the typed text into a number so a + b adds instead of joining. The f before the quotes makes {a + b} a value, not text.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'name = "Ana". What does `print("Hi {name}")` show?',
+            options: ["Hi {name}", "Hi Ana", "Hi name", "An error"],
+            answer: 0,
+            why: "There is no `f` before the quotes, so the curly brackets are just text. `print(f\"Hi {name}\")` would show Hi Ana.",
+          },
+          {
+            q: "What does `int()` do with the text `\"42\"`?",
+            options: ["Turns it into the number 42", "Counts its characters and gives 2", "Waits for the user to type a number", "Joins it to the next number"],
+            answer: 0,
+            why: "`int()` makes a whole number from text made of digits, so you can do maths with it. `len` is the one that counts characters.",
+          },
+          {
+            q: "The user types their age, 14. Which line prints `Next year: 15`?",
+            options: ['print("Next year:", int(input()) + 1)', 'print("Next year:", input() + 1)', 'print("Next year:", int(input() + 1))', 'print("Next year: input() + 1")'],
+            answer: 0,
+            why: "The typed text must become a number **before** you add 1. `input() + 1` tries to add a number to a string, which is an error.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should read two whole numbers and print their total: typing 3 and 4 should print `Total: 7`, but it stops with a TypeError.",
+          code: 'a = int(input())\nb = input()\ntotal = a + b\nprint(f"Total: {total}")',
+          line: 2,
+          fix: "b = int(input())",
+          why: "input() always gives a string, so b is the text \"4\". Python cannot add a number and a string; turn b into a number with int() too.",
+        },
+      },
       make: {
         task: "Do the Say hello lab: read a name with `input()` and greet that person as `Hello, Mika!`.",
         lab: "py-greeting",
@@ -199,6 +292,37 @@ export const python: Course = {
         code: 'score = 75\nif score >= 90:\n    print("A")\n[[0]] score >= 70:\n    print("B")\n[[1]]:\n    print("C")',
         answers: [["elif"], ["else"]],
         why: "elif adds another test that is only tried when the ones above were False. else has no condition: it catches everything left over.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does `print(7 > 3 and 2 > 5)` show?",
+            options: ["False", "True", "7 > 3 and 2 > 5", "An error"],
+            answer: 0,
+            why: "`and` is only True when both sides are True. 7 > 3 is True but 2 > 5 is False, so the whole condition is False.",
+          },
+          {
+            q: "Which lines belong to an `if` block?",
+            options: ["The indented lines right under it", "Every line after the if, to the end of the program", "Only the next line, indented or not", "Every line up to the next print"],
+            answer: 0,
+            why: "The block is the indented lines under the line with the colon. The first line that is not indented is outside the block and always runs.",
+          },
+          {
+            q: 'Which line correctly checks whether name holds "Ana"?',
+            options: ['if name == "Ana":', 'if name = "Ana":', 'if name == "Ana"', "if name == Ana:"],
+            answer: 0,
+            why: "Compare with `==`, put the text in quotes, and end the line with a colon. A single `=` stores a value and is a syntax error here.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "A mark of 50 or more is a pass. This should print `pass` for a mark of exactly 50, but it prints `fail`.",
+          code: 'mark = 50\nif mark > 50:\n    print("pass")\nelse:\n    print("fail")',
+          line: 2,
+          fix: "if mark >= 50:",
+          why: "`>` means strictly more than, so 50 > 50 is False and the else block runs. `>=` includes 50 itself.",
+        },
       },
       make: {
         task: "Do the Even or odd lab: read one whole number and print `even` or `odd`.",
@@ -253,6 +377,37 @@ export const python: Course = {
         answers: [["5"], ["-1"]],
         why: "range(5, 0, -1) starts at 5, takes a step of -1 each round, and stops before 0. Go! is not indented, so it prints once, after the loop.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "Which numbers does `range(1, 10, 3)` give?",
+            options: ["1, 4, 7", "1, 4, 7, 10", "3, 6, 9", "1, 3, 10"],
+            answer: 0,
+            why: "It starts at 1 and goes up 3 each time: 1, 4, 7. The next one, 10, is not included, because range stops **before** the second number.",
+          },
+          {
+            q: "A while loop's condition is `count <= 3`, but nothing inside the loop changes `count`. What happens when count starts at 1?",
+            options: ["It runs forever, because the condition never becomes false", "It runs once and stops", "It runs three times", "Python refuses to start it"],
+            answer: 0,
+            why: "A while loop checks its condition before every round. If nothing changes count, 1 <= 3 stays True forever: an **endless loop**.",
+          },
+          {
+            q: "Which loop gives i the values 1 to 10?",
+            options: ["for i in range(1, 11):", "for i in range(1, 10):", "for i in range(10):", "for i in range(0, 10):"],
+            answer: 0,
+            why: "range stops before its second number, so to reach 10 you write 11. `range(1, 10)` stops at 9, and `range(10)` gives 0 to 9.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should add up the numbers 1 to 5 and print 15, but it prints 10.",
+          code: "total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)",
+          line: 2,
+          fix: "for i in range(1, 6):",
+          why: "range(1, 5) stops before 5, so the loop only adds 1 + 2 + 3 + 4, which is 10. range(1, 6) includes 5.",
+        },
+      },
       make: {
         task: "Do the Times table lab: read a number n and use a loop to print its table from `n x 1` up to `n x 10`.",
         lab: "py-times-table",
@@ -306,6 +461,37 @@ export const python: Course = {
         lines: ["def biggest(numbers):", "    best = numbers[0]", "    for n in numbers:", "        if n > best:", "            best = n", "    return best", "print(biggest([4, 9, 2]))"],
         why: "Start with the first item as the best so far, compare every item against it, and return after the loop has seen them all.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "nums = [4, 8, 15], then `nums.append(16)`. What does `print(nums[1], nums[-1])` show?",
+            options: ["8 16", "4 16", "8 15", "4 15"],
+            answer: 0,
+            why: "Lists count from 0, so nums[1] is the second item, 8. append put 16 at the end, and nums[-1] is the last item.",
+          },
+          {
+            q: "In `def greet(name):`, what is `name`?",
+            options: ["A parameter: it holds the value passed in when the function is called", "The value the function returns", "The name of the function", "A list of every name the function has seen"],
+            answer: 0,
+            why: "The names in brackets after `def` are **parameters**. A call such as `greet(\"Mika\")` puts \"Mika\" into name for that run.",
+          },
+          {
+            q: "`def square(n):` returns `n * n`. Which line prints 25?",
+            options: ["print(square(5))", "square(5)", "print(square)", "print(square[5])"],
+            answer: 0,
+            why: "`square(5)` calls the function and gives back 25; print shows it. On its own the call returns 25 but nothing shows it, and square without brackets is the function itself, not a call.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "The function should add up every number in the list, so this should print 6, but it prints 3.",
+          code: "def total(numbers):\n    t = 0\n    for n in numbers:\n        t = n\n    return t\nprint(total([1, 2, 3]))",
+          line: 4,
+          fix: "        t = t + n",
+          why: "`t = n` replaces the running total with each item, so after the loop t is just the last item, 3. `t = t + n` adds each item to what is already there.",
+        },
+      },
       make: {
         task: "Do the Class average lab: read a list of scores, then print the highest, the lowest and the average, using a function `average(scores)`.",
         lab: "py-average",
@@ -358,6 +544,37 @@ export const python: Course = {
         code: "name = input()\nname = name.[[0]]()\nprint(name.[[1]]())",
         answers: [["strip"], ["upper"]],
         why: "strip() removes the spaces at both ends and upper() turns every letter into a capital. Each gives back a new string, so the first result is stored back in name.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'word = "coding". What does `print(word[-2:])` show?',
+            options: ["ng", "in", "g", "ding"],
+            answer: 0,
+            why: "-2 is the second-to-last character, n. With nothing after the colon, the slice runs to the end, so it is ng.",
+          },
+          {
+            q: 'word = "Jam". Why does `word[0] = "P"` give an error?',
+            options: ["Strings cannot be changed in place; you build a new string instead", "Position 0 does not exist in a string", "Capital letters cannot be stored in a string", "Square brackets only work on numbers"],
+            answer: 0,
+            why: "A string cannot be changed after it is made. `\"P\" + word[1:]` builds the new string Pam.",
+          },
+          {
+            q: 'name = "mika". Which line changes name so that later code sees MIKA?',
+            options: ["name = name.upper()", "name.upper()", "name.upper", "upper(name)"],
+            answer: 0,
+            why: "upper() gives back a **new** string and leaves the original alone, so you must store the result. `name.upper()` on its own throws the result away.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should print the first three letters of the word in capitals, `PYT`, but it prints `PY`.",
+          code: 'word = "python"\nstart = word[0:2]\nprint(start.upper())',
+          line: 2,
+          fix: "start = word[0:3]",
+          why: "A slice stops before its second number, so word[0:2] is only py. To get three letters, stop before position 3.",
+        },
       },
       make: {
         task: "Do the Username maker lab: read a full name, tidy it with `split()`, `upper()` and `lower()`, and print the initials and a username such as `alovelace`.",
@@ -415,6 +632,37 @@ export const python: Course = {
         answers: [["items"], ["price"]],
         why: "items() gives each key and its value together, so the loop has both item and price. Adding price to total each round gives 2 + 3 + 4, which is 9.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'd = {"a": 1, "b": 2}. What does `print(d.get("c", 0) + d["b"])` show?',
+            options: ["2", "3", "0", "A KeyError"],
+            answer: 0,
+            why: "c is not a key, so get gives the default 0 instead of an error. 0 + d[\"b\"] is 0 + 2, which is 2.",
+          },
+          {
+            q: "What does `for k in my_dict:` go through?",
+            options: ["The keys", "The values", "The positions 0, 1, 2 and so on", "Only the first pair"],
+            answer: 0,
+            why: "A for loop over a dictionary gives its **keys**. Use `.items()` to get each key and its value together.",
+          },
+          {
+            q: 'ages = {"Ana": 15}. Which line gives 0 for Ben instead of stopping with an error?',
+            options: ['ages.get("Ben", 0)', 'ages["Ben"]', "ages[Ben]", 'ages.get["Ben"]'],
+            answer: 0,
+            why: "get looks the key up and gives the default when it is missing. `ages[\"Ben\"]` is a KeyError, `Ben` without quotes is an unknown name, and get needs round brackets.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should count each fruit and print `{'apple': 2, 'pear': 1}`, but it stops with a KeyError.",
+          code: 'counts = {}\nfor fruit in ["apple", "pear", "apple"]:\n    counts[fruit] = counts[fruit] + 1\nprint(counts)',
+          line: 3,
+          fix: "    counts[fruit] = counts.get(fruit, 0) + 1",
+          why: "The first time a fruit is seen it is not a key yet, so counts[fruit] is a KeyError. get(fruit, 0) gives 0 for a new fruit.",
+        },
+      },
       make: {
         task: "Do the Café receipt lab: look each ordered item up in a menu dictionary, print its price or `Sorry, no soup`, and print the total bill.",
         lab: "py-cafe",
@@ -433,6 +681,11 @@ export const python: Course = {
     { q: "nums = [3, 6, 9]. What is len(nums)?", options: ["2", "3", "9", "18"], answer: 1, why: "len counts the items. There are three." },
     { q: 'word = "hello". What is word[1:3]?', options: ["el", "ell", "he", "hel"], answer: 0, why: "Positions count from 0, so 1 is e. The slice stops before position 3, which gives el." },
     { q: 'd = {"a": 1}. What does d["a"] = 5 do?', options: ['Replaces the value for key "a" with 5', 'Adds a second "a" key', "Gives a KeyError", "Adds 5 to the old value, making 6"], answer: 0, why: "Each key appears only once. Storing a value under a key that is already there replaces the old value." },
+    { q: 'x = 5, then x = "five". What type does x hold now?', options: ["str", "int", "Both int and str", "An error: x was an int"], answer: 0, why: "A variable can be given a new value of any type. The new value replaces the old one, so x now holds a string." },
+    { q: 'What does print(f"{2 + 3} apples") show?', options: ["5 apples", "{2 + 3} apples", "2 + 3 apples", "23 apples"], answer: 0, why: "In an f-string, whatever is in curly brackets is worked out first, so 2 + 3 becomes 5." },
+    { q: "What is the value of not (3 > 1)?", options: ["False", "True", "3", "An error"], answer: 0, why: "3 > 1 is True, and not turns True into False." },
+    { q: 'How many times does for i in range(0, 10, 2): print("hi") print hi?', options: ["5", "10", "4", "6"], answer: 0, why: "range(0, 10, 2) gives 0, 2, 4, 6 and 8: five values. It stops before 10." },
+    { q: 'What is "banana".replace("a", "o")?', options: ["bonono", "bonana", "banano", "An error"], answer: 0, why: "replace swaps every a for an o, not just the first one, and gives back a new string." },
   ],
   tips: [
     "Read error messages from the bottom line up: the last line says what went wrong, the line above says where.",
