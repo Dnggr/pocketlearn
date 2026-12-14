@@ -53,6 +53,37 @@ export const shell: Course = {
         answers: [["echo"], ["*"]],
         why: "echo prints a line. Inside $(( )), * means times, so bash works out 3 * 4 and prints 12.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "What does `echo $((10 - 2 * 3))` print?",
+            options: ["4", "24", "10 - 2 * 3", "An error"],
+            answer: 0,
+            why: "Inside `$(( ))` bash does times before minus, as in maths: 2 * 3 is 6, and 10 - 6 is 4.",
+          },
+          {
+            q: "What does bash do with a line that starts with `#`?",
+            options: ["Skips it: it is a **comment**", "Prints it without the #", "Runs it as a command", "Stops the script there"],
+            answer: 0,
+            why: "A line that starts with `#` is a **comment**: a note for people reading the script. Bash ignores it and prints nothing.",
+          },
+          {
+            q: "Which line prints `Hello, world!`?",
+            options: ['`echo "Hello, world!"`', '`Echo "Hello, world!"`', '`print "Hello, world!"`', "`echo(Hello, world!)`"],
+            answer: 0,
+            why: "`echo` followed by the text is all it takes. Commands are case sensitive, so `Echo` is not found, `print` is not the bash command for this, and brackets are not used to call commands.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should print the total number of apples, 42, on the last line. It prints 15 + 27 instead. Tap the wrong line.",
+          code: '# apples.sh\necho "Red apples: 15"\necho "Green apples: 27"\necho "Total:"\necho 15 + 27',
+          line: 5,
+          fix: "echo $((15 + 27))",
+          why: "To echo, 15 + 27 is just three words, so it prints them as they are. Wrapping the sum in `$(( ))` makes bash work it out and print 42.",
+        },
+      },
       make: {
         task: "Do the Snack bar receipt lab: print a four-line receipt for apples and juices, and let bash work out every price and the total with `$(( ))`.",
         lab: "sh-receipt",
@@ -105,6 +136,37 @@ export const shell: Course = {
         code: 'name="Mika"\napples=5\napples=$(([[0]] + 3))\necho "$name has [[1]] apples"',
         answers: [["apples", "$apples"], ["$apples", "${apples}"]],
         why: "Inside $(( )) the name alone is enough: bash works out 5 + 3 and stores 8 back in apples. In the double quotes, $apples is then replaced by 8.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does this print? `a=5`, then `b=$a`, then `a=9`, then `echo \"$a $b\"`",
+            options: ["9 5", "9 9", "5 5", "9 $a"],
+            answer: 0,
+            why: "`b=$a` copies the value 5 into b at that moment. Changing a to 9 later does not change b.",
+          },
+          {
+            q: "What kind of value does a shell variable hold?",
+            options: ["Always text", "Always a number", "A number if you write digits, text otherwise", "Only single words without spaces"],
+            answer: 0,
+            why: "Every value in the shell is text. `$(( ))` reads the text as a number only while it does the maths.",
+          },
+          {
+            q: "After `name=\"Ana\"`, which line prints `Hi, Ana`?",
+            options: ['`echo "Hi, $name"`', "`echo 'Hi, $name'`", '`echo "Hi, name"`', '`echo "Hi, $ name"`'],
+            answer: 0,
+            why: "**Double quotes** replace `$name` with its value. Single quotes print `$name` as typed, a name without `$` is just a word, and `$` needs the name right after it.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should double Mika's apples and print: Mika has 10 apples. Instead bash says total: command not found. Tap the wrong line.",
+          code: 'name="Mika"\napples=5\ntotal = $((apples * 2))\necho "$name has $total apples"',
+          line: 3,
+          fix: "total=$((apples * 2))",
+          why: "With spaces around `=`, bash reads `total` as a command to run, not a variable to set. Storing a value needs `name=value` with **no spaces**.",
+        },
       },
       make: {
         task: "Try the Pocket Lab **Say hello**: the name is already read into `name` for you, and your line must print `Hello, <name>!` with the name put in by double quotes.",
@@ -159,6 +221,37 @@ export const shell: Course = {
         answers: [["read"], ["$#"]],
         why: "read stores the typed line in name. $# is the number of arguments, so `bash s.sh a b` would print You gave 2 arguments.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'The script is started with `bash s.sh "a b" c`. What does `echo "$# $1"` print?',
+            options: ["2 a b", "3 a", "2 a", "3 a b"],
+            answer: 0,
+            why: 'The quotes make `"a b"` one argument, so there are 2 arguments and `$1` is a b.',
+          },
+          {
+            q: "Where does `read -r answer` get the value it stores in answer?",
+            options: ["From a line the user types as input", "From the first argument after the script name", "From a file called answer", "From the last thing echo printed"],
+            answer: 0,
+            why: "`read` waits for a line of **input** and stores it. Arguments are a different way in: they are written after the script name and arrive as `$1`, `$2` and so on.",
+          },
+          {
+            q: "The script is started with `bash s.sh Ana`. Which line prints `Hi, Ana`?",
+            options: ['`echo "Hi, $1"`', "`echo 'Hi, $1'`", '`echo "Hi, $#"`', '`echo "Hi, 1"`'],
+            answer: 0,
+            why: "`$1` is the first argument, Ana, and double quotes put it in. Single quotes would print `$1` as typed, and `$#` is the count, 1.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should ask for a name and greet it. The user types Mika, but the script prints Hello, ! with no name. Tap the wrong line.",
+          code: 'echo "What is your name?"\nread -r $name\necho "Hello, $name!"',
+          line: 2,
+          fix: "read -r name",
+          why: "`read` needs the variable's name, not its value. `$name` is still empty here, so read has no variable to store into and name stays empty. `$` is only for reading a value.",
+        },
+      },
       make: {
         task: "In the Pocket Lab **Count the arguments**, the script gets words as arguments instead of input: print how many there are and which one came first.",
         lab: "sh-arguments",
@@ -211,6 +304,37 @@ export const shell: Course = {
         code: 'read -r age\nif [ "$age" [[0]] 13 ]; then\n  echo "Welcome"\n[[1]]\n  echo "Too young"\nfi',
         answers: [["-ge"], ["else"]],
         why: "-ge means greater than or equal, so 13 itself is let in. else runs when the test fails.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `[ 7 -ge 7 ]`, then `echo $?`, then `[ "cat" != "dog" ]`, then `echo $?`',
+            options: ["0, then 0", "1, then 0", "0, then 1", "1, then 1"],
+            answer: 0,
+            why: "7 is greater than or equal to 7, so the first test succeeds with 0. cat is not the same text as dog, so `!=` is true and that test also gives 0.",
+          },
+          {
+            q: "How does `if` decide whether to run its `then` part?",
+            options: ["It runs the command after if and checks its **exit code**: 0 runs then", "It checks whether the command printed anything", "It checks whether the command printed the word true", "It checks the exit code: 1 runs then"],
+            answer: 0,
+            why: "`if` looks only at the **exit code**. 0 means success, so the then part runs; any other number moves on to elif or else.",
+          },
+          {
+            q: "Which test is true when the variable name is empty?",
+            options: ['`[ -z "$name" ]`', '`[-z "$name"]`', "`[ -z name ]`", '`[ "$name" -eq 0 ]`'],
+            answer: 0,
+            why: '`-z` is true for empty text. Without spaces bash looks for a command called `[-z`, without `$` it tests the word name itself, which is never empty, and `-eq` only works on numbers.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should print Pass for a score of 50 or more. It prints Try again even for 70, with an error about a missing ]. Tap the wrong line.",
+          code: 'read -r score\nif [ "$score" -ge 50]; then\n  echo "Pass"\nelse\n  echo "Try again"\nfi',
+          line: 2,
+          fix: 'if [ "$score" -ge 50 ]; then',
+          why: "The brackets need a space on both sides inside. `50]` is one word, so `[` never finds its closing `]`, the test fails, and the else part runs.",
+        },
       },
       make: {
         task: "Do the Battery check lab: read a battery level and use `if`, `elif` and `else` to print `Full`, `Fine`, `Low` or `Charge now!`, and catch numbers that are not a battery level.",
@@ -269,6 +393,37 @@ export const shell: Course = {
         lines: ["i=2", 'while [ "$i" -le 6 ]; do', '  echo "$i"', "  i=$((i + 2))", "done", 'echo "Done"'],
         why: "i must be set before the test uses it. Inside the loop, print first and then add 2; the other way round would print 4, 6 and 8. Done comes after done, so it prints once.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `n=1`, then `while [ "$n" -lt 20 ]; do n=$((n * 3)); done`, then `echo "$n"`',
+            options: ["27", "9", "20", "81"],
+            answer: 0,
+            why: "n goes 1, 3, 9, 27. At 9 the test still passes, so n becomes 27; then 27 is not less than 20 and the loop stops.",
+          },
+          {
+            q: "What makes a `while read -r line` loop stop?",
+            options: ["`read` fails because the input has ended", "The user sends an empty line", "The loop has run 10 times", "The user types done"],
+            answer: 0,
+            why: "`read` succeeds for every line, even an empty one, and fails only when there is no input left. That failed exit code ends the while loop.",
+          },
+          {
+            q: "Which line prints the numbers 1 to 5, one per line?",
+            options: ['`for i in {1..5}; do echo "$i"; done`', '`for i in {1-5}; do echo "$i"; done`', '`for i in 1..5; do echo "$i"; done`', '`for i in {1..5} do echo "$i"; done`'],
+            answer: 0,
+            why: "`{1..5}` needs two dots inside curly brackets, and `;` before do. `{1-5}` and `1..5` are just one word each, printed as they are, and without the `;` bash gives a syntax error.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should print Lap 1, Lap 2 and Lap 3, then Finished. It stops after Lap 1 with an error: integer expression expected. Tap the wrong line.",
+          code: 'i=1\nwhile [ "$i" -le 3 ]; do\n  echo "Lap $i"\n  i=$i+1\ndone\necho "Finished"',
+          line: 4,
+          fix: "  i=$((i + 1))",
+          why: "Every value is text, so `i=$i+1` stores the text 1+1, not 2. The test cannot compare 1+1 as a number and fails, ending the loop. Maths needs `$(( ))`.",
+        },
+      },
       make: {
         task: "In the Pocket Lab **Countdown**, read a number and use a `while` loop to count down from it to 1, then print `Liftoff!`.",
         lab: "sh-countdown",
@@ -321,6 +476,37 @@ export const shell: Course = {
         prompt: "Put the commands in order: write Ana, Ben and Cara into names.txt in that order, print how many names contain a small a, then delete the file.",
         lines: ['echo "Ana" > names.txt', 'echo "Ben" >> names.txt', 'echo "Cara" >> names.txt', "grep a names.txt | wc -l", "rm names.txt"],
         why: "The first echo uses > to start a fresh file, the next ones use >> to add. Then grep keeps Ana and Cara and wc -l counts them, printing 2. The file is deleted only after it was used.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `echo "kiwi" > f.txt`, then `echo "Kiwi" >> f.txt`, then `echo "lime" >> f.txt`, then `grep -i kiwi f.txt | wc -l`',
+            options: ["2", "1", "3", "kiwi and Kiwi"],
+            answer: 0,
+            why: "`-i` makes grep ignore capitals, so it keeps kiwi and Kiwi. The pipe hands those two lines to `wc -l`, which prints 2.",
+          },
+          {
+            q: "What does `|` do in `sort names.txt | head -n 1`?",
+            options: ["Sends the output of sort into head as its input", "Runs sort and head on names.txt one after the other", "Writes the output of sort into a file named head", "Runs head only if sort fails"],
+            answer: 0,
+            why: "A **pipe** joins two commands: what sort prints goes straight into head instead of the screen. So head keeps the first sorted line.",
+          },
+          {
+            q: "Which line sorts names.txt and saves the sorted lines in sorted.txt?",
+            options: ["`sort names.txt > sorted.txt`", "`sort names.txt | sorted.txt`", "`sort names.txt < sorted.txt`", "`sort sorted.txt > names.txt`"],
+            answer: 0,
+            why: "`>` sends the output into a file. A pipe needs a command after it, not a file name, and `<` feeds a file in as input rather than saving to it.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should list each pet once: cat, then dog. It prints cat twice. Tap the wrong line.",
+          code: 'echo "cat" > pets.txt\necho "dog" >> pets.txt\necho "cat" >> pets.txt\nuniq pets.txt',
+          line: 4,
+          fix: "sort pets.txt | uniq",
+          why: "`uniq` only drops a line that repeats the one right before it. The two cats are not next to each other, so `sort` must put them together first.",
+        },
       },
       make: {
         task: "Put the whole course together in the Pocket Lab **Number summary**: read numbers with `while read -r` until the input ends, then print how many there were, their sum and the biggest.",
@@ -379,6 +565,37 @@ export const shell: Course = {
         code: 'read -r letter\ncase "$letter" in\n  a|e|i|o|u) echo "Vowel" ;;\n  [[0]]) echo "Consonant" ;;\n[[1]]',
         answers: [["*"], ["esac"]],
         why: "* matches anything the vowels did not, so it catches every other letter. The block must end with esac.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `colour="Red"`, then a case block with the choices `red) echo "Stop" ;;` and `green) echo "Go" ;;`, then `echo "Done"`',
+            options: ["Done", "Stop, then Done", "Stop", "An error"],
+            answer: 0,
+            why: "Patterns care about capitals, so Red does not match red. With no `*)` catch-all, no choice runs, and bash carries on after esac to print Done.",
+          },
+          {
+            q: "Why does the `*)` choice go last in a case block?",
+            options: ["It matches anything, so a choice placed after it could never run", "Bash needs the shortest pattern at the bottom", "esac only works straight after `*)`", "It runs after every other choice too"],
+            answer: 0,
+            why: "Only the first matching choice runs. `*` matches any value, so anything below it would never be reached.",
+          },
+          {
+            q: "Which choice gives yes and y the same commands?",
+            options: ['`yes|y) echo "OK" ;;`', '`yes,y) echo "OK" ;;`', '`"yes y") echo "OK" ;;`', '`yes && y) echo "OK" ;;`'],
+            answer: 0,
+            why: '`|` joins patterns in a case choice. `yes,y` and `"yes y"` are single patterns that only match that exact text, and `&&` is a syntax error there.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should print Small, Medium, or Unknown size for anything else. Typing x prints nothing at all. Tap the wrong line.",
+          code: 'read -r size\ncase "$size" in\n  s|S) echo "Small" ;;\n  m|M) echo "Medium" ;;\n  "*") echo "Unknown size" ;;\nesac',
+          line: 5,
+          fix: '  *) echo "Unknown size" ;;',
+          why: 'In quotes, `"*"` loses its special meaning and only matches a typed star. Without quotes, `*` matches anything, so it catches every other size.',
+        },
       },
       make: {
         task: "Do the File sorter lab: read file names until the input ends, use `case` with patterns like `*.sh` to sort each one, and print how many scripts, pictures, text files and others there were.",
@@ -441,6 +658,37 @@ export const shell: Course = {
         answers: [["$2"], ["add"]],
         why: "$1 and $2 are the function's first and second arguments, 3 and 4. $(add 3 4) runs the function and catches what it echoes, 7, in sum.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `show() { echo "$# args, first is $1"; }`, then `show a "b c"`',
+            options: ["2 args, first is a", "3 args, first is a", "2 args, first is show", "0 args, first is"],
+            answer: 0,
+            why: 'Inside a function, `$#` and `$1` are the function\'s own arguments. The quotes make `"b c"` one argument, so there are 2 and the first is a.',
+          },
+          {
+            q: "When do the commands inside a function run?",
+            options: ["Each time the function is called", "Once, when bash reads the definition", "Once, at the end of the script", "Only when they are marked local"],
+            answer: 0,
+            why: "Defining a function only makes bash remember the commands. They run each time a line **calls** the function by its name.",
+          },
+          {
+            q: "A function `square` echoes its argument squared. Which line stores the square of 5 in r?",
+            options: ["`r=$(square 5)`", "`r=square 5`", "`r=$(square(5))`", "`r=$square 5`"],
+            answer: 0,
+            why: "`$( )` runs the function and catches what it echoes. Brackets after the name are a syntax error, and without `$( )` bash does not run the function to get its output.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This script should print: 3 cubed is 27. It prints 3 cubed is with nothing after it. Tap the wrong line.",
+          code: 'cube() {\n  local n=$1\n  return $((n * n * n))\n}\nresult=$(cube 3)\necho "3 cubed is $result"',
+          line: 3,
+          fix: "  echo $((n * n * n))",
+          why: "`return` only sets the exit code; it prints nothing. `$( )` catches what the function echoes, so the answer has to be echoed.",
+        },
+      },
       make: {
         task: "Do the Progress bars lab: write a function `bar` that turns a percentage into a bar like `[###-------]`, and catch what it echoes with `$( )` for every number you read.",
         lab: "sh-progress-bars",
@@ -463,6 +711,11 @@ export const shell: Course = {
     { q: "Which adds a line to the end of log.txt without wiping it?", options: ["echo hi > log.txt", "echo hi >> log.txt", "echo hi < log.txt", "echo hi | log.txt"], answer: 1, why: ">> appends. > would empty the file first." },
     { q: "Which word ends a case block?", options: ["esac", "fi", "done", "end"], answer: 0, why: "case ends with esac, case backwards, just as if ends with fi. Loops end with done." },
     { q: "How does a bash function hand back a result like 49?", options: ["It echoes it, and the caller catches it with $( )", "It writes return 49 and the caller reads $1", "It sets $1 to the result", "It cannot hand anything back"], answer: 0, why: "Echo the result and catch it with result=$(square 7). return only sets the exit code, a number from 0 to 255, for success or failure." },
+    { q: "After `fruit=\"fig\"`, which line prints figs?", options: ['`echo "${fruit}s"`', '`echo "$fruits"`', "`echo '$fruits'`", '`echo "$fruit s"`'], answer: 0, why: "The curly brackets show where the name ends. `$fruits` looks for a variable called fruits, which is empty, and `$fruit s` prints fig s." },
+    { q: "Which test is true only when n is from 1 to 9?", options: ['`[ "$n" -ge 1 ] && [ "$n" -le 9 ]`', '`[ "$n" -ge 1 ] || [ "$n" -le 9 ]`', '`[ "$n" -ge 1 ] | [ "$n" -le 9 ]`', '`[ "$n" -ge 1 -le 9 ]`'], answer: 0, why: "`&&` means and: both tests must succeed. With `||` (or) one is enough, so every number would pass." },
+    { q: "What does `for x in {0..10..5}; do echo \"$x\"; done` print?", options: ["0, 5 and 10, one per line", "0 and 5, one per line", "5 and 10, one per line", "{0..10..5}"], answer: 0, why: "The third number is the step, so the list counts in fives from 0, and the end, 10, is included." },
+    { q: "A file holds the lines 9, 10 and 100. What does plain `sort` print first?", options: ["10", "9", "100", "An error"], answer: 0, why: "Plain `sort` compares text character by character, and 1 comes before 9. `sort -n` sorts by size and would put 9 first." },
+    { q: "What does `local` do to a variable inside a function?", options: ["Keeps it inside the function; it is gone when the function ends", "Shares it with the whole script", "Makes it hold a number", "Turns it into an argument"], answer: 0, why: "A **local** variable only lives while the function runs, so it cannot change a variable with the same name outside." },
   ],
   tips: [
     "Quote every variable: `\"$name\"`. Most strange shell bugs come from a value with a space in it.",
