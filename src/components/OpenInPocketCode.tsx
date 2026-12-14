@@ -16,11 +16,12 @@ export function appLink(id: string) {
 // PocketCode in a browser tab (Linux, WSL, or Chrome on the phone without the app).
 export const editorLink = (id: string) => `${POCKETCODE.editor}#lab=${id}`;
 
-export function OpenInPocketCode({ id, file }: { id: string; file: string }) {
+// here: the lab also runs on this page (Python, JavaScript, SQL), so off Android PocketCode is the other way.
+export function OpenInPocketCode({ id, file, here = false }: { id: string; file: string; here?: boolean }) {
   const android = useAndroid();
   return (
     <div className="card space-y-3 p-5">
-      <p className="font-display text-2xl font-bold">Do it in PocketCode</p>
+      <p className="font-display text-2xl font-bold">{here && !android ? "Or do it in PocketCode" : "Do it in PocketCode"}</p>
       {android ? (
         <>
           <a href={appLink(id)} className="btn block w-full text-center whitespace-normal text-lg">
@@ -41,8 +42,9 @@ export function OpenInPocketCode({ id, file }: { id: string; file: string }) {
       ) : (
         <>
           <p className="text-base">
-            Pocket Labs open in PocketCode, the editor on your Android phone. Open this page on your phone and tap the button there, or run
-            PocketCode on this computer (Linux or Windows with WSL):
+            {here
+              ? "PocketCode is the editor for your Android phone, with files that stay and a Check button too. Open this page on your phone and tap the button there, or run PocketCode on this computer (Linux or Windows with WSL):"
+              : "Pocket Labs open in PocketCode, the editor on your Android phone. Open this page on your phone and tap the button there, or run PocketCode on this computer (Linux or Windows with WSL):"}
           </p>
           <a href={editorLink(id)} className="btn btn-quiet block w-full text-center whitespace-normal">
             Open in PocketCode on this computer

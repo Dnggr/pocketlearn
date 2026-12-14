@@ -8,14 +8,19 @@
     "start": "next start",
     "lint": "eslint",
     "test": "npx -y tsx --test tests/*.test.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "postinstall": "node scripts/copy-runtimes.mjs",
+    "predev": "node scripts/copy-runtimes.mjs",
+    "prebuild": "node scripts/copy-runtimes.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "firebase": "^13.5.0",
     "next": "16.5.0",
+    "pyodide": "314.0.8",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

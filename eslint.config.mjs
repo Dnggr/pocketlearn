@@ -9,9 +9,15 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // The browser tests' own build (playwright.config.ts) and their reports.
+    ".next-e2e/**",
+    "playwright-report/**",
+    "test-results/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Pyodide and sql.js, copied from node_modules by scripts/copy-runtimes.mjs.
+    "public/runtimes/**",
   ]),
 ]);
 

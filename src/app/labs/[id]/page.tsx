@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
 import { Blocks } from "@/components/Blocks";
 import { Code } from "@/components/Code";
+import { LabDoIt } from "@/components/LabDoIt";
 import { LabResult } from "@/components/LabResult";
 import { OpenInPocketCode } from "@/components/OpenInPocketCode";
 import { getCourse, summarise } from "@/content";
 import { getLab, isProject, labs, labsFor } from "@/content/labs";
 import type { LabTest } from "@/content/types";
+import { runsInBrowser } from "@/lib/labRunner";
 import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => labs.map((l) => ({ id: l.id }));
@@ -49,6 +51,9 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const siblings = labsFor(lab.course);
   const next = siblings[siblings.findIndex((l) => l.id === lab.id) + 1];
   const lesson = course?.lessons.find((l) => l.make.lab === lab.id);
+  // Python, JavaScript and SQL labs also run right here (LabRunner); C, C++, Shell and HTML need PocketCode.
+  const lang = course?.lang ?? "python";
+  const here = runsInBrowser(lang);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
@@ -82,19 +87,26 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             </p>
           )}
         </header>
-        <LabResult id={lab.id} next={next && { id: next.id, title: next.title }} />
+        <LabResult id={lab.id} next={next && { id: next.id, title: next.title }} here={here} />
         <Blocks blocks={lab.brief} />
-        {/* On a phone the button comes right after the task; on a wide screen it stays in the side column. */}
-        <div className="lg:hidden">
-          <OpenInPocketCode id={lab.id} file={lab.file} />
-        </div>
-        <section>
-          <h2 className="mb-3 text-3xl">Start from this</h2>
-          <Code code={lab.starter} lang={course?.lang ?? "python"} caption={lab.file} />
-        </section>
+        {here ? (
+          // The editor starts from the starter code, so it is not shown twice.
+          <LabDoIt id={lab.id} file={lab.file} lang={lang} next={next && { id: next.id, title: next.title }} />
+        ) : (
+          <>
+            {/* On a phone the button comes right after the task; on a wide screen it stays in the side column. */}
+            <div className="lg:hidden">
+              <OpenInPocketCode id={lab.id} file={lab.file} />
+            </div>
+            <section>
+              <h2 className="mb-3 text-3xl">Start from this</h2>
+              <Code code={lab.starter} lang={lang} caption={lab.file} />
+            </section>
+          </>
+        )}
         <section>
           <h2 className="mb-1 text-3xl">The tests</h2>
-          <p className="mb-3 text-muted">PocketCode&apos;s Check button runs every one. All must pass.</p>
+          <p className="mb-3 text-muted">{here ? "Check runs every one, here or in PocketCode." : "PocketCode's Check button runs every one."} All must pass.</p>
           <ol className="space-y-3">
             {lab.tests.map((t) => (
               <TestRow key={t.name} test={t} />
@@ -111,7 +123,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
           <details className="rounded-lg border-2 border-dashed border-ink bg-surface px-4 py-2">
             <summary className="cursor-pointer font-bold">Stuck for good? One way to solve it</summary>
             <div className="pop mt-3">
-              <Code code={lab.solution} lang={course?.lang ?? "python"} caption={lab.file} />
+              <Code code={lab.solution} lang={lang} caption={lab.file} />
             </div>
           </details>
         </section>
@@ -122,7 +134,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         )}
       </article>
       <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
-        <OpenInPocketCode id={lab.id} file={lab.file} />
+        <OpenInPocketCode id={lab.id} file={lab.file} here={here} />
       </aside>
     </div>
   );
