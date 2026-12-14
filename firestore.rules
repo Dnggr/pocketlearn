@@ -1,29 +1,102 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // One document per person: users/{uid} = { progress: { done: [...], quiz: {...}, days: [...] }, name, updated }.
-    // Only its owner, signed in with Google, can read, write or delete it. Nothing else is readable.
-    // Rules cannot look inside every list item, so the site cleans what it reads (src/lib/progress.ts);
-    // these checks keep the shape and size of what can be stored.
+    // Everything needs a Google sign-in. Nothing can be listed or read except what is said below;
+    // in particular nobody but its owner can ever read users/{uid}.
+    // Rules cannot look inside every list item, so the site cleans what it reads (src/lib/progress.ts,
+    // src/lib/classes.ts); these checks keep the shape and size of what can be stored.
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
     function owner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
+
+    // One document per person: users/{uid} = { progress: { done, quiz, days, reset, review }, name, updated, classes }.
+    // classes: the codes of the classes this person joined as a learner (at most 10).
     function validRecord(d) {
-      return d.keys().hasOnly(['progress', 'name', 'updated'])
+      return d.keys().hasOnly(['progress', 'name', 'updated', 'classes'])
         && d.name is string && d.name.size() <= 100
         && d.updated == request.time
         && d.progress is map
-        && d.progress.keys().hasOnly(['done', 'quiz', 'days', 'reset'])
+        && d.progress.keys().hasOnly(['done', 'quiz', 'days', 'reset', 'review'])
         && d.progress.done is list && d.progress.done.size() <= 2000
         && d.progress.quiz is map && d.progress.quiz.size() <= 100
         && (!('days' in d.progress) || (d.progress.days is list && d.progress.days.size() <= 400))
-        && (!('reset' in d.progress) || (d.progress.reset is int && d.progress.reset >= 0));
+        && (!('reset' in d.progress) || (d.progress.reset is int && d.progress.reset >= 0))
+        // Questions to review: { key, box, seen } each, at most 300 (MAX_REVIEW in src/lib/review.ts).
+        && (!('review' in d.progress) || (d.progress.review is list && d.progress.review.size() <= 300))
+        && (!('classes' in d) || (d.classes is list && d.classes.size() <= 10));
     }
     match /users/{uid} {
       allow read, delete: if owner(uid);
-      allow create, update: if owner(uid)
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && validRecord(request.resource.data);
+      allow create, update: if owner(uid) && google() && validRecord(request.resource.data);
+    }
+
+    // Class mode. A teacher makes a class: classes/{code} = { owner, name, created }. The code is
+    // 8 characters from 31 that cannot be mixed up (no 0/O, 1/I/L), about 850 billion codes, made at
+    // random in the browser. Knowing the code is what lets someone see the class name and join.
+    function validCode(code) {
+      return code.matches('^[2-9A-HJKMNP-Z]{8}$');
+    }
+    function classDoc(code) {
+      return /databases/$(database)/documents/classes/$(code);
+    }
+    function teacherDoc(uid) {
+      return /databases/$(database)/documents/teachers/$(uid);
+    }
+    function ownsClass(code) {
+      return google() && get(classDoc(code)).data.owner == request.auth.uid;
+    }
+
+    // teachers/{uid} = { classes: [codes] }: every class a teacher has. A class can only be made
+    // when its code is in this list (written in the same batch), the list holds at most 20, and a
+    // code leaves it only when its class is deleted: so a teacher has at most 20 classes.
+    match /teachers/{uid} {
+      allow read: if owner(uid) && google();
+      allow create: if owner(uid) && google()
+        && request.resource.data.keys().hasOnly(['classes'])
+        && request.resource.data.classes is list && request.resource.data.classes.size() <= 20;
+      allow update: if owner(uid) && google()
+        && request.resource.data.keys().hasOnly(['classes'])
+        && request.resource.data.classes is list && request.resource.data.classes.size() <= 20
+        && (resource.data.classes.removeAll(request.resource.data.classes).size() == 0
+          || (resource.data.classes.removeAll(request.resource.data.classes).size() == 1
+            && !existsAfter(classDoc(resource.data.classes.removeAll(request.resource.data.classes)[0]))));
+    }
+
+    match /classes/{code} {
+      // Anyone signed in who knows the code sees the class name (to decide whether to join).
+      // Listing is for the owner's own classes only (the site asks where owner == uid).
+      allow get: if google();
+      allow list: if google() && resource.data.owner == request.auth.uid;
+      // Create only: writing to a code that is taken is an update, which nobody may do.
+      allow create: if google() && validCode(code)
+        && request.resource.data.keys().hasOnly(['owner', 'name', 'created'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.created == request.time
+        && code in getAfter(teacherDoc(request.auth.uid)).data.classes;
+      allow update: if false;
+      allow delete: if google() && resource.data.owner == request.auth.uid;
+
+      // classes/{code}/members/{uid} = { name, summary, updated }, written only by that learner,
+      // readable by that learner and the class owner. summary is the learner's counts per course,
+      // "python:3,2,80;sql:1,0,-" (lessons done, labs solved, best quiz or - for none).
+      function validMember(d) {
+        return d.keys().hasOnly(['name', 'summary', 'updated'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+          && d.summary is string && d.summary.size() <= 2000
+          && d.summary.matches('^([a-z0-9-]{1,30}:[0-9]{1,4},[0-9]{1,4},([0-9]{1,3}|-);){0,40}$')
+          && d.updated == request.time;
+      }
+      match /members/{uid} {
+        allow get: if (owner(uid) && google()) || ownsClass(code);
+        allow list: if ownsClass(code);
+        allow create, update: if owner(uid) && google() && exists(classDoc(code)) && validMember(request.resource.data);
+        allow delete: if (owner(uid) && google()) || ownsClass(code);
+      }
     }
   }
 }

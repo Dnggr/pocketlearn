@@ -324,7 +324,9 @@ kbd,
   place-items: center;
   border-radius: 0.5rem;
   background: var(--code-bg);
-  color: var(--color-pair-orange);
+  /* The code background is dark in every theme, so the dark theme's orange, not the theme's own
+     (in light themes that is a dark orange, 3:1 on this background). */
+  color: #f0904f;
   font-family: var(--font-mono);
   font-weight: 700;
   font-variant-ligatures: none;

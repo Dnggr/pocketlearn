@@ -16,6 +16,36 @@ Live: <https://pocketlearn.vercel.app>
 3. **Check** runs the lab's tests on the phone. When all pass, **Back to PocketLearn** opens
    `/labs/<id>?result=pass` in the browser, which marks the lab solved.
 
+### Labs in the browser (Python, JavaScript, SQL)
+
+Labs in Python, JavaScript and SQL can also be done on the lab page itself (iPhone, laptop):
+`src/components/LabRunner.tsx` is a plain textarea editor with **Run** (with an input box) and
+**Check**. It gets the starter and tests from `GET /api/labs/<id>`, like PocketCode (never from
+`src/content`, which has the solutions), keeps the code in `localStorage` (`pocketlab-code:<id>`),
+and a pass marks the lab solved exactly as a PocketCode pass does. C, C++, Shell and HTML labs need
+PocketCode. On Android, **Open in PocketCode** still comes first.
+
+- **Same verdicts as PocketCode.** `src/lib/labCheck.ts` ports PocketCode's checker
+  (`lite/server.py`: `check_lab`, `run_lab_test`, `sql_lab_test`, `split_sql`, `cell_text`; and
+  `lite/web/labdiff.js`): trailing spaces and blank lines ignored, a non-zero exit fails, 10 s per
+  test and the rest skipped after a timeout or Stop, 1 MB of output, SQL rows compared after
+  running the file on a fresh empty database, `contains` patterns case-insensitive.
+- **Runs in Web Workers** (`public/runner/*.js`, `src/lib/labRunner.ts`), terminated on timeout
+  and Stop. Python is Pyodide (stdin comes from the input box up front: no cross-origin isolation,
+  which would break the Google sign-in pop-up); JavaScript runs with a small Node shim
+  (`require("fs").readFileSync(0)`, `readline`, `process.argv`, `console.log` formatting close to
+  Node's); SQL is sql.js.
+- **Self-hosted runtimes.** `scripts/copy-runtimes.mjs` (run by `postinstall`, `predev` and
+  `prebuild`) copies Pyodide (~13 MB) and sql.js (~0.7 MB) from `node_modules` into
+  `public/runtimes/<package>-<version>/` (git-ignored), served with a one-year immutable
+  `Cache-Control`. They load only when Run or Check is first pressed.
+- **CSP.** Pages keep their policy. Only the three worker scripts get their own
+  `Content-Security-Policy` (`next.config.ts`): `'wasm-unsafe-eval'` for the Python and SQL
+  workers, `'unsafe-eval'` for the JavaScript one (it evaluates the learner's program), and
+  nothing but this site to fetch from.
+- Tests: `tests/labCheck.test.ts` (against values from PocketCode's own functions) and
+  `tests/e2e/runner.spec.ts` (every Python, JavaScript and SQL lab: starter fails, solution passes).
+
 Sign-in is Google only, through Firebase Auth, on the site. Google does not allow sign-in inside
 an app's WebView, so PocketCode leaves the account to the browser. Progress is kept in
 `localStorage` and, when signed in, in Firestore at `users/{uid}` (see `firestore.rules`).
@@ -33,6 +63,25 @@ python3 scripts/check-labs.py /tmp/labs.json ../pocketcode/lite/server.py
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: type check, lint,
 `npm test` (`tests/*.test.ts`), build, and the lab check above against PocketCode's `main` (run it by
 hand with another PocketCode branch from the Actions tab).
+
+## Review, classes and course completion
+
+- **Review** (`/review`): a question answered wrong in a lesson check, a practice round, a course
+  quiz or interview practice ("Not yet") goes into `progress.review` and comes back after 1, 3 and
+  7 days (Leitner boxes, `src/lib/review.ts`). Questions have no ids, so the key is
+  `<course>~<where>~<hash of the question text>`; editing a question's text retires its entries.
+  The page fetches question text per course from `GET /api/review/<course>`, only for the courses
+  in the queue. The queue is part of progress: synced (per key, the entry seen last wins), cleared
+  by *Clear my progress* and on sign-out, at most 300 entries.
+- **Class mode** (`/teach`, `/join?code=...`): a signed-in teacher makes a class and shares an
+  8-character code. A learner who joins shares only the name they type and, per started course,
+  lessons done, labs solved and best quiz score (`classes/{code}/members/{uid}`, written only by
+  them, readable by them and the class owner; leaving deletes it). Nobody can read anyone else's
+  `users/{uid}`. A teacher can have 20 classes (`teachers/{uid}`); the rules cannot count members,
+  so a class has no member limit.
+- **Course completion** (`/learn/<course>/complete`): worked out in the browser from the learner's
+  progress, never from the address; sharing shares the course link, and the page says it is not a
+  verified certificate.
 
 ## Analytics
 
@@ -53,7 +102,8 @@ npm run dev
 Firestore rules: `npx firebase-tools deploy --only firestore:rules`. Deploy the rules **before** the
 site whenever a change to the stored record needs them (for example `progress.reset`, which lets
 *Clear my progress* reach every signed-in device): the old rules refuse the new field, so syncing
-stops until they are deployed.
+stops until they are deployed. The review queue (`progress.review`) and class mode
+(`classes`, `teachers`, `users/{uid}.classes`) need the current rules.
 
 To test sign-in and sync without touching the real project, run the Firebase emulators (Auth on
 port 9099, Firestore on 8181) and build against them. Their sign-in page lets you make fake Google

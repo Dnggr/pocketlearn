@@ -1,21 +1,26 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Question } from "@/content/types";
+import { missQuestion } from "@/lib/progress";
 import { shuffled } from "@/lib/shuffle";
 import { Rich, RichLines } from "./Rich";
 
 // retry: a wrong pick hides the answer and offers another go (lesson checks).
 // Without it the right answer is revealed and the card locks (quizzes).
+// reviewKey: a wrong answer puts the question in the review queue (src/lib/review.ts), once per card.
 export function QuestionCard({
   question,
   onAnswer,
   retry,
+  reviewKey,
 }: {
   question: Question;
   onAnswer?: (correct: boolean, picked: number) => void;
   retry?: boolean;
+  reviewKey?: string;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
+  const queued = useRef(false);
   const order = useMemo(() => shuffled(question.options), [question.options]);
   const correct = picked === question.answer;
   const reveal = picked !== null && (correct || !retry);
@@ -37,6 +42,10 @@ export function QuestionCard({
               disabled={picked !== null}
               onClick={() => {
                 setPicked(i);
+                if (i !== question.answer && reviewKey && !queued.current) {
+                  queued.current = true;
+                  missQuestion(reviewKey);
+                }
                 onAnswer?.(i === question.answer, i);
               }}
               className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}

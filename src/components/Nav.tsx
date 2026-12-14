@@ -7,6 +7,8 @@ import { streak } from "@/lib/badges";
 import { useProgress } from "@/lib/progress";
 import { setTheme, themes, useTheme } from "@/lib/theme";
 import { AccountButton } from "./AccountButton";
+import { ClassSync } from "./ClassSync";
+import { useReview } from "./ReviewCount";
 import { Logo } from "./Logo";
 
 // Line icons for the phone tab bar, drawn on a 24px grid.
@@ -33,10 +35,12 @@ export function Nav() {
   const lessonIds = useCatalog().flatMap((c) => c.lessons.map((l) => lessonId(c.slug, l.slug)));
   const done = progress.done.filter((id) => lessonIds.includes(id)).length;
   const days = streak(progress.days);
+  const { due } = useReview();
   const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/courses" && path.startsWith("/learn")));
 
   return (
     <>
+      <ClassSync />
       <header className="site-header top-0 z-20 border-b-2 border-ink bg-surface sm:sticky">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 sm:px-5 sm:py-2.5">
           <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-bold whitespace-nowrap">
@@ -66,6 +70,19 @@ export function Nav() {
               </svg>
               {days.current}
               <span className="sr-only">-day streak</span>
+            </Link>
+          )}
+          {due > 0 && (
+            <Link
+              href="/review"
+              className="flex items-center gap-1 font-mono text-base font-bold text-pair-blue"
+              title={`${due} ${due === 1 ? "question" : "questions"} to review`}
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 12a8 8 0 0113.7-5.7L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.7L4 16M4 20v-4h4" />
+              </svg>
+              {due}
+              <span className="sr-only"> to review</span>
             </Link>
           )}
           <button

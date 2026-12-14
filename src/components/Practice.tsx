@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import type { Lesson } from "@/content/types";
+import { reviewKey } from "@/lib/review";
 import { WidgetView } from "@/widgets";
 import { Burst } from "./Burst";
 import { QuestionCard } from "./QuestionCard";
 
 // A short round after Modify: quick questions one after another, then a spot-the-bug.
-// Nothing is saved; it is practice, and the score is only for the learner.
-export function Practice({ practice }: { practice: NonNullable<Lesson["practice"]> }) {
+// The score is not saved, it is only for the learner; a wrong answer goes into the review queue.
+export function Practice({ practice, course, lesson }: { practice: NonNullable<Lesson["practice"]>; course: string; lesson: string }) {
   const { quiz, bug } = practice;
   const [index, setIndex] = useState(0);
   const [answered, setAnswered] = useState(false);
@@ -47,6 +48,7 @@ export function Practice({ practice }: { practice: NonNullable<Lesson["practice"
             <div key={index} className="pop">
               <QuestionCard
                 question={quiz[index]}
+                reviewKey={reviewKey(course, `practice-${lesson}`, quiz[index].q)}
                 onAnswer={(correct) => {
                   if (correct) setRight(right + 1);
                   setAnswered(true);

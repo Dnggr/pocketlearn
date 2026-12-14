@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { CourseDone } from "@/components/CourseDone";
 import { LabCard } from "@/components/LabCard";
 import { LessonList } from "@/components/LessonList";
 import { Rich } from "@/components/Rich";
@@ -36,6 +37,7 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
       <Link className="btn mt-6" href={`/learn/${slug}/${course.lessons[0].slug}`}>
         Start the first lesson
       </Link>
+      <CourseDone slug={slug} />
 
       {labs.length > 0 && (
         <>

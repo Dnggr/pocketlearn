@@ -104,7 +104,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
               Practice
             </h2>
             <p className="mt-1 mb-4 text-muted">A few quick questions, then find the bug. Recalling an idea is what makes it stick.</p>
-            <Practice key={lessonSlug} practice={lesson.practice} />
+            <Practice key={lessonSlug} practice={lesson.practice} course={slug} lesson={lessonSlug} />
           </section>
         )}
 

@@ -7,6 +7,7 @@ import { resetProgress, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
 import { Achievements } from "./Achievements";
 import { useCatalog } from "./CatalogProvider";
+import { ReviewSummary } from "./ReviewCount";
 
 function AccountCard() {
   const account = useAccount();
@@ -87,6 +88,11 @@ export function ProgressPanel() {
                       <Link href={`/learn/${c.slug}`} className="underline-offset-4 hover:underline">
                         {c.title}
                       </Link>
+                      {n === c.lessons.length && (
+                        <Link href={`/learn/${c.slug}/complete`} className="text-sm text-pair-green underline underline-offset-4">
+                          finished<span className="sr-only"> {c.title}</span>
+                        </Link>
+                      )}
                     </span>
                   </td>
                   <td className="py-2 text-right font-mono whitespace-nowrap">
@@ -107,9 +113,25 @@ export function ProgressPanel() {
           </tbody>
         </table>
       </section>
+      <ReviewSummary />
+      <section>
+        <h2 className="text-3xl">Classes</h2>
+        <p className="mt-2 max-w-[60ch]">
+          If your teacher gave you a class code, join their class to share your lesson, lab and quiz counts with them. Teachers can make a class
+          and see how everyone is getting on.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Link className="btn btn-quiet" href="/join">
+            Join a class
+          </Link>
+          <Link className="btn btn-quiet" href="/teach">
+            Teach a class
+          </Link>
+        </div>
+      </section>
       <section>
         <h2 className="text-3xl">Start again</h2>
-        <p className="mt-2 max-w-[60ch]">This clears every tick and quiz score in this browser, on your account and on your other signed-in devices. It cannot be undone.</p>
+        <p className="mt-2 max-w-[60ch]">This clears every tick, quiz score and question to review in this browser, on your account and on your other signed-in devices. It cannot be undone.</p>
         {!confirming ? (
           <button className="btn btn-quiet mt-3" onClick={() => setConfirming(true)}>
             Clear my progress

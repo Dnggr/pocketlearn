@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
+import { reviewKey } from "@/lib/review";
 import { Burst } from "./Burst";
 import { QuestionCard } from "./QuestionCard";
 import { Review } from "./Review";
@@ -81,6 +82,7 @@ export function Quiz({
         <QuestionCard
           key={index}
           question={questions[index]}
+          reviewKey={reviewKey(slug, "quiz", questions[index].q)}
           onAnswer={(_, picked) => {
             setGiven([...given, picked]);
             setAnswered(true);

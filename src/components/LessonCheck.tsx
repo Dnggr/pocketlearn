@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Question } from "@/content/types";
 import { markDone } from "@/lib/progress";
+import { reviewKey } from "@/lib/review";
 import { Burst } from "./Burst";
 import { QuestionCard } from "./QuestionCard";
 
@@ -12,6 +13,7 @@ export function LessonCheck({ id, question }: { id: string; question: Question }
       <QuestionCard
         question={question}
         retry
+        reviewKey={reviewKey(id.split("/")[0], `check-${id.split("/")[1]}`, question.q)}
         onAnswer={(correct) => {
           if (!correct) return;
           markDone(id);

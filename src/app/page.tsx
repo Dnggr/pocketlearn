@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ContinueButton } from "@/components/Continue";
 import { CourseList } from "@/components/CourseList";
 import { HomeAccount } from "@/components/HomeAccount";
+import { ReviewNudge } from "@/components/ReviewCount";
 import { courses } from "@/content";
 import { interviewFor } from "@/content/interviews";
 import { labs } from "@/content/labs";
@@ -61,6 +62,7 @@ export default function Home() {
           </p>
           <div className="mt-6 flex flex-col items-start gap-4">
             <ContinueButton />
+            <ReviewNudge />
             <HomeAccount />
           </div>
         </div>

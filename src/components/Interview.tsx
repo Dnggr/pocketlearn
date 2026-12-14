@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { interviewId } from "@/content/ids";
 import type { InterviewQuestion } from "@/content/types";
-import { markDone, useProgress } from "@/lib/progress";
+import { markDone, missQuestion, useProgress } from "@/lib/progress";
+import { interviewKey } from "@/lib/review";
 import { Blocks } from "./Blocks";
 import { Burst } from "./Burst";
 import { Code } from "./Code";
@@ -12,7 +13,7 @@ import { Rich } from "./Rich";
 export const LEVELS = { 1: "Warm-up", 2: "Core", 3: "Stretch" } as const;
 
 // One question at a time: answer it, compare with a strong answer, then mark yourself honestly.
-// "Got it" is saved to progress; "Revise" saves nothing.
+// "Got it" is saved to progress; "Revise" puts the question in the review queue (/review).
 export function Interview({
   slug,
   questions,
@@ -93,6 +94,7 @@ export function Interview({
   const q = questions[order[pos]];
   const mark = (ok: boolean) => {
     if (ok) markDone(interviewId(slug, q.id));
+    else missQuestion(interviewKey(slug, q.id)); // comes back on the review page
     setMarks({ ...marks, [q.id]: ok });
     setPos(pos + 1);
     setShown(false);

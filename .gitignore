@@ -50,3 +50,6 @@ __pycache__/
 
 # Firebase emulator logs (browser tests)
 *-debug.log
+
+# lab runtimes, copied from node_modules by scripts/copy-runtimes.mjs
+/public/runtimes/

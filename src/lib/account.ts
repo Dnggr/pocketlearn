@@ -42,6 +42,29 @@ const setOwner = (uid: string | null) => {
   }
 };
 
+// The codes of the classes this person joined as a learner: users/{uid}.classes, kept outside
+// `progress` (it is not merged or cleared with it). Read by src/lib/classes.ts.
+let joined: string[] = [];
+const joinedListeners = new Set<() => void>();
+const setJoined = (value: unknown) => {
+  const next = Array.isArray(value) ? value.filter((c): c is string => typeof c === "string" && /^[2-9A-HJKMNP-Z]{8}$/.test(c)).slice(0, 10) : [];
+  if (next.length === joined.length && next.every((c, i) => c === joined[i])) return;
+  joined = next;
+  joinedListeners.forEach((l) => l());
+};
+export const getJoined = () => joined;
+export function subscribeJoined(cb: () => void) {
+  joinedListeners.add(cb);
+  return () => joinedListeners.delete(cb);
+}
+
+type Store = typeof import("firebase/firestore");
+let fs: { store: Store; db: ReturnType<Store["getFirestore"]> } | null = null;
+// Firestore and the signed-in person, for src/lib/classes.ts. Null until signed in.
+export function firestore() {
+  return fs && account.state === "in" ? { ...fs, uid: account.uid, name: account.name, synced: account.synced } : null;
+}
+
 let started = false;
 let flush: (() => Promise<void>) | null = null;
 let stopRemote: Unsubscribe | null = null;
@@ -60,6 +83,7 @@ export async function startAccount() {
   const { auth, store } = await modules();
   const a = auth.getAuth(app);
   const db = store.getFirestore(app);
+  fs = { store, db };
   // Local testing only (README): a build made with NEXT_PUBLIC_FIREBASE_EMULATORS=1 uses the Firebase
   // emulators, with their fake Google sign-in, instead of the real project.
   if (process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === "1") {
@@ -72,6 +96,7 @@ export async function startAccount() {
     stopLocal?.();
     stopRemote = stopLocal = null;
     flush = null;
+    setJoined([]);
     if (!user) {
       if (owner()) {
         replaceProgress({});
@@ -106,6 +131,7 @@ export async function startAccount() {
       ref,
       (snap) => {
         const remote = clean(snap.data()?.progress);
+        setJoined(snap.data()?.classes);
         let local = readProgress();
         if (adopt && snap.exists()) {
           adopt = false;
