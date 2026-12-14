@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import type { Question } from "@/content/types";
 import { shuffled } from "@/lib/shuffle";
-import { Rich } from "./Rich";
+import { Rich, RichLines } from "./Rich";
 
 // retry: a wrong pick hides the answer and offers another go (lesson checks).
 // Without it the right answer is revealed and the card locks (quizzes).
@@ -22,9 +22,9 @@ export function QuestionCard({
 
   return (
     <div>
-      <p className="font-bold">
-        <Rich text={question.q} />
-      </p>
+      <div className="font-bold">
+        <RichLines text={question.q} />
+      </div>
       <div className="mt-3 grid gap-2">
         {order.map((i) => {
           const option = question.options[i];
@@ -41,7 +41,7 @@ export function QuestionCard({
               }}
               className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}
             >
-              <Rich text={option} />
+              <RichLines text={option} />
             </button>
           );
         })}

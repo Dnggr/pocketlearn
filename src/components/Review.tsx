@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Question } from "@/content/types";
-import { Rich } from "./Rich";
+import { Rich, RichLines } from "./Rich";
 
 export type Missed = { question: Question; given?: number; module?: { slug: string; title: string } };
 
@@ -19,15 +19,15 @@ export function Review({ missed }: { missed: Missed[] }) {
       <ol className="max-w-3xl space-y-5">
         {missed.map(({ question, given, module }) => (
           <li key={question.q} className="border-l-8 border-pair-brown bg-surface px-5 py-4">
-            <p className="font-bold">
-              <Rich text={question.q} />
-            </p>
-            <p className="mt-2">
-              <span className="font-bold text-warn">Your answer:</span> {given === undefined ? "none, you ran out of time." : question.options[given]}
-            </p>
-            <p>
-              <span className="font-bold text-pair-green">Correct answer:</span> {question.options[question.answer]}
-            </p>
+            <div className="font-bold">
+              <RichLines text={question.q} />
+            </div>
+            <div className="mt-2">
+              <span className="font-bold text-warn">Your answer:</span> {given === undefined ? "none, you ran out of time." : <RichLines text={question.options[given]} />}
+            </div>
+            <div>
+              <span className="font-bold text-pair-green">Correct answer:</span> <RichLines text={question.options[question.answer]} />
+            </div>
             <p className="mt-2">
               <Rich text={question.why} />
             </p>
