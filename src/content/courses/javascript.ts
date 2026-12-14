@@ -51,6 +51,37 @@ export const javascript: Course = {
         answers: [["Node"], ["*"]],
         why: "Text inside the quotes is printed exactly as written. Outside the quotes, * multiplies, so 5 * 6 is worked out and 30 is printed.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `console.log("10" + 5 + 5);` show?',
+            options: ["1055", "20", "1010", "An error"],
+            answer: 0,
+            why: 'JavaScript works from left to right. `"10" + 5` is a string, `"105"`, so the next `+ 5` joins again: `1055`.',
+          },
+          {
+            q: "In what order does Node run the lines of a program?",
+            options: ["From top to bottom, one line at a time", "From bottom to top", "All the lines at the same time", "The shortest lines first"],
+            answer: 0,
+            why: "A **program** is a list of instructions followed from the top, one line at a time. That is why the first `console.log` prints first.",
+          },
+          {
+            q: "Which line prints the word Hello?",
+            options: ['`console.log("Hello");`', '`console.log(Hello);`', '`Console.log("Hello");`', '`print("Hello");`'],
+            answer: 0,
+            why: 'Text needs quotes to be a **string**: without them JavaScript looks for something called Hello and stops with an error. JavaScript cares about capitals, so `Console` is wrong, and `print` is not how JavaScript shows text.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should print the total of the three prices, 10 + 15 + 20, which is 45, but the last line shows `101520`.',
+          code: 'console.log("Shopping list");\nconsole.log("Prices: 10, 15, 20");\nconsole.log("Total:");\nconsole.log("10" + "15" + "20");',
+          line: 4,
+          fix: 'console.log(10 + 15 + 20);',
+          why: 'In quotes, the numbers are strings, so `+` joins them end to end. Without the quotes they are numbers and `+` adds them: 45.',
+        },
+      },
       make: {
         task: "Do the Pizza party lab: print a party plan for 3 pizzas of 8 slices shared by 4 friends, and let JavaScript work out the slices with `*` and `/`.",
         lab: "js-pizza",
@@ -104,6 +135,37 @@ export const javascript: Course = {
         code: '[[0]] count = 1;\ncount = count + 1;\nconst word = "hi";\nconsole.log(count, [[1]] word);',
         answers: [["let"], ["typeof"]],
         why: "count is changed on line 2, so it needs let: with const that line would stop the program. typeof word gives the type of the value, string.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "What does this show? `let x = 5;` then `x = x * 2;` then `x = x + 1;` then `console.log(x);`",
+            options: ["11", "12", "6", "5"],
+            answer: 0,
+            why: "Each line works out the right side with the value x has at that moment: 5 * 2 is 10, then 10 + 1 is 11.",
+          },
+          {
+            q: "What does `=` mean in `let age = 15;`?",
+            options: ["Store the value 15 in the variable age", "Check whether age is equal to 15", "age and 15 must stay the same for ever", "Add 15 to age"],
+            answer: 0,
+            why: "`=` means *store this*: the value on the right goes into the name on the left. It does not compare anything.",
+          },
+          {
+            q: "Which of these programs stops with an error?",
+            options: ['`const a = 1; a = 2;`', '`let a = 1; a = 2;`', '`const a = 1; console.log(a + 1);`', '`let a; console.log(a);`'],
+            answer: 0,
+            why: 'A `const` must keep its first value, so `a = 2` stops the program with `TypeError: Assignment to constant variable.` Using a const without changing it is fine, and a `let` with no value just shows `undefined`.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should start with 3 lives, take one away after a lost level and print `Now: 2`, but it stops with `TypeError: Assignment to constant variable.`',
+          code: 'const lives = 3;\nconsole.log("Start:", lives);\nlives = lives - 1;\nconsole.log("Now:", lives);',
+          line: 1,
+          fix: 'let lives = 3;',
+          why: 'lives has to change on line 3, so it must be made with `let`. A `const` must keep its first value.',
+        },
       },
       make: {
         task: "Do the Game score lab: keep a score and lives in `let` variables, change them after each level, then print the final score and its `typeof`.",
@@ -161,6 +223,37 @@ export const javascript: Course = {
         answers: [["Number", "parseInt", "parseFloat"], ["$"]],
         why: "Number() turns the text into a number, so a + b adds instead of joining. Inside backticks, ${ } marks the place where a value goes.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'lines is `["7", "2"]`. What does `console.log(Number(lines[0]) + lines[1]);` show?',
+            options: ["72", "9", "5", "An error"],
+            answer: 0,
+            why: 'Only the first line was turned into a number. `lines[1]` is still the string `"2"`, and `+` with a string joins: `72`.',
+          },
+          {
+            q: 'Why does a program that uses `readFileSync(0, "utf8")` wait after you have typed your lines?',
+            options: ["It reads everything, so it waits until the input has ended", "It is still working out the answer", "It waits for a semicolon on each line", "Node needs a few seconds to start"],
+            answer: 0,
+            why: "`readFileSync` reads **all** of standard input at once, so it carries on only when the input is over. In PocketCode, tap **End**.",
+          },
+          {
+            q: "Which turns the first line of input into a number?",
+            options: ['`Number(lines[0])`', '`Number(lines[1])`', '`number(lines[0])`', '`lines[0] + 0`'],
+            answer: 0,
+            why: 'Lines are counted from 0, so the first is `lines[0]`, and `Number` needs a capital N. `lines[0] + 0` joins a `0` onto the text instead.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should greet the person whose name is typed on the first line, as `Hello, Mika!`, but the name never appears in the greeting.',
+          code: 'const lines = require("fs").readFileSync(0, "utf8").split("\\n");\nconst name = lines[1];\nconsole.log(`Hello, ${name}!`);\nconsole.log("Welcome to PocketCode.");',
+          line: 2,
+          fix: 'const name = lines[0];',
+          why: 'The lines are numbered from 0, so the first line is `lines[0]`. `lines[1]` is the second line, which is empty or missing.',
+        },
+      },
       make: {
         task: "Do the Say hello lab: read a name from standard input and greet that person as `Hello, Mika!`.",
         lab: "js-greeting",
@@ -213,6 +306,37 @@ export const javascript: Course = {
         code: 'const n = -4;\nif (n > 0) {\n  console.log("positive");\n} [[0]] (n [[1]] 0) {\n  console.log("zero");\n} else {\n  console.log("negative");\n}',
         answers: [["else if"], ["==="]],
         why: "else if adds a test that is only tried when the one above was false. === checks that n is exactly 0. Anything left over reaches else.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `console.log(!(4 > 2) || 3 === 3);` show?',
+            options: ["true", "false", "3", "An error"],
+            answer: 0,
+            why: '`4 > 2` is true, so `!(4 > 2)` is false. But `3 === 3` is true, and `||` needs only one side to be true.',
+          },
+          {
+            q: "In `if (score > 50) { ... } else { ... }`, when does the else block run?",
+            options: ["When score > 50 is false", "Always, right after the if block", "Only when score is exactly 50", "When score > 50 is true"],
+            answer: 0,
+            why: "`else` catches everything left over: it runs only when the condition above it is false. Exactly one of the two blocks runs.",
+          },
+          {
+            q: "Which condition tests whether n is 10?",
+            options: ['`n === 10`', '`n = 10`', '`n => 10`', '`n =! 10`'],
+            answer: 0,
+            why: '`===` compares. A single `=` stores a value instead of comparing, `=>` is not a comparison, and not equal is written `!==`.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'A score of 50 or more is a pass. With a score of 50 this should print `Pass`, but it prints `Fail`.',
+          code: 'const score = 50;\nif (score > 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}',
+          line: 2,
+          fix: 'if (score >= 50) {',
+          why: '`50 > 50` is false, so 50 itself fails. `>=` means greater than **or equal to**, which lets 50 pass.',
+        },
       },
       make: {
         task: "Do the lab called The bigger number: read two numbers and print the bigger one, or `equal` when they are the same.",
@@ -273,6 +397,37 @@ export const javascript: Course = {
         answers: [[">="], ["--"]],
         why: "i-- takes 1 away after each round, and i >= 1 keeps going down to 1 itself. Go! is after the closing }, so it prints once, after the loop.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this show? `let n = 1; while (n < 20) { n = n * 3; } console.log(n);`',
+            options: ["27", "9", "20", "81"],
+            answer: 0,
+            why: "n goes 1, 3, 9, 27. After 9 the condition 9 < 20 is still true, so it runs once more and n becomes 27. Then 27 < 20 is false and the loop stops.",
+          },
+          {
+            q: "When does a `while` loop stop?",
+            options: ["When its condition is false at the start of a round", "After 10 rounds", "As soon as its condition becomes true", "When it reaches the closing }"],
+            answer: 0,
+            why: "A `while` loop checks its condition before each round and keeps going as long as it is true. Something inside the loop must change it, or the loop never ends.",
+          },
+          {
+            q: "Which loop prints 2, 4, 6, 8, 10?",
+            options: ['`for (let i = 2; i <= 10; i += 2)`', '`for (let i = 2; i < 10; i += 2)`', '`for (let i = 0; i <= 10; i += 2)`', '`for (let i = 2; i <= 10; i++)`'],
+            answer: 0,
+            why: 'Start at 2, step by 2, and use `<=` so 10 itself is printed. With `< 10` it stops at 8, starting at 0 adds a 0, and `i++` prints every number.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should add up the numbers from 1 to 5 and print 15, but it prints 10.',
+          code: 'let total = 0;\nfor (let i = 1; i < 5; i++) {\n  total = total + i;\n}\nconsole.log(total);',
+          line: 2,
+          fix: 'for (let i = 1; i <= 5; i++) {',
+          why: '`i < 5` is false when i reaches 5, so 5 is never added: 1 + 2 + 3 + 4 is 10. `i <= 5` lets 5 in too.',
+        },
+      },
       make: {
         task: "Do the FizzBuzz lab: loop from 1 to n and print each number, or `Fizz`, `Buzz` or `FizzBuzz` for multiples of 3, 5 or both.",
         lab: "js-fizzbuzz",
@@ -332,6 +487,37 @@ export const javascript: Course = {
         lines: ["function biggest(numbers) {", "  let best = numbers[0];", "  for (const n of numbers) {", "    if (n > best) best = n;", "  }", "  return best;", "}", "console.log(biggest([4, 9, 2]));"],
         why: "Start with the first item as the best so far, compare every item against it, and return only after the loop has seen them all.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this show? `function add(a, b) { return a + b; }` then `console.log(add(2, 3) * 2);`',
+            options: ["10", "8", "5", "An error"],
+            answer: 0,
+            why: '`add(2, 3)` is worked out first and gives back 5. Then 5 * 2 is 10.',
+          },
+          {
+            q: "What does `return` do in a function?",
+            options: ["Sends a value back to the place where the function was called", "Prints the value", "Runs the function again from the top", "Stores the value in the first parameter"],
+            answer: 0,
+            why: "`return` hands a value back, so `area(3, 4)` can be printed, stored or used in a sum. Printing is the job of `console.log`.",
+          },
+          {
+            q: '`const car = { colour: "red" }; const key = "colour";` Which of these gives `red`?',
+            options: ['`car[key]`', '`car.key`', '`car["key"]`', '`car(key)`'],
+            answer: 0,
+            why: 'With the key held in a variable, use square brackets: `car[key]` looks up `colour`. `car.key` and `car["key"]` look for a key literally called key, which gives `undefined`.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should double 5, add 1 and print 11, but it prints 10 and then NaN.',
+          code: 'function double(n) {\n  console.log(n * 2);\n}\nconst result = double(5);\nconsole.log(result + 1);',
+          line: 2,
+          fix: '  return n * 2;',
+          why: 'The function prints the double but gives nothing back, so result is `undefined` and `undefined + 1` is not a number. `return` sends the value back so it can be used.',
+        },
+      },
       make: {
         task: "Do the Count the votes lab: count each name's votes in an object, print them in the order the names first appear, then print the winner.",
         lab: "js-votes",
@@ -388,6 +574,37 @@ export const javascript: Course = {
         code: 'const lines = require("fs").readFileSync(0, "utf8").split("\\n");\nconst word = lines[0].[[0]]();\nif (word.[[1]]("a")) {\n  console.log("YES");\n} else {\n  console.log("NO");\n}',
         answers: [["toLowerCase"], ["includes"]],
         why: 'toLowerCase turns "Apple" into "apple", so a capital A is found too. includes gives true when "a" is somewhere in the word.',
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `console.log("Hi there".replaceAll("e", "3"));` show?',
+            options: ["Hi th3r3", "Hi th3re", "Hi there", "3"],
+            answer: 0,
+            why: '`replaceAll` swaps **every** match, so both e letters become 3.',
+          },
+          {
+            q: "Why is `word.length` written without round brackets?",
+            options: ["It is a value the string carries, not an action", "Round brackets are optional on every method", "It only works on short strings", "Anything that gives a number has no brackets"],
+            answer: 0,
+            why: 'Methods such as `toUpperCase()` are actions, so they need brackets. `length` is just a value the string carries. `indexOf()` gives a number too, and it still needs brackets.',
+          },
+          {
+            q: "A user may type yes, Yes or YES, with stray spaces. Which test is true for all of them?",
+            options: ['`answer.trim().toLowerCase() === "yes"`', '`answer.toLowerCase() === "yes"`', '`answer.trim() === "yes"`', '`answer.trim().toUpperCase() === "yes"`'],
+            answer: 0,
+            why: '`trim` removes the spaces and `toLowerCase` makes the capitals small, so every version becomes `yes`. Leave either one out and some answers fail; `toUpperCase` gives `YES`, which never equals `yes`.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should print the part of the email before the @, `mika`, but it prints `mika@`.',
+          code: 'const email = "mika@mail.com";\nconst at = email.indexOf("@");\nconst user = email.slice(0, at + 1);\nconsole.log(user);',
+          line: 3,
+          fix: 'const user = email.slice(0, at);',
+          why: '`slice` already stops just **before** its end position. The @ is at position `at`, so `slice(0, at)` stops right before it; `at + 1` takes the @ too.',
+        },
       },
       make: {
         task: "Do the Check an email address lab: tidy an email with `trim` and `toLowerCase`, check it with `indexOf` and `includes`, and print the part before the `@` with `slice`.",
@@ -452,6 +669,37 @@ export const javascript: Course = {
         answers: [["filter"], [">="], ["join"]],
         why: "filter keeps the items for which s >= 50 is true. >= lets 50 itself in. join turns the array into one string with \", \" between the items.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `console.log([1, 2, 3].map((n) => n * n).join("-"));` show?',
+            options: ["1-4-9", "[ 1, 4, 9 ]", "1-2-3", "2-4-6"],
+            answer: 0,
+            why: '`map` makes a new array of the squares, `[1, 4, 9]`, and `join("-")` glues them into one string with a dash between.',
+          },
+          {
+            q: "What is the difference between `forEach` and `map`?",
+            options: ["map builds a new array from what the function returns; forEach just runs the function for each item", "forEach changes the array; map does not", "map only works on arrays of numbers", "forEach skips the first item"],
+            answer: 0,
+            why: "Both run the function once per item. Only **map** collects the returned values into a new array; forEach gives nothing back.",
+          },
+          {
+            q: "Which line keeps only the lines that are not empty?",
+            options: ['`lines.filter((line) => line !== "")`', '`lines.map((line) => line !== "")`', '`lines.filter((line) => line === "")`', '`lines.filter(line !== "")`'],
+            answer: 0,
+            why: '`filter` keeps the items for which the function returns true. `map` would give an array of true and false, `===` keeps only the empty lines, and filter needs a function, not a test on its own.',
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "javascript",
+          prompt: 'This should print each price doubled, `[ 20, 40, 60 ]`, but it prints `[ undefined, undefined, undefined ]`.',
+          code: 'const prices = [10, 20, 30];\nconst doubled = prices.map((p) => { p * 2 });\nconsole.log(doubled);\nconsole.log(prices);',
+          line: 2,
+          fix: 'const doubled = prices.map((p) => p * 2);',
+          why: 'With curly brackets, an arrow function returns nothing unless it says `return`, so map gets `undefined` for every item. Without the brackets, the single value `p * 2` is returned.',
+        },
+      },
       make: {
         task: "Do the Step goal lab: turn the lines into numbers with `filter` and `map`, keep the days that reached 10000 steps, `join` them, and add up the total with `forEach`.",
         lab: "js-steps",
@@ -474,6 +722,11 @@ export const javascript: Course = {
     { q: "const pet = { name: \"Rex\" }. How do you read the name?", options: ["pet(name)", "pet.name", "pet->name", "name.pet"], answer: 1, why: "A dot and the key: pet.name. pet[\"name\"] works too." },
     { q: 'What does "Pocket".slice(0, 3) give?', options: ["Poc", "Pock", "ock", "Po"], answer: 0, why: "slice starts at position 0 and stops just before position 3, so you get the first three characters: Poc." },
     { q: "const nums = [5, 12, 8]. What is nums.filter((n) => n > 6)?", options: ["[12, 8]", "[false, true, true]", "[5]", "[12]"], answer: 0, why: "filter keeps the items for which the function returns true: 12 and 8. It is map that would give an array of true and false." },
+    { q: "let x; What does console.log(typeof x) show?", options: ["undefined", "null", "number", "An error"], answer: 0, why: "x was made with let but given no value yet, so it holds undefined, and typeof says undefined." },
+    { q: "The user types 3, then 4, on two lines. What is lines[1]?", options: ['"4", a string', "4, a number", '"3", a string', "undefined"], answer: 0, why: "Lines count from 0, so lines[1] is the second line. Input is always text, so it is the string \"4\" until Number() turns it into a number." },
+    { q: "Which numbers does for (let i = 10; i > 0; i -= 3) go through?", options: ["10, 7, 4, 1", "10, 7, 4", "7, 4, 1", "10, 7, 4, 1, -2"], answer: 0, why: "i starts at 10 and loses 3 each round: 10, 7, 4, 1. The next value, -2, fails i > 0, so the loop stops." },
+    { q: "const a = [1, 2]; a.push(3); What is a.length now?", options: ["3", "2", "4", "An error, because a is a const"], answer: 0, why: "push adds 3 to the end, so there are three items. const only stops you from putting a whole new array in a; changing the items inside is allowed." },
+    { q: 'What does "cat".indexOf("dog") give?', options: ["-1", "0", "false", "undefined"], answer: 0, why: "indexOf gives the position where the text starts, or -1 when it is not there at all. 0 would mean it starts at the very first character." },
   ],
   tips: [
     "Read the error message: Node prints the file and line number, then a line like `TypeError:` or `ReferenceError:` that says what went wrong.",
