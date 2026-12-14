@@ -50,6 +50,37 @@ export const c: Course = {
         lines: ["#include <stdio.h>", "int main(void) {", '    printf("Hi\\n");', "    return 0;", "}"],
         why: "The include comes first so printf is known. Then main opens with {, the instructions run in order, and } closes main.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `printf("Hi\\n\\nBye\\n");` show?',
+            options: ["Hi Bye", "HiBye", "Hi\n\nBye", "Hi\nBye"],
+            answer: 2,
+            why: "Each \\n starts a new line. Two in a row end the Hi line and then leave an empty line before Bye.",
+          },
+          {
+            q: "Why does a C program start with `#include <stdio.h>`?",
+            options: ["It makes the program print faster", "It brings in the standard input and output tools, printf among them", "It starts the main function", "It compiles the program"],
+            answer: 1,
+            why: "`stdio.h` holds the **standard input and output** tools. Without it the compiler does not know what printf is.",
+          },
+          {
+            q: "Which line is a correct instruction inside main?",
+            options: ['printf("Hello\\n")', 'printf(Hello\\n);', 'Printf("Hello\\n");', 'printf("Hello\\n");'],
+            answer: 3,
+            why: "The text goes in double quotes and the instruction ends with a **semicolon**. C also cares about capital letters, so `Printf` is not `printf`.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should print Hello and Bye on two lines and then end the line. Instead the second line shows `Bye/n`.",
+          code: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello\\n");\n    printf("Bye/n");\n    return 0;\n}',
+          line: 5,
+          fix: '    printf("Bye\\n");',
+          why: "A new line is written with a backslash, `\\n`. `/n` is just a slash and the letter n, so printf shows them as text.",
+        },
+      },
       make: {
         task: "Do the Launch countdown lab: print `Countdown starting`, then `3... 2... 1...` on one line using a separate printf for each number, then `Lift off!`. Only `\\n` starts a new line, so think about where you put it.",
         lab: "c-countdown",
@@ -100,6 +131,37 @@ export const c: Course = {
         answers: [["2.0", "2.", "(double)2"], ["%.1f"]],
         why: "a + b is the int 15. Dividing by the double 2.0 keeps the decimals, giving 7.5, and %.1f shows a double with one decimal.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `double total = 3 / 2 + 0.5; printf("%.1f\\n", total);`',
+            options: ["1.5", "2.0", "2.5", "1.0"],
+            answer: 0,
+            why: "`3 / 2` is int divided by int, so it is 1, not 1.5. Then 1 + 0.5 is 1.5, and %.1f shows it with one decimal.",
+          },
+          {
+            q: "Which type should a variable have to hold a price like 4.99?",
+            options: ["%f", "double", "int", "char"],
+            answer: 1,
+            why: "A **double** holds a number with a decimal point. An int would lose the .99, and `%f` is a format specifier, not a type.",
+          },
+          {
+            q: "The program has `int count = 4;`. Which line prints it correctly?",
+            options: ['printf("%f\\n", count);', 'printf("%c\\n", count);', 'printf("%d\\n", "count");', 'printf("%d\\n", count);'],
+            answer: 3,
+            why: "`%d` is the specifier for an int. `%f` and `%c` are for doubles and chars, and `\"count\"` in quotes is text, not the variable.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should print the cost of 3 items at 1.25 each: `Total: 3.75`. Instead it prints a strange number, and clang shows a warning.",
+          code: '#include <stdio.h>\n\nint main(void) {\n    int count = 3;\n    double price = 1.25;\n    double total = count * price;\n    printf("Total: %d\\n", total);\n    return 0;\n}',
+          line: 7,
+          fix: '    printf("Total: %.2f\\n", total);',
+          why: "total is a double, but `%d` is for ints, so printf reads the value the wrong way. A double needs `%f`, and `%.2f` shows two decimals.",
+        },
+      },
       make: {
         task: "Do the Pizza night lab: store a pizza's price as a double and the pizzas, slices and friends as ints, then print the total and what each friend pays with two decimals, and how many whole slices each one gets.",
         lab: "c-pizza",
@@ -148,6 +210,37 @@ export const c: Course = {
         code: '#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf("[[0]]", &a);\n    scanf("%d", [[1]]b);\n    printf("Total: %d\\n", a + b);\n    return 0;\n}',
         answers: [["%d"], ["&"]],
         why: "%d tells scanf to read a whole number, and &b gives it the address of b so it can store the number there.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'The user types `4 5`. What does this print? `int a, b; scanf("%d %d", &a, &b); printf("%d\\n", a * b);`',
+            options: ["45", "4 5", "20", "9"],
+            answer: 2,
+            why: "One scanf reads both numbers: 4 into a and 5 into b. printf then shows a * b, which is 20.",
+          },
+          {
+            q: 'The user types `3`, taps Send, then types `4` and taps Send. What does `scanf("%d %d", &a, &b);` do?',
+            options: ["Puts 3 in a and 4 in b", "Puts 3 in a and leaves b without a value", "Puts 34 in a", "Stops with an error because the numbers are on two lines"],
+            answer: 0,
+            why: "scanf skips spaces and new lines between numbers, so two numbers on two lines are read just like `3 4` on one line.",
+          },
+          {
+            q: "`n` and `m` are ints. Which line is a mistake?",
+            options: ['scanf("%d", &n);', 'printf("%d\\n", n);', 'scanf("%d %d", &n, &m);', 'scanf("%d", n);'],
+            answer: 3,
+            why: "scanf needs the **address** of n, written `&n`, to know where to store the number. printf only needs the value, so it has no `&`.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should read a price and print what two cost: typing `2.5` should print `Two cost 5.00`. Instead it prints a wrong number such as `Two cost 0.00`.",
+          code: '#include <stdio.h>\n\nint main(void) {\n    double price;\n    scanf("%f", &price);\n    printf("Two cost %.2f\\n", price * 2);\n    return 0;\n}',
+          line: 5,
+          fix: '    scanf("%lf", &price);',
+          why: "scanf reads a double with `%lf`. `%f` in scanf is for a smaller number type, so the value lands in price the wrong way. (printf is right: it shows a double with `%f`.)",
+        },
       },
       make: {
         task: "Write a program that reads two whole numbers with one scanf and prints `Sum: ` and their total, with no prompt. The Pocket Lab tries it with negative numbers and numbers on two lines.",
@@ -198,6 +291,37 @@ export const c: Course = {
         code: '#include <stdio.h>\n\nint main(void) {\n    int age = 12;\n    if (age < 4 [[0]] age >= 65) {\n        printf("Free\\n");\n    } [[1]] (age < 18) {\n        printf("Child\\n");\n    } else {\n        printf("Adult\\n");\n    }\n    return 0;\n}',
         answers: [["||"], ["else if"]],
         why: "Either test is enough for a free ticket, so they are joined with || (or). else if is only checked when the first test was false, which is why 2 or 70 never reach Child.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `printf("%d\\n", 17 % 5);` print?',
+            options: ["12", "2", "3", "3.4"],
+            answer: 1,
+            why: "`%` gives the **remainder**: 5 goes into 17 three times (15), and 2 is left over.",
+          },
+          {
+            q: "When does the block of `if (a > 0 || b > 0)` run?",
+            options: ["Only when a is above 0", "When neither is above 0", "When at least one of a and b is above 0", "Only when both a and b are above 0"],
+            answer: 2,
+            why: "`||` means **or**: the condition is true if either side is true, or both. Both having to be true is `&&`.",
+          },
+          {
+            q: "Which condition is true only for ages 13 to 19, both included?",
+            options: ["age > 13 && age < 19", "age >= 13 && age <= 19", "age >= 13 || age <= 19", "13 <= age <= 19"],
+            answer: 1,
+            why: "Both tests must hold, so they are joined with `&&`, and `>=` and `<=` include 13 and 19. `13 <= age <= 19` compiles but compares the 1 or 0 from `13 <= age` with 19, so it is always true.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should print `Try again` because the guess is 3, not 7. Instead it prints `Correct!`.",
+          code: '#include <stdio.h>\n\nint main(void) {\n    int guess = 3;\n    if (guess = 7) {\n        printf("Correct!\\n");\n    } else {\n        printf("Try again\\n");\n    }\n    return 0;\n}',
+          line: 5,
+          fix: "    if (guess == 7) {",
+          why: "`=` stores 7 in guess, and 7 is not 0, so the condition is always true. Comparing needs `==`.",
+        },
       },
       make: {
         task: "Write a program that reads one whole number and prints `even` or `odd`. The Pocket Lab also tries 0 and a negative number, so think about what `%` gives for -3.",
@@ -252,6 +376,37 @@ export const c: Course = {
         code: '#include <stdio.h>\n\nint main(void) {\n    int n = 4;\n    for (int i = [[0]]; i < n; [[1]]) {\n        printf("*");\n    }\n    printf("\\n");\n    return 0;\n}',
         answers: [["0"], ["i++", "++i", "i += 1", "i = i + 1"]],
         why: "Starting at 0 with i < n gives exactly n rounds: 0, 1, 2 and 3. i++ moves i on after each star, and the new line comes once, after the loop.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `int n = 1; while (n < 20) { n = n * 3; } printf("%d\\n", n);`',
+            options: ["20", "81", "27", "9"],
+            answer: 2,
+            why: "n goes 1, 3, 9, 27. At 27 the test `n < 20` is false, so the loop stops and 27 is printed. The check happens before each round, not in the middle.",
+          },
+          {
+            q: "In `for (int i = 0; i < 3; i++)`, when is `i++` done?",
+            options: ["Only when i < 3 becomes false", "After each round of the block", "Before each round of the block", "Once, before the loop starts"],
+            answer: 1,
+            why: "The **step** runs after each round, and then the **condition** is checked again. The start part is the one that runs only once.",
+          },
+          {
+            q: 'Each loop\'s block is `printf("%d\\n", i);`. Which loop prints 1 to 5?',
+            options: ["for (int i = 1; i < 5; i++)", "for (int i = 0; i <= 5; i++)", "for (int i = 1; i <= 5; i--)", "for (int i = 1; i <= 5; i++)"],
+            answer: 3,
+            why: "It starts at 1 and `<=` lets 5 through. `i < 5` stops at 4, starting at 0 also prints 0, and `i--` counts down and never ends.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should add up the numbers from 1 to 10 and print `Sum: 55`. Instead it prints `Sum: 45`.",
+          code: '#include <stdio.h>\n\nint main(void) {\n    int total = 0;\n    for (int i = 1; i < 10; i++) {\n        total += i;\n    }\n    printf("Sum: %d\\n", total);\n    return 0;\n}',
+          line: 5,
+          fix: "    for (int i = 1; i <= 10; i++) {",
+          why: "`i < 10` stops when i reaches 10, so 10 is never added. `i <= 10` lets the last round run.",
+        },
       },
       make: {
         task: "Write a program that reads n and prints a triangle of stars n lines high: one star on the first line, two on the next, and so on. You need your star loop inside a second loop that counts the lines.",
@@ -310,6 +465,37 @@ export const c: Course = {
         answers: [["numbers[0]"], ["<"], ["best"]],
         why: "Start with the first number as the smallest so far, swap it for any number that is smaller (<), and return it when every number has been checked.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'With `int twice(int n) { return n * 2; }`, what does `printf("%d\\n", twice(twice(3)));` print?',
+            options: ["12", "6", "9", "36"],
+            answer: 0,
+            why: "The inner call is worked out first: twice(3) is 6. Then twice(6) is 12.",
+          },
+          {
+            q: "What does `return` do inside a function?",
+            options: ["Ends the whole program", "Ends the function and sends a value back to where it was called", "Prints the value on the screen", "Starts the function again from the top"],
+            answer: 1,
+            why: "`return` hands the answer back to the caller, which can print it or store it. Only a return in main ends the program.",
+          },
+          {
+            q: "The program has `int a[4];`. Which loop visits every box exactly once?",
+            options: ["for (int i = 0; i <= 4; i++)", "for (int i = 1; i <= 4; i++)", "for (int i = 1; i < 4; i++)", "for (int i = 0; i < 4; i++)"],
+            answer: 3,
+            why: "The boxes are a[0] to a[3]. `i <= 4` would reach a[4], which does not exist, and starting at 1 skips a[0].",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should add up all four prices and print `Total: 16`. Instead it prints `Total: 10`.",
+          code: '#include <stdio.h>\n\nint total(int prices[], int count) {\n    int sum = 0;\n    for (int i = 0; i < count; i++) {\n        sum += prices[i];\n    }\n    return sum;\n}\n\nint main(void) {\n    int prices[4] = {3, 5, 2, 6};\n    printf("Total: %d\\n", total(prices, 3));\n    return 0;\n}',
+          line: 13,
+          fix: '    printf("Total: %d\\n", total(prices, 4));',
+          why: "C does not keep an array's size for you, so the function only sees as many boxes as the count you pass. With 3 it never reaches the last price, 6.",
+        },
+      },
       make: {
         task: "Write a program that reads a count and then that many scores into an array, and prints the highest, the lowest and the average with two decimals. Put the average in its own function.",
         lab: "c-scores",
@@ -362,6 +548,37 @@ export const c: Course = {
         code: '#include <stdio.h>\n\nvoid double_it(int [[0]]n) {\n    *n = *n * 2;\n}\n\nint main(void) {\n    int value = 6;\n    double_it([[1]]value);\n    printf("Value: %d\\n", value);\n    return 0;\n}',
         answers: [["*"], ["&"]],
         why: "int *n makes the parameter a pointer to an int, and &value passes the address of value. Then *n = *n * 2 changes value itself, not a copy.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `int x = 1; int y = 2; int *p = &x; p = &y; *p = 9; printf("%d %d\\n", x, y);`',
+            options: ["9 9", "1 2", "1 9", "9 2"],
+            answer: 2,
+            why: "`p = &y` makes p point at y instead of x. So `*p = 9` writes into y's box, and x stays 1.",
+          },
+          {
+            q: "What does a pointer variable hold?",
+            options: ["The address of another variable", "A copy of another variable's value", "The name of another variable", "Always the number 0"],
+            answer: 0,
+            why: "A **pointer** holds an **address**, the place in memory where a variable lives. `*` in front of it follows that address to the value.",
+          },
+          {
+            q: "`void reset(int *n)` sets `*n` to 0. Which call resets main's variable `count`?",
+            options: ["reset(count);", "reset(*count);", "reset(int *count);", "reset(&count);"],
+            answer: 3,
+            why: "The parameter is a pointer, so it needs an address: `&count`. Passing `count` hands over the value, and `*count` is an error because count is not a pointer.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "add_point should add 1 to main's score, so the program prints `Score: 5`. Instead it prints `Score: 4`.",
+          code: '#include <stdio.h>\n\nvoid add_point(int *score) {\n    score = score + 1;\n}\n\nint main(void) {\n    int score = 4;\n    add_point(&score);\n    printf("Score: %d\\n", score);\n    return 0;\n}',
+          line: 4,
+          fix: "    *score = *score + 1;",
+          why: "Without the star the line changes the pointer itself, the function's own copy of the address, and main's box is never touched. `*score` reaches the box the pointer leads to.",
+        },
       },
       make: {
         task: "Do the Film length lab: write `void split_time(int total, int *hours, int *minutes)`, which turns a number of minutes into hours and minutes through its two pointers, so `135` prints `2 h 15 min`. main passes the addresses: `split_time(total, &h, &m)`.",
@@ -419,6 +636,37 @@ export const c: Course = {
         answers: [["->"], ["&"], ["age"]],
         why: "pet is a pointer, so -> reaches its age. &dog passes the address so birthday changes dog itself, not a copy, and dog.age reads the member back in main.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'With `struct Point { int x; int y; };` and `struct Point pts[2] = {{1, 2}, {6, 8}};`, what does `printf("%d\\n", pts[1].x + pts[0].y);` print?',
+            options: ["14", "8", "9", "3"],
+            answer: 1,
+            why: "pts[1] is the second point, {6, 8}, so its x is 6. pts[0] is {1, 2}, so its y is 2. 6 + 2 is 8.",
+          },
+          {
+            q: "A function takes `struct Player p` (not a pointer) and sets `p.score = 0`. What happens to the player main passed in?",
+            options: ["The program does not compile", "All its members become 0", "Nothing: only the function's copy changes", "Its score becomes 0 too"],
+            answer: 2,
+            why: "Passing a struct copies every member, just like an int. To change main's struct, pass its address and use `->`.",
+          },
+          {
+            q: 'After `struct Pet { char name[20]; int age; };` and `struct Pet cat = {"Tom", 3};`, which line prints the cat\'s age?',
+            options: ['printf("%d\\n", Pet.age);', 'printf("%d\\n", cat.age);', 'printf("%d\\n", cat->age);', 'printf("%d\\n", age);'],
+            answer: 1,
+            why: "cat is a struct variable, so a **dot** picks its member. The arrow is only for a pointer, age on its own is not a variable, and Pet is the type, not a variable.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "c",
+          prompt: "This program should print `5`, the sum of the point's x and y. Instead the compiler refuses to build it and reports an error near `int main`.",
+          code: '#include <stdio.h>\n\nstruct Point {\n    int x;\n    int y;\n}\n\nint main(void) {\n    struct Point a = {2, 3};\n    printf("%d\\n", a.x + a.y);\n    return 0;\n}',
+          line: 6,
+          fix: "};",
+          why: "A struct definition must end with a **semicolon** after its closing `}`. Without it the compiler reads on into `int main` and gets confused there.",
+        },
+      },
       make: {
         task: "Do the Café bill lab: keep a menu of three items in an array of `struct Item` with a name, a price and a count, read how many of each were ordered, then print a line for each item ordered and the total with two decimals.",
         lab: "c-cafe",
@@ -437,6 +685,11 @@ export const c: Course = {
     { q: "Where should a function be written so main can use it without extra work?", options: ["Below main", "Above main", "Inside main", "In a comment"], answer: 1, why: "The compiler reads from the top. A function written above main is already known when main calls it." },
     { q: "After `int n = 3; int *p = &n; *p = 8;`, what is n?", options: ["8", "3", "The address of n", "An error"], answer: 0, why: "p holds the address of n, so *p is n's own box. Storing 8 there changes n." },
     { q: "`p` is a pointer to a `struct Point`. How do you reach its member x?", options: ["p->x", "p.x", "&p.x", "p[x]"], answer: 0, why: "The arrow follows the pointer to the struct and picks the member. The dot is for a struct variable itself, as in a.x." },
+    { q: "Which type holds one character, such as `'x'`?", options: ["double", "string", "char", "int"], answer: 2, why: "A **char** holds one character in single quotes. C has no type called string: text is an array of chars." },
+    { q: "What does `printf(\"%d\", !(5 > 3));` print?", options: ["-1", "0", "1", "5"], answer: 1, why: "5 > 3 is true, which is 1, and `!` (not) turns true into false, which is 0." },
+    { q: "The user types `4 9`. What does `scanf(\"%d %d\", &a, &b)` give back?", options: ["1", "13", "0", "2"], answer: 3, why: "scanf gives back how many values it read. It read two, which is why loops test `scanf(...) == 1` or `== 2`." },
+    { q: "Which specifier prints a string such as `char name[] = \"Mika\";`?", options: ["%s", "%c", "%d", "%str"], answer: 0, why: "`%s` prints the chars of a string up to its `'\\0'` end mark. `%c` prints only one character." },
+    { q: "What does `int *p;` declare?", options: ["An array of ints", "A variable that can hold the address of an int", "An int that is multiplied by p", "The int that p points at"], answer: 1, why: "In a declaration the star makes a **pointer**. Anywhere else, `*p` follows the address to the box." },
   ],
   tips: [
     "Read the first compiler error first and fix it; many later errors are knock-on effects of the first.",
