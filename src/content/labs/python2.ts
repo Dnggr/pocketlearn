@@ -2,6 +2,37 @@ import type { Lab } from "../types";
 
 export const python2Labs: Lab[] = [
   {
+    id: "py2-seats",
+    course: "python-2",
+    title: "Cinema seats",
+    level: 2,
+    brief: [
+      "Run the bookings for a small cinema. The first line gives the size of the hall: the number of rows and the number of seats in each row, like `2 3`. Each next line books one seat, as its row and seat number counted from 1, like `1 2`, until a line that says `END`.",
+      "Keep the booked seats in a **set** of `(row, seat)` **tuples**, and the seating plan in a **grid**: a list of rows, each a list of `.` for free and `X` for booked.",
+      "For each booking: if the seat is not in the hall, print `No such seat: ` and the row and seat. If it is already booked, print `Already taken: ` and the row and seat. Otherwise book it.",
+      "After `END`, print the plan, one line per row with no spaces, like `X..`. Then print `Booked: ` and the number of booked seats, and `Free: ` and the number of free ones.",
+      { code: "Input:\n2 3\n1 1\n2 3\n1 1\n3 1\n2 2\nEND\nOutput:\nAlready taken: 1 1\nNo such seat: 3 1\nX..\n.XX\nBooked: 3\nFree: 3", lang: "python" },
+      { tip: "Seat numbers start at 1, but list positions start at 0: seat `(r, c)` is `grid[r - 1][c - 1]`. `\"\".join(row)` turns a row into one string." },
+    ],
+    file: "seats.py",
+    starter: "def read_seat(line):\n    parts = line.split()\n    return int(parts[0]), int(parts[1])\n\n\nfirst = input().split()\nrows = int(first[0])\ncols = int(first[1])\n\ngrid = []\nfor r in range(rows):\n    grid.append([\".\"] * cols)\nbooked = set()\n\nline = input()\nwhile line.strip() != \"END\":\n    r, c = read_seat(line)\n    # 1. not in the hall? print \"No such seat: r c\"\n    # 2. already in booked? print \"Already taken: r c\"\n    # 3. otherwise add the tuple (r, c) to booked and put \"X\" in the grid\n    line = input()\n\n# print each row of the grid as one line, like \"X..\", then \"Booked: N\" and \"Free: N\"\n",
+    tests: [
+      { name: "the example", stdin: "2 3\n1 1\n2 3\n1 1\n3 1\n2 2\nEND\n", stdout: "Already taken: 1 1\nNo such seat: 3 1\nX..\n.XX\nBooked: 3\nFree: 3" },
+      { name: "no bookings", stdin: "1 4\nEND\n", stdout: "....\nBooked: 0\nFree: 4" },
+      { name: "a full hall", stdin: "2 2\n1 1\n1 2\n2 1\n2 2\nEND\n", stdout: "XX\nXX\nBooked: 4\nFree: 0" },
+      { name: "edges and spaces", stdin: "3 2\n0 1\n1 0\n 3   2 \n2 3\n3 2\n  END\n", stdout: "No such seat: 0 1\nNo such seat: 1 0\nNo such seat: 2 3\nAlready taken: 3 2\n..\n..\n.X\nBooked: 1\nFree: 5" },
+      { name: "keeps a set", contains: "\\.add\\s*\\(", hint: "Remember each booked seat in the set: booked.add((r, c))." },
+      { name: "marks the grid", contains: "\\[[^\\]\\n]*\\]\\s*=\\s*[\"']X[\"']", hint: "Put an X in the plan with two positions, row first: grid[r - 1][c - 1] = \"X\"." },
+    ],
+    hints: [
+      "A seat is outside the hall when `r < 1 or r > rows or c < 1 or c > cols`.",
+      "`(r, c) in booked` asks whether the seat is already taken. If not, `booked.add((r, c))` and `grid[r - 1][c - 1] = \"X\"`.",
+      "At the end: `for row in grid: print(\"\".join(row))`. The free seats are `rows * cols - len(booked)`.",
+    ],
+    solution:
+      "def read_seat(line):\n    parts = line.split()\n    return int(parts[0]), int(parts[1])\n\n\nfirst = input().split()\nrows = int(first[0])\ncols = int(first[1])\n\ngrid = []\nfor r in range(rows):\n    grid.append([\".\"] * cols)\nbooked = set()\n\nline = input()\nwhile line.strip() != \"END\":\n    r, c = read_seat(line)\n    if r < 1 or r > rows or c < 1 or c > cols:\n        print(\"No such seat:\", r, c)\n    elif (r, c) in booked:\n        print(\"Already taken:\", r, c)\n    else:\n        booked.add((r, c))\n        grid[r - 1][c - 1] = \"X\"\n    line = input()\n\nfor row in grid:\n    print(\"\".join(row))\nprint(\"Booked:\", len(booked))\nprint(\"Free:\", rows * cols - len(booked))\n",
+  },
+  {
     id: "py2-readings",
     course: "python-2",
     title: "Sensor readings",
@@ -153,6 +184,37 @@ export const python2Labs: Lab[] = [
     ],
     solution:
       "players = []\nline = input()\nwhile line.strip() != \"END\":\n    words = line.split()\n    players.append((words[0], int(words[1])))\n    line = input()\n\nif len(players) == 0:\n    print(\"No scores\")\nelse:\n    ranked = sorted(players, key=lambda p: p[0])\n    ranked = sorted(ranked, key=lambda p: p[1], reverse=True)\n    for i, (name, score) in enumerate(ranked):\n        print(f\"{i + 1}. {name} {score}\")\n    average = sum(p[1] for p in players) / len(players)\n    above = [p[0] for p in ranked if p[1] > average]\n    if len(above) == 0:\n        print(\"Above average: none\")\n    else:\n        print(\"Above average:\", \", \".join(above))\n",
+  },
+  {
+    id: "py2-team-chart",
+    course: "python-2",
+    title: "Team chart",
+    level: 3,
+    brief: [
+      "Print a company's team chart. The first line is the name of the person at the top. Each next line is a boss and one of their workers, like `Ana Ben`, until a line that says `END`. Names are single words, and everyone except the top person has exactly one boss.",
+      "Print everyone in the chart, starting with the top person. Each worker comes under their boss, with two more spaces in front, and a boss's workers come in the order their lines were given. After each worker, print that worker's own team, before moving on to the next worker.",
+      "Then print `People: ` and how many people are in the chart, and `Levels: ` and how many levels it has. The top person alone is 1 level.",
+      "Write a function `show(name, depth)` that prints one person with `depth` times two spaces in front, then **calls itself** for each of their workers, one level deeper.",
+      { code: "Input:\nAna\nAna Ben\nAna Cy\nBen Dee\nCy Eve\nCy Finn\nEve Gus\nEND\nOutput:\nAna\n  Ben\n    Dee\n  Cy\n    Eve\n      Gus\n    Finn\nPeople: 7\nLevels: 4", lang: "python" },
+      { tip: "The starter stores the chart in a dictionary: `team[\"Ana\"]` is the list of Ana's workers. Someone with no workers is not in it, so use `team.get(name, [])`, which gives an empty list for them." },
+    ],
+    file: "team.py",
+    starter: "def show(name, depth):\n    # print the name, after two spaces for each level of depth\n    # then do the same for each of their workers, one level deeper\n    print(name)\n\n\ndef count(name):\n    # return 1 for this person, plus everyone in their team\n    return 1\n\n\ndef levels(name):\n    # return 1 for a person with no workers,\n    # otherwise 1 + the most levels below any of their workers\n    return 1\n\n\ntop = input().strip()\nteam = {}\nline = input()\nwhile line.strip() != \"END\":\n    boss, worker = line.split()\n    if boss not in team:\n        team[boss] = []\n    team[boss].append(worker)\n    line = input()\n\nshow(top, 0)\nprint(\"People:\", count(top))\nprint(\"Levels:\", levels(top))\n",
+    tests: [
+      { name: "the example", stdin: "Ana\nAna Ben\nAna Cy\nBen Dee\nCy Eve\nCy Finn\nEve Gus\nEND\n", stdout: "Ana\n  Ben\n    Dee\n  Cy\n    Eve\n      Gus\n    Finn\nPeople: 7\nLevels: 4" },
+      { name: "just one person", stdin: "Mo\nEND\n", stdout: "Mo\nPeople: 1\nLevels: 1" },
+      { name: "lines in any order", stdin: "Zed\nYan Xia\nZed Yan\nZed Wu\nEND\n", stdout: "Zed\n  Yan\n    Xia\n  Wu\nPeople: 4\nLevels: 3" },
+      { name: "a long chain", stdin: "A\nA B\nB C\nC D\nD E\nE F\n  END\n", stdout: "A\n  B\n    C\n      D\n        E\n          F\nPeople: 6\nLevels: 6" },
+      { name: "a wide team", stdin: "Boss\nBoss Kim\nBoss Lee\nBoss Max\nLee Ola\nEND\n", stdout: "Boss\n  Kim\n  Lee\n    Ola\n  Max\nPeople: 5\nLevels: 3" },
+      { name: "show calls itself", contains: "def\\s+show\\b[^\\n]*(?:\\n(?:[ \\t\\r][^\\n]*)?)*?\\n[ \\t]+[^\\n]*\\bshow\\s*\\(", hint: "Inside show, after printing the name, call show again for each worker: for worker in team.get(name, []): show(worker, depth + 1)." },
+    ],
+    hints: [
+      "In show: `print(\"  \" * depth + name)`, then `for worker in team.get(name, []):` and inside it `show(worker, depth + 1)`. The base case is a person with no workers: the loop simply does not run.",
+      "count works the same way: start with `total = 1` for the person, then add `count(worker)` for each worker, and return total.",
+      "levels: a person with no workers is 1 level. Otherwise it is 1 plus the largest `levels(worker)` among their workers: keep the largest in a variable with `max`.",
+    ],
+    solution:
+      "def show(name, depth):\n    print(\"  \" * depth + name)\n    for worker in team.get(name, []):\n        show(worker, depth + 1)\n\n\ndef count(name):\n    total = 1\n    for worker in team.get(name, []):\n        total = total + count(worker)\n    return total\n\n\ndef levels(name):\n    deepest = 0\n    for worker in team.get(name, []):\n        deepest = max(deepest, levels(worker))\n    return 1 + deepest\n\n\ntop = input().strip()\nteam = {}\nline = input()\nwhile line.strip() != \"END\":\n    boss, worker = line.split()\n    if boss not in team:\n        team[boss] = []\n    team[boss].append(worker)\n    line = input()\n\nshow(top, 0)\nprint(\"People:\", count(top))\nprint(\"Levels:\", levels(top))\n",
   },
   {
     id: "py2-stock",
