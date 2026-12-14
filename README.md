@@ -34,6 +34,14 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull requ
 `npm test` (`tests/*.test.ts`), build, and the lab check above against PocketCode's `main` (run it by
 hand with another PocketCode branch from the Actions tab).
 
+## Analytics
+
+Vercel Web Analytics (`src/components/Measure.tsx`): page views plus *lesson done*, *lab solved*,
+*quiz finished*, *interview question got* and *open in PocketCode*. No cookies and nothing about the
+person (no account id, name, email, class code or query string). It loads only on the production
+deployment. Switch it on once in the Vercel dashboard (project → Analytics → Enable); custom events
+need a Pro plan, page views do not.
+
 ## Develop
 
 ```bash

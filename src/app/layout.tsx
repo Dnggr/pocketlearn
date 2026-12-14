@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
+import { Measure } from "@/components/Measure";
 import { Nav } from "@/components/Nav";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { OfflinePages } from "@/components/OfflinePages";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <div className="h-16 sm:hidden" aria-hidden />
         <Toasts />
+        <Measure />
         <Suspense>
           <OfflinePages />
         </Suspense>
