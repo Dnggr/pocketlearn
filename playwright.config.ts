@@ -15,6 +15,9 @@ export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
   fullyParallel: true,
+  // Python in the browser and the Firebase emulators both use a lot of CPU: more browsers at once
+  // than this makes the sign-in tests time out on a busy machine. CI keeps Playwright's default.
+  workers: process.env.CI ? undefined : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
