@@ -14,7 +14,7 @@ export function Trace({ w }: { w: Extract<Widget, { kind: "trace" }> }) {
     <div className="card space-y-4 p-4 sm:p-5">
       
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
-        <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] py-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
+        <pre tabIndex={0} className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] py-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
           {lines.map((text, i) => {
             const here = step?.line === i + 1;
             return (

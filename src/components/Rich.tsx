@@ -21,7 +21,7 @@ export function Rich({ text }: { text: string }) {
 export function RichLines({ text }: { text: string }) {
   return text.split(/```[a-z]*\n?([\s\S]*?)\n?```/).map((part, i) =>
     i % 2 ? (
-      <pre key={i} className="my-2 overflow-x-auto rounded-md bg-[var(--code-bg)] px-3 py-2 font-mono text-[0.9rem] font-normal whitespace-pre text-[var(--code-ink)]">
+      <pre key={i} tabIndex={0} className="my-2 overflow-x-auto rounded-md bg-[var(--code-bg)] px-3 py-2 font-mono text-[0.9rem] font-normal whitespace-pre text-[var(--code-ink)]">
         {part}
       </pre>
     ) : (

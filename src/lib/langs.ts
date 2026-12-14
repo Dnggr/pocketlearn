@@ -10,3 +10,13 @@ export const LANGS: Record<Lang, { name: string; color: string; ext: string }> =
   shell: { name: "Shell", color: "#3d4a63", ext: ".sh" },
   html: { name: "HTML", color: "#e8731a", ext: ".html" },
 };
+
+// Text drawn on a language's colour: white or near-black, whichever reads better (WCAG contrast).
+export function inkOn(hex: string) {
+  const lum = (h: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const l = lum(hex);
+  return 1.05 / (l + 0.05) >= (l + 0.05) / (lum("#10131a") + 0.05) ? "#ffffff" : "#10131a";
+}

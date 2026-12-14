@@ -89,7 +89,7 @@ export function Achievements() {
             const got = b.earned(progress, cat);
             return (
               <li key={b.id} className={`flex items-center gap-3 rounded-lg p-3 ${got ? "card" : "border-[1.5px] border-dashed border-line"}`}>
-                <span className={`badge-mark h-12 w-12 text-sm ${got ? "" : "opacity-35 grayscale"}`} aria-hidden>
+                <span className={`badge-mark h-12 w-12 text-sm ${got ? "" : "badge-locked"}`} aria-hidden>
                   {b.mark}
                 </span>
                 <span className="min-w-0">

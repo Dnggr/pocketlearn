@@ -23,6 +23,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // The browser tests build into their own folder (playwright.config.ts).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   headers: async () => [

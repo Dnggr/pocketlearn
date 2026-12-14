@@ -14,6 +14,7 @@
   --orange: #b25215;
   --green: #287e45;
   --blue: #6a4bd6;
+  --on-accent: #ffffff; /* text on the orange, green, blue and brown fills: 4.5:1 or more on each */
   --brown: #b3261e;
   --code-bg: #1c2230;
   --code-ink: #e8ebf2;
@@ -30,6 +31,7 @@
   --orange: #f0904f;
   --green: #5cc27f;
   --blue: #a28cff;
+  --on-accent: #10131a; /* text on the orange, green, blue and brown fills: 4.5:1 or more on each */
   --brown: #ff8a80;
   --code-bg: #10131a;
   --code-ink: #e8ebf2;
@@ -48,6 +50,7 @@
   --orange: #fcee0a;
   --green: #00f0a8;
   --blue: #ff2a6d;
+  --on-accent: #10131a; /* text on the orange, green, blue and brown fills: 4.5:1 or more on each */
   --brown: #ff5c85;
   --code-bg: #07060e;
   --code-ink: #d9f7ff;
@@ -65,6 +68,7 @@
   --orange: #e30613;
   --green: #00803a;
   --blue: #e30613;
+  --on-accent: #ffffff; /* text on the orange, green, blue and brown fills: 4.5:1 or more on each */
   --brown: #c8000f;
   --code-bg: #000000;
   --code-ink: #f2f2f2;
@@ -82,6 +86,7 @@
   --orange: #b04600;
   --green: #007736;
   --blue: #2b50ff;
+  --on-accent: #ffffff; /* text on the orange, green, blue and brown fills: 4.5:1 or more on each */
   --brown: #cf0029;
   --code-bg: #16161d;
   --code-ink: #f4f4f4;
@@ -99,6 +104,7 @@
   --color-pair-orange: var(--orange);
   --color-pair-green: var(--green);
   --color-pair-blue: var(--blue);
+  --color-on-accent: var(--on-accent);
   --color-pair-brown: var(--brown);
   --font-display: var(--font-sans-face);
   --font-sans: var(--font-sans-face);
@@ -145,7 +151,7 @@ kbd,
     border-radius: 0.375rem;
     border: 1.5px solid var(--color-pair-blue);
     background: var(--color-pair-blue);
-    color: #fff;
+    color: var(--color-on-accent);
     padding: 0.55rem 1.1rem;
     font-weight: 700;
     cursor: pointer;
@@ -322,6 +328,12 @@ kbd,
   font-family: var(--font-mono);
   font-weight: 700;
   font-variant-ligatures: none;
+}
+/* A badge not earned yet: an outline in the muted text colour, still readable. */
+.badge-mark.badge-locked {
+  background: transparent;
+  color: var(--color-muted);
+  border: 1.5px dashed var(--color-line);
 }
 .theme-menu:not(:popover-open) {
   display: none;

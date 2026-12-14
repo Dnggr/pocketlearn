@@ -15,7 +15,7 @@ export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
     <div className="card space-y-4 p-4 sm:p-5">
       
       <p>{w.prompt}</p>
-      <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] p-3 font-mono text-[0.95rem] leading-loose whitespace-pre text-[var(--code-ink)]">
+      <pre tabIndex={0} className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] p-3 font-mono text-[0.95rem] leading-loose whitespace-pre text-[var(--code-ink)]">
         {parts.map((part, k) => {
           const m = /^\[\[(\d+)\]\]$/.exec(part);
           if (!m) return <span key={k}>{part}</span>;

@@ -18,7 +18,7 @@ export function Bug({ w }: { w: Extract<Widget, { kind: "bug" }> }) {
         <Rich text={w.prompt} />
       </p>
       <p className="text-sm font-bold text-muted">Tap the line with the bug.</p>
-      <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] py-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
+      <pre tabIndex={0} className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] py-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
         {lines.map((text, i) => {
           const n = i + 1;
           const isBug = n === w.line;
@@ -30,11 +30,13 @@ export function Bug({ w }: { w: Extract<Widget, { kind: "bug" }> }) {
             <div key={i}>
               <button
                 disabled={done || wrong}
-                aria-label={`Line ${n}: ${text.trim() || "blank"}`}
                 onClick={() => (isBug ? setFound(true) : setMissed([...missed, n]))}
                 className={`flex w-full cursor-pointer px-2 text-left transition-colors disabled:cursor-default ${tone}`}
               >
-                <span className="mr-3 w-5 flex-none text-right text-[#6b7d96] select-none">{n}</span>
+                <span className="mr-3 w-5 flex-none text-right text-[#6b7d96] select-none">
+                  <span className="sr-only">Line </span>
+                  {n}
+                </span>
                 <span className={`whitespace-pre ${done && isBug ? "line-through decoration-[#ff8a8a]" : ""}`}>{text || " "}</span>
               </button>
               {done && isBug && (

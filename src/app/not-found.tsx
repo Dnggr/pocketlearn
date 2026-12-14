@@ -5,7 +5,7 @@ export const metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <div className="max-w-2xl">
-      <pre className="overflow-x-auto rounded-lg bg-[var(--code-bg)] p-4 font-mono text-base text-[var(--code-ink)]">
+      <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-[var(--code-bg)] p-4 font-mono text-base text-[var(--code-ink)]">
         <span className="text-[#ff8a80]">FileNotFoundError</span>: there is no page at this address
       </pre>
       <h1 className="mt-8 text-4xl sm:text-5xl">This page doesn&apos;t exist</h1>

@@ -26,7 +26,7 @@ export function Code({ code, lang, caption, copy = true }: { code: string; lang:
           </button>
         )}
       </figcaption>
-      <pre className="overflow-x-auto py-3 font-mono text-[0.95rem] leading-relaxed">
+      <pre tabIndex={0} className="overflow-x-auto py-3 font-mono text-[0.95rem] leading-relaxed">
         {lines.map((line, i) => (
           <div key={i} className="flex">
             <span className="w-10 flex-none pr-3 text-right text-[#5d6576] select-none" aria-hidden>
