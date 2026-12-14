@@ -51,6 +51,37 @@ export const cpp: Course = {
         answers: [[">>"], ["<<"]],
         why: "The arrows show which way the data goes: >> from cin into age, << from the text out to cout.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does `std::cout << "Sum: " << 3 + 4 << "\\n";` print?',
+            options: ["Sum: 7", "Sum: 3 + 4", "Sum: 34", "Sum:7"],
+            answer: 0,
+            why: "3 + 4 is outside the quotes, so it is worked out first and cout shows 7. The space inside the quotes is printed as it is.",
+          },
+          {
+            q: "What does the `std::` in `std::cout` tell you?",
+            options: ["The name comes from the **standard library**", "The line is a comment", "The value is a string", "The program is written in C"],
+            answer: 0,
+            why: "`std::` marks a name that belongs to the standard library, which is where cout and cin come from.",
+          },
+          {
+            q: "Which line prints `Hi` and then ends the line?",
+            options: ['std::cout << "Hi" << "\\n";', 'std::cout >> "Hi" >> "\\n";', 'std::cout("Hi\\n");', 'std::cout << Hi << "\\n";'],
+            answer: 0,
+            why: "Output goes to cout with `<<`. Without quotes, `Hi` would be the name of a variable that does not exist.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "This should read an age and print it plus one: typing `14` should print `Next year you will be 15`. It prints `Next year you will be 141` instead.",
+          code: '#include <iostream>\n\nint main() {\n    int age;\n    std::cin >> age;\n    std::cout << "Next year you will be " << age << 1 << "\\n";\n    return 0;\n}',
+          line: 6,
+          fix: '    std::cout << "Next year you will be " << age + 1 << "\\n";',
+          why: "Each `<<` sends a separate value, so `<< age << 1` prints 14 and then 1 with nothing between them. `age + 1` does the sum first and sends one value.",
+        },
+      },
       make: {
         task: "Do the Pocket calculator lab: read two whole numbers with one `std::cin >> a >> b;` and print their sum, their difference and their product, each on its own line with a label.",
         lab: "cpp-calculator",
@@ -100,6 +131,37 @@ export const cpp: Course = {
         answers: [["+"], ["size", "length"]],
         why: "+ joins strings, so first, a space and last become one string. .size() counts every character, the space too: 3 + 1 + 8 is 12.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'After `std::string w = "cat";`, what does `std::cout << w + "s" << " " << w.size();` print?',
+            options: ["cats 3", "cats 4", "cat s 3", "cats 2"],
+            answer: 0,
+            why: '`w + "s"` makes a new string to print but does not change w, so w still has 3 letters.',
+          },
+          {
+            q: "Which values can a **bool** hold?",
+            options: ["`true` or `false`", "Any whole number", "A single letter", "Any text"],
+            answer: 0,
+            why: "A bool has just two values, `true` and `false`. It is the type that comparisons give.",
+          },
+          {
+            q: "The user types `Ana Maria Lopez`. Which line reads the whole name into `std::string name;`?",
+            options: ["std::getline(std::cin, name);", "std::cin >> name;", "std::getline(name);", "std::cin << name;"],
+            answer: 0,
+            why: "`std::getline` reads everything up to the end of the line, spaces included. `std::cin >> name` stops at the first space.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "Two friends split 7 coins, so this should print `Each friend pays 3.5`. It prints `Each friend pays 3` instead.",
+          code: '#include <iostream>\n\nint main() {\n    auto each = 7 / 2;\n    std::cout << "Each friend pays " << each << "\\n";\n    return 0;\n}',
+          line: 4,
+          fix: "    auto each = 7.0 / 2;",
+          why: "7 and 2 are both ints, so `7 / 2` is whole-number division and gives 3, and auto makes each an int. With `7.0` the sum is done in doubles and auto makes each a double.",
+        },
+      },
       make: {
         task: "Write a program that reads a whole line, a name that may contain spaces, and prints `Hello, ` with the name and `!`. Use std::getline so the Pocket Lab's `Juan dela Cruz` is read in full.",
         lab: "cpp-greeting",
@@ -148,6 +210,37 @@ export const cpp: Course = {
         code: '#include <iostream>\n\nint main() {\n    int score;\n    std::cin >> score;\n    if (score >= 50 [[0]] score <= 100) {\n        std::cout << "pass\\n";\n    } [[1]] {\n        std::cout << "fail\\n";\n    }\n    return 0;\n}',
         answers: [["&&", "and"], ["else"]],
         why: "Both limits must hold, so the two tests are joined with && (C++ also accepts the word and). else catches every other score.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `std::string a = "Yes"; if (a == "yes") std::cout << "match"; else std::cout << "no match";`',
+            options: ["no match", "match", "matchno match", "Nothing"],
+            answer: 0,
+            why: '`==` compares strings letter by letter, and capital Y is a different letter from y, so `"Yes" == "yes"` is false and the else runs.',
+          },
+          {
+            q: "When is `a || b` true?",
+            options: ["When at least one of a and b is true", "Only when both are true", "Only when exactly one is true", "Only when both are false"],
+            answer: 0,
+            why: "`||` means or: one true part is enough, and two true parts are fine too.",
+          },
+          {
+            q: "Which line checks whether x is equal to 10?",
+            options: ["if (x == 10)", "if (x = 10)", "if (x === 10)", "if (x equals 10)"],
+            answer: 0,
+            why: "`==` compares. `x = 10` stores 10 in x and is always true; `===` does not exist in C++.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "A score of 50 or more should print `pass`. Typing `50` prints `fail` instead.",
+          code: '#include <iostream>\n\nint main() {\n    int score;\n    std::cin >> score;\n    if (score > 50) {\n        std::cout << "pass\\n";\n    } else {\n        std::cout << "fail\\n";\n    }\n    return 0;\n}',
+          line: 6,
+          fix: "    if (score >= 50) {",
+          why: "`score > 50` is false when score is exactly 50, so 50 falls into the else. `>=` includes 50 itself.",
+        },
       },
       make: {
         task: "Write a program that reads two whole numbers and prints only the bigger one. The Pocket Lab also tries two negative numbers and two equal numbers.",
@@ -211,6 +304,37 @@ export const cpp: Course = {
         ],
         why: "n must be declared before cin can fill it, and filled before the loop uses it. The inner } closes the loop, then main returns and the last } closes main.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "What does `for (int i = 1; i <= 3; i++) std::cout << i * 2;` print?",
+            options: ["246", "24", "2468", "123"],
+            answer: 0,
+            why: "i is 1, 2 and 3, so it prints 2, 4 and 6. cout adds no spaces, so they run together as 246.",
+          },
+          {
+            q: "A `while` loop's condition is already false the first time it is checked. How many times does its block run?",
+            options: ["0", "1", "2", "It never stops"],
+            answer: 0,
+            why: "The condition is checked **before** each round, including the first, so the block is skipped completely.",
+          },
+          {
+            q: "You add up numbers in a loop with `total += n;`. Where should `int total = 0;` go?",
+            options: ["Before the loop", "Inside the loop, before `total += n;`", "After the loop", "Inside the loop, after `total += n;`"],
+            answer: 0,
+            why: "Set the total to 0 once, before the loop. Inside the loop it would be reset every round, and after the loop it would be too late.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "This should add up 1 to 5 and print `Sum of 1 to 5: 15`. It prints `Sum of 1 to 5: 10` instead.",
+          code: '#include <iostream>\n\nint main() {\n    int total = 0;\n    for (int i = 1; i < 5; i++) {\n        total += i;\n    }\n    std::cout << "Sum of 1 to 5: " << total << "\\n";\n    return 0;\n}',
+          line: 5,
+          fix: "    for (int i = 1; i <= 5; i++) {",
+          why: "`i < 5` stops before 5, so only 1 to 4 are added. `i <= 5` lets 5 have its round too.",
+        },
+      },
       make: {
         task: "Write a program that reads a whole number and prints the sum of its digits: 1234 gives 10. A while loop can take the last digit with `n % 10` and remove it with `n / 10` until n is 0.",
         lab: "cpp-digit-sum",
@@ -260,6 +384,37 @@ export const cpp: Course = {
         code: '#include <iostream>\n\nvoid swapValues(int[[0]] a, int& b) {\n    int t = a;\n    a = b;\n    b = [[1]];\n}\n\nint main() {\n    int x = 1;\n    int y = 2;\n    swapValues(x, y);\n    std::cout << x << " " << y << "\\n";\n    return 0;\n}',
         answers: [["&"], ["t"]],
         why: "Both parameters must be references, or a would only be a copy and x would never change. t keeps the old value of a, because a = b has already replaced it.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "With `int square(int n) { return n * n; }`, what does `std::cout << square(3) + 1;` print?",
+            options: ["10", "16", "9", "7"],
+            answer: 0,
+            why: "square(3) gives back 9, and then 1 is added: 10. 16 would be square(4).",
+          },
+          {
+            q: "What does the return type **void** mean?",
+            options: ["The function gives nothing back", "The function gives back 0", "The function takes no parameters", "The function cannot be called from main"],
+            answer: 0,
+            why: "A void function does its job, such as printing, but has no value to hand back to the caller.",
+          },
+          {
+            q: "A function only reads a std::string and should not copy it. Which parameter is written correctly?",
+            options: ["const std::string& text", "const& std::string text", "std::string text&", "& std::string text"],
+            answer: 0,
+            why: "The `&` goes right after the type, and `const` in front: `const std::string& text`. The other orders do not compile.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "addBonus should add 5 to the caller's points, so this should print `15`. It prints `10` instead.",
+          code: '#include <iostream>\n\nvoid addBonus(int score) {\n    score = score + 5;\n}\n\nint main() {\n    int points = 10;\n    addBonus(points);\n    std::cout << points << "\\n";\n    return 0;\n}',
+          line: 3,
+          fix: "void addBonus(int& score) {",
+          why: "`int score` is pass by value: the function adds 5 to its own copy and points never changes. `int& score` makes score another name for points.",
+        },
       },
       make: {
         task: "Do the Score keeper lab: write a function `void addPoints(int& score, int points)` that adds points to a score, and a function `bool hasWon(int score)` that gives true from 100 up. Call addPoints once per round from main, printing the score each time, then print whether it has won.",
@@ -315,6 +470,37 @@ export const cpp: Course = {
         answers: [["push_back"], [":"], ["+="]],
         why: "push_back adds 6 at the end. for (int p : prices) gives p each price in turn, and total += p adds it on: 4 + 10 + 6 is 20.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "After `std::vector<int> v = {2, 4, 6};`, what does `std::cout << v[1] + v.size();` print?",
+            options: ["7", "5", "9", "4"],
+            answer: 0,
+            why: "Items count from 0, so v[1] is 4, and v.size() is 3. 4 + 3 is 7.",
+          },
+          {
+            q: "Why does `for (int s : scores) { s += 5; }` leave the vector unchanged?",
+            options: ["s is a copy of each item", "A range-for cannot use +=", "A range-for only visits the first item", "A vector cannot change after it is made"],
+            answer: 0,
+            why: "`int s` gets a copy of each item in turn. To change the items themselves, use a reference: `for (int& s : scores)`.",
+          },
+          {
+            q: "A vector `v` has 4 items. Which reaches the last one?",
+            options: ["v[3]", "v[4]", "v[v.size()]", "v[-1]"],
+            answer: 0,
+            why: "With 4 items the numbers are 0, 1, 2 and 3, so the last is v[3]. v[4] is past the end, and C++ does not stop you reading it.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "This should add up every number in the vector and print `12`. It prints `9` instead.",
+          code: '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {3, 8, 1};\n    int total = 0;\n    for (int i = 1; i < nums.size(); i++) {\n        total += nums[i];\n    }\n    std::cout << total << "\\n";\n    return 0;\n}',
+          line: 7,
+          fix: "    for (int i = 0; i < nums.size(); i++) {",
+          why: "The first item is nums[0], so starting at 1 skips the 3. A range-for, `for (int n : nums)`, avoids this mistake altogether.",
+        },
+      },
       make: {
         task: "Write a program that reads a count and that many numbers into a vector, then prints them in reverse order, their total and the largest. Write the total and the largest as functions that take the vector as `const &`.",
         lab: "cpp-reverse",
@@ -366,6 +552,37 @@ export const cpp: Course = {
         code: '#include <iostream>\n#include <string>\n\nstruct Book {\n    std::string title;\n    int pages;\n[[0]]\n\nint main() {\n    Book b = {"Dune", 412};\n    std::cout << b[[1]]title << " has " << b.[[2]] << " pages\\n";\n    return 0;\n}',
         answers: [["};"], ["."], ["pages"]],
         why: "A struct ends with a curly bracket and a semicolon. b.title and b.pages use a dot to reach each member.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "With `struct Box { int w; int h; };`, what does `Box b = {3, 4}; b.w = b.h; std::cout << b.w * b.h;` print?",
+            options: ["16", "12", "7", "9"],
+            answer: 0,
+            why: "The values fill the members in order, so w is 3 and h is 4. Then w is set to h's 4, and 4 * 4 is 16.",
+          },
+          {
+            q: "What is a **member** of a struct?",
+            options: ["One named value inside it, with its own type", "A copy of the struct", "A function that runs before main", "A vector that holds the struct"],
+            answer: 0,
+            why: "A struct groups a few values, and each of them is a member, reached with a dot such as `p.age`.",
+          },
+          {
+            q: "With `struct Pet { std::string name; int age; };`, which line makes a Pet called Rex, aged 3?",
+            options: ['Pet p = {"Rex", 3};', 'Pet p = {3, "Rex"};', 'Pet p = ("Rex", 3);', 'Pet = {"Rex", 3};'],
+            answer: 0,
+            why: "The values go in curly brackets in the same order as the members: name first, then age. The variable needs a name too.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "Every pet should get one year older, so this should print `4 6`. It prints `3 5` instead.",
+          code: '#include <iostream>\n#include <vector>\n\nstruct Pet {\n    int age;\n};\n\nint main() {\n    std::vector<Pet> pets = {{3}, {5}};\n    for (Pet p : pets) {\n        p.age += 1;\n    }\n    std::cout << pets[0].age << " " << pets[1].age << "\\n";\n    return 0;\n}',
+          line: 10,
+          fix: "    for (Pet& p : pets) {",
+          why: "`Pet p` copies each struct, so only the copies get older. `Pet& p` makes p another name for each pet in the vector.",
+        },
       },
       make: {
         task: "Do the Top of the class lab: write a struct `Student` with a name and a mark, read the students into a `std::vector<Student>`, print each name and mark with a range-for, then print the student with the highest mark.",
@@ -419,6 +636,37 @@ export const cpp: Course = {
         answers: [["map"], ["first"], ["second"]],
         why: "std::map comes from <map>. In each pair, .first is the key and .second is the value, and the loop visits the keys in alphabetical order.",
       },
+      practice: {
+        quiz: [
+          {
+            q: 'What does this print? `std::map<std::string, int> m; m["x"] = 2; std::cout << m["y"] << " "; std::cout << m.size();`',
+            options: ["0 2", "0 1", "2 2", "Nothing: it is an error"],
+            answer: 0,
+            why: 'y is not a key, so `m["y"]` quietly adds it with the value 0. Now the map has two keys, x and y.',
+          },
+          {
+            q: "Why use `m.count(key)` rather than `m[key]` to find out whether a key is in a map?",
+            options: ["`m[key]` adds the key when it is missing", "`m[key]` crashes when the key is missing", "`count` is the only way to read a value", "`count` sorts the map first"],
+            answer: 0,
+            why: "Reading `m[key]` for a missing key adds it with the value 0, which changes the map. count only looks.",
+          },
+          {
+            q: "Which line makes a map whose keys are words and whose values are whole numbers?",
+            options: ["std::map<std::string, int> m;", "std::map<int, std::string> m;", "std::map m<std::string, int>;", "std::map<std::string> m;"],
+            answer: 0,
+            why: "The key type comes first and the value type second, both inside the angle brackets after `std::map`.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "cpp",
+          prompt: "This should count how often each word is typed. For the input `hi yo hi` it should print `2`, but it prints `1`.",
+          code: '#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> counts;\n    std::string word;\n    while (std::cin >> word) {\n        counts[word] = 1;\n    }\n    std::cout << counts["hi"] << "\\n";\n    return 0;\n}',
+          line: 9,
+          fix: "        counts[word] += 1;",
+          why: "`= 1` sets the count back to 1 every time a word is seen. `+= 1` adds one to what is already there, and a new word starts at 0.",
+        },
+      },
       make: {
         task: "Do the Word counter lab: read words with `while (std::cin >> word)`, count each one in a `std::map<std::string, int>`, and then print every word with its count, one per line.",
         lab: "cpp-word-count",
@@ -437,6 +685,11 @@ export const cpp: Course = {
     { q: "`std::vector<int> v = {3, 1, 4};` What is v[2]?", options: ["3", "1", "4", "An error"], answer: 2, why: "Items count from 0: v[0] is 3, v[1] is 1, v[2] is 4." },
     { q: "How do you reach the `age` member of a struct variable `p`?", options: ["p.age", "p[age]", "age.p", "p(age)"], answer: 0, why: "A dot reaches one member of a struct: p.age." },
     { q: "In which order does a range-for visit the pairs of a std::map?", options: ["Sorted by key", "In the order they were added", "Sorted by value", "A different order each run"], answer: 0, why: "std::map keeps its keys sorted, so a range-for always visits them in key order." },
+    { q: 'What does `std::cout << "7" << 7 + 1;` print?', options: ["78", "7 8", "15", "An error"], answer: 0, why: 'The first value is the text "7", then 7 + 1 is worked out as 8. cout adds no space between them.' },
+    { q: "Which condition is true when n is **not** 0?", options: ["n != 0", "n == 0", "n = 0", "n <> 0"], answer: 0, why: "`!=` means not equal. `n = 0` stores 0 instead of comparing, and `<>` is not C++." },
+    { q: "What does `int i = 10; while (i > 0) { i -= 4; } std::cout << i;` print?", options: ["-2", "2", "0", "6"], answer: 0, why: "i goes 10, 6, 2, -2. 2 > 0 is still true, so one more round runs, and -2 is the first value that stops the loop." },
+    { q: "With `int twice(int n) { return n * 2; }`, what is `twice(twice(3))`?", options: ["12", "6", "9", "36"], answer: 0, why: "The inner call runs first and gives 6, then twice(6) gives 12." },
+    { q: "What is `v.size()` right after `std::vector<int> v;`?", options: ["0", "1", "-1", "An error"], answer: 0, why: "A vector made with no values starts empty, so its size is 0 until you push_back something." },
   ],
   tips: [
     "Read C++ compiler errors from the first line that names your file; the rest is often the compiler explaining itself.",
