@@ -186,6 +186,41 @@ export async function signIn() {
   }
 }
 
+// "Delete my account": everything PocketLearn keeps about the signed-in person, then the sign-in
+// itself. Firebase only deletes a sign-in made in the last few minutes, so it may ask for Google
+// again first. The listeners stop first, so this browser does not save the progress back.
+export async function deleteAccount() {
+  const f = firestore();
+  if (!f || !firebaseReady) return;
+  const { auth } = await modules();
+  const a = auth.getAuth(firebaseApp()!);
+  const user = a.currentUser;
+  if (!user) return;
+  const { deleteClassData } = await import("./classes");
+  await deleteClassData();
+  stopRemote?.();
+  stopLocal?.();
+  stopRemote = stopLocal = null;
+  flush = null;
+  replaceProgress({}); // this browser's copy too, so nothing can be synced back
+  await f.store.deleteDoc(f.store.doc(f.db, "users", f.uid));
+  try {
+    await auth.deleteUser(user);
+  } catch (error) {
+    if ((error as { code?: string }).code !== "auth/requires-recent-login") throw error;
+    try {
+      await auth.reauthenticateWithPopup(user, new auth.GoogleAuthProvider());
+      await auth.deleteUser(user);
+    } catch {
+      // The progress and class records are gone already; only the sign-in itself is left. Sign out,
+      // so this browser holds nothing, and say how to finish.
+      await auth.signOut(a);
+      throw new Error("Your progress and classes are deleted. To delete the sign-in too, sign in again and press Delete my account once more.");
+    }
+  }
+  // onAuthStateChanged(null) clears this browser's copy, as on sign-out.
+}
+
 export async function signOut() {
   if (!firebaseReady) return;
   const { auth } = await modules();

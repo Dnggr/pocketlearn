@@ -43,6 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-line px-5 py-6 text-center font-mono text-sm text-muted">
           <Link className="underline underline-offset-4" href="/progress">
             Your progress: saved in this browser, and on your account when you sign in.
+          </Link>{" "}
+          ·{" "}
+          <Link className="underline underline-offset-4" href="/privacy">
+            Privacy
           </Link>
         </footer>
         <div className="h-16 sm:hidden" aria-hidden />

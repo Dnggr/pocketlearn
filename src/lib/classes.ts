@@ -237,3 +237,22 @@ async function syncClasses(catalog: CatalogCourse[]) {
     }
   }
 }
+
+// --- Deleting an account (src/lib/account.ts, deleteAccount) ---
+
+// Everything class mode keeps about this person: their record in every class they joined, and
+// every class they made (with its learners' records). Left behind: teachers/{uid} with an empty
+// list, which holds nothing about anyone.
+export async function deleteClassData() {
+  const { store, db, uid } = need();
+  for (const code of getJoined()) {
+    try {
+      await store.deleteDoc(store.doc(db, "classes", code, "members", uid));
+    } catch (e) {
+      if (errorCode(e) !== "permission-denied") throw e; // the class is already gone
+    }
+  }
+  const teacher = await store.getDoc(store.doc(db, "teachers", uid));
+  const made: unknown = teacher.data()?.classes;
+  for (const code of Array.isArray(made) ? made : []) if (typeof code === "string" && CODE.test(code)) await deleteClass(code);
+}

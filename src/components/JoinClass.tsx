@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAccount } from "@/lib/account";
@@ -120,6 +121,12 @@ function Offer({ code }: { code: string }) {
         <p className="mt-2">
           Nothing else: not your email, not your answers, not when you learn. You can leave whenever you like, and what the teacher sees is
           deleted.
+        </p>
+        <p className="mt-2 text-base text-muted">
+          Under 13? Ask a parent or guardian first.{" "}
+          <Link className="underline" href="/privacy#classes">
+            How classes use your data
+          </Link>
         </p>
       </div>
       <label className="block">

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { interviewId } from "@/content/ids";
-import { signOut, useAccount } from "@/lib/account";
+import { deleteAccount, signOut, useAccount } from "@/lib/account";
 import { resetProgress, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
 import { Achievements } from "./Achievements";
@@ -43,6 +43,59 @@ function AccountCard() {
       <p className="w-full text-base text-muted">
         Signing out clears your progress from this browser, so the next person on this device starts fresh. It stays on your account: sign in again
         to get it back.
+      </p>
+      <DeleteAccount />
+    </div>
+  );
+}
+
+// Deletes everything PocketLearn keeps about this person (see /privacy), after a second press.
+function DeleteAccount() {
+  const [step, setStep] = useState<"idle" | "confirm" | "busy">("idle");
+  const [problem, setProblem] = useState("");
+  const go = async () => {
+    setStep("busy");
+    setProblem("");
+    try {
+      await deleteAccount();
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "That did not work. Check you are online and try again.");
+      setStep("idle");
+    }
+  };
+  return (
+    <div className="w-full border-t border-line pt-4">
+      {step === "idle" ? (
+        <button className="btn btn-quiet" onClick={() => setStep("confirm")}>
+          Delete my account
+        </button>
+      ) : (
+        <div className="space-y-3">
+          <p>
+            <strong>Delete your account?</strong> This deletes your progress, your place in any class, every class you made (with what its learners
+            shared there), and your sign-in. It cannot be undone. Google may ask you to sign in once more first.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button className="btn" disabled={step === "busy"} onClick={go}>
+              {step === "busy" ? "Deleting..." : "Yes, delete everything"}
+            </button>
+            <button className="btn btn-quiet" disabled={step === "busy"} onClick={() => setStep("idle")}>
+              Keep my account
+            </button>
+          </div>
+        </div>
+      )}
+      {problem && (
+        <p role="alert" className="mt-3 font-bold text-warn">
+          {problem}
+        </p>
+      )}
+      <p className="mt-2 text-base text-muted">
+        What is kept and who can see it:{" "}
+        <Link className="underline" href="/privacy">
+          privacy
+        </Link>
+        .
       </p>
     </div>
   );
