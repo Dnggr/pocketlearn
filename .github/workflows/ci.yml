@@ -1,0 +1,57 @@
+name: CI
+
+# Type check, lint and build the site, then check every Pocket Lab with PocketCode's own checker:
+# each solution must pass all its tests and each starter must fail at least one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pocketcode_ref:
+        description: "PocketCode branch or tag whose checker to use"
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      # No Firebase settings: the build works without them (progress then stays in the browser).
+      - run: npm run build
+
+  labs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: dnggr/pocketcode
+          ref: ${{ inputs.pocketcode_ref || 'main' }}
+          path: pocketcode
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      # The runner already has gcc, g++, bash and sqlite3 (Python's); PocketCode picks them up.
+      - run: npx -y tsx scripts/export-labs.ts > "$RUNNER_TEMP/labs.json"
+      - run: python3 scripts/check-labs.py "$RUNNER_TEMP/labs.json" pocketcode/lite/server.py

@@ -13,10 +13,11 @@ service cloud.firestore {
         && d.name is string && d.name.size() <= 100
         && d.updated == request.time
         && d.progress is map
-        && d.progress.keys().hasOnly(['done', 'quiz', 'days'])
+        && d.progress.keys().hasOnly(['done', 'quiz', 'days', 'reset'])
         && d.progress.done is list && d.progress.done.size() <= 2000
         && d.progress.quiz is map && d.progress.quiz.size() <= 100
-        && (!('days' in d.progress) || (d.progress.days is list && d.progress.days.size() <= 400));
+        && (!('days' in d.progress) || (d.progress.days is list && d.progress.days.size() <= 400))
+        && (!('reset' in d.progress) || (d.progress.reset is int && d.progress.reset >= 0));
     }
     match /users/{uid} {
       allow read, delete: if owner(uid);

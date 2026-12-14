@@ -6,6 +6,7 @@
 //   /_next/static: these file names change with their content, so a saved copy is never stale.
 
 const PAGES = "pocketlearn-pages";
+const MAX_PAGES = 150; // about 150 lessons and labs, a few MB; the oldest go first (OfflinePages.tsx uses the same number)
 const STATIC = "pocketlearn-static";
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -18,7 +19,7 @@ async function page(request) {
   try {
     const response = await fetch(request);
     const { origin, pathname } = new URL(request.url); // one copy per page, whatever its query
-    if (response.ok) cache.put(origin + pathname, response.clone());
+    if (response.ok) cache.put(origin + pathname, response.clone()).then(() => trim(cache, MAX_PAGES));
     return response;
   } catch {
     return (await cache.match(request, { ignoreSearch: true })) ?? new Response(OFFLINE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
@@ -34,7 +35,8 @@ async function asset(request) {
   return response;
 }
 
-// Each deploy brings new file names, so drop the oldest once there are too many.
+// Keep a cache from growing without end (each deploy brings new file names; every page opened adds
+// one): drop the oldest once there are too many. A page saved again moves to the end.
 async function trim(cache, max) {
   const keys = await cache.keys();
   await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));

@@ -4,9 +4,12 @@ import { useSyncExternalStore } from "react";
 // done: lesson ids ("python/loops") and solved labs ("lab/py-greeting").
 // quiz: best percentage per course slug.
 // days: the local dates ("2026-12-13") on which something was finished, for the streak.
+// reset: when the learner last cleared their progress (milliseconds since 1970, 0 for never). When two
+//        copies meet (this browser and the account), the one cleared more recently wins outright,
+//        so a reset on one device is not undone by another device adding its old ticks back.
 const KEY = "pocketlearn-progress";
-export type Progress = { done: string[]; quiz: Record<string, number>; days: string[] };
-const EMPTY: Progress = { done: [], quiz: {}, days: [] };
+export type Progress = { done: string[]; quiz: Record<string, number>; days: string[]; reset: number };
+const EMPTY: Progress = { done: [], quiz: {}, days: [], reset: 0 };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 let cachedRaw: string | null = null;
@@ -15,8 +18,9 @@ let cached = EMPTY;
 // Anything may be in localStorage or in an account record: keep only what has the right shape.
 export function clean(value: unknown): Progress {
   if (typeof value !== "object" || value === null) return EMPTY;
-  const { done, quiz, days } = value as Partial<Progress>;
+  const { done, quiz, days, reset } = value as Partial<Progress>;
   return {
+    reset: typeof reset === "number" && Number.isSafeInteger(reset) && reset > 0 ? reset : 0,
     days: Array.isArray(days) ? [...new Set(days.filter((d) => typeof d === "string" && DAY.test(d)))].sort().slice(-400) : [],
     done: Array.isArray(done) ? [...new Set(done.filter((id) => typeof id === "string" && id.length < 120))].slice(0, 2000) : [],
     quiz:
@@ -28,14 +32,17 @@ export function clean(value: unknown): Progress {
   };
 }
 
-// Two records combined: everything done in either, the best score of either.
+// Two records combined: everything done in either, the best score of either. If one was cleared
+// after the other, the other's ticks predate that reset and are dropped.
 export function merge(a: Progress, b: Progress): Progress {
+  if (a.reset !== b.reset) return a.reset > b.reset ? a : b;
   const quiz = { ...a.quiz };
   for (const [k, n] of Object.entries(b.quiz)) quiz[k] = Math.max(n, quiz[k] ?? 0);
-  return { done: [...new Set([...a.done, ...b.done])], quiz, days: [...new Set([...a.days, ...b.days])].sort().slice(-400) };
+  return { done: [...new Set([...a.done, ...b.done])], quiz, days: [...new Set([...a.days, ...b.days])].sort().slice(-400), reset: a.reset };
 }
 
 export const same = (a: Progress, b: Progress) =>
+  a.reset === b.reset &&
   a.done.length === b.done.length &&
   a.done.every((d) => b.done.includes(d)) &&
   Object.keys(a.quiz).length === Object.keys(b.quiz).length &&
@@ -87,9 +94,9 @@ export function useProgress() {
 export const today = (d = new Date()) => d.toLocaleDateString("en-CA");
 
 // A learner did something: save it, add today to the streak, and announce what it earned.
-function record(next: Omit<Progress, "days">) {
+function record(next: Omit<Progress, "days" | "reset">) {
   const before = read();
-  const after = { ...next, days: before.days.includes(today()) ? before.days : [...before.days, today()] };
+  const after = { ...next, reset: before.reset, days: before.days.includes(today()) ? before.days : [...before.days, today()] };
   write(after);
   window.dispatchEvent(new CustomEvent("earned", { detail: { before, after } }));
 }
@@ -106,6 +113,12 @@ export function saveQuiz(slug: string, percent: number) {
 
 export function replaceProgress(value: unknown) {
   write(clean(value));
+}
+
+// The learner's "Clear my progress": empty, stamped now, so the account and every other device
+// signed in to it drop their copies too.
+export function resetProgress() {
+  write({ ...EMPTY, reset: Date.now() });
 }
 
 export const readProgress = () => read();

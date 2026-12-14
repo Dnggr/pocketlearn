@@ -80,6 +80,9 @@ export async function startAccount() {
       set({ state: "out" });
       return;
     }
+    // Progress made before signing in has no owner. It is added to the account even if the account
+    // was cleared at some point: it belongs to the person signing in now, not to a time before that.
+    let adopt = !owner();
     if (owner() && owner() !== user.uid) replaceProgress({});
     setOwner(user.uid);
     const base = { state: "in" as const, uid: user.uid, name: user.displayName ?? user.email ?? "You", email: user.email ?? "", photo: user.photoURL };
@@ -103,7 +106,11 @@ export async function startAccount() {
       ref,
       (snap) => {
         const remote = clean(snap.data()?.progress);
-        const local = readProgress();
+        let local = readProgress();
+        if (adopt && snap.exists()) {
+          adopt = false;
+          local = { ...local, reset: remote.reset };
+        }
         const both = merge(local, remote);
         if (!same(both, local)) replaceProgress(both);
         if (!same(both, remote) && !(lastSaved && same(both, lastSaved))) save(both);

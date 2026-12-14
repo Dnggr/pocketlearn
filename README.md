@@ -30,6 +30,10 @@ npx -y tsx scripts/export-labs.ts > /tmp/labs.json
 python3 scripts/check-labs.py /tmp/labs.json ../pocketcode/lite/server.py
 ```
 
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: type check, lint,
+`npm test` (`tests/*.test.ts`), build, and the lab check above against PocketCode's `main` (run it by
+hand with another PocketCode branch from the Actions tab).
+
 ## Develop
 
 ```bash
@@ -38,7 +42,10 @@ npm install
 npm run dev
 ```
 
-Firestore rules: `npx firebase-tools deploy --only firestore:rules`.
+Firestore rules: `npx firebase-tools deploy --only firestore:rules`. Deploy the rules **before** the
+site whenever a change to the stored record needs them (for example `progress.reset`, which lets
+*Clear my progress* reach every signed-in device): the old rules refuse the new field, so syncing
+stops until they are deployed.
 
 To test sign-in and sync without touching the real project, run the Firebase emulators (Auth on
 port 9099, Firestore on 8181) and build against them. Their sign-in page lets you make fake Google

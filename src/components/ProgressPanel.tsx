@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { interviewId } from "@/content/ids";
 import { signOut, useAccount } from "@/lib/account";
-import { replaceProgress, useProgress } from "@/lib/progress";
+import { resetProgress, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
 import { Achievements } from "./Achievements";
 import { useCatalog } from "./CatalogProvider";
@@ -109,7 +109,7 @@ export function ProgressPanel() {
       </section>
       <section>
         <h2 className="text-3xl">Start again</h2>
-        <p className="mt-2 max-w-[60ch]">This clears every tick and quiz score in this browser and on your account. A device that is signed in at the same time may add its own ticks back. It cannot be undone.</p>
+        <p className="mt-2 max-w-[60ch]">This clears every tick and quiz score in this browser, on your account and on your other signed-in devices. It cannot be undone.</p>
         {!confirming ? (
           <button className="btn btn-quiet mt-3" onClick={() => setConfirming(true)}>
             Clear my progress
@@ -117,7 +117,7 @@ export function ProgressPanel() {
         ) : (
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <strong>Clear everything?</strong>
-            <button className="btn" onClick={() => (replaceProgress({}), setConfirming(false))}>
+            <button className="btn" onClick={() => (resetProgress(), setConfirming(false))}>
               Yes, clear it
             </button>
             <button className="btn btn-quiet" onClick={() => setConfirming(false)}>
