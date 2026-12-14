@@ -7,6 +7,7 @@ import { javascriptLabs } from "./javascript";
 import { pythonLabs } from "./python";
 import { shellLabs } from "./shell";
 import { sqlLabs } from "./sql";
+import { thinkingLabs } from "./thinking";
 import { python2Labs } from "./python2";
 import { javascript2Labs } from "./javascript2";
 import { c2Labs } from "./c2";
@@ -22,7 +23,7 @@ const position = (lab: Lab) => {
   const at = lessons.findIndex((l) => l.make.lab === lab.id);
   return at < 0 ? lessons.length : at;
 };
-export const labs: Lab[] = [pythonLabs, python2Labs, javascriptLabs, javascript2Labs, cLabs, c2Labs, cppLabs, cpp2Labs, sqlLabs, sql2Labs, shellLabs, shell2Labs, htmlLabs, html2Labs].flatMap((list) =>
+export const labs: Lab[] = [pythonLabs, thinkingLabs, python2Labs, javascriptLabs, javascript2Labs, cLabs, c2Labs, cppLabs, cpp2Labs, sqlLabs, sql2Labs, shellLabs, shell2Labs, htmlLabs, html2Labs].flatMap((list) =>
   list.map((lab, i) => ({ lab, i })).sort((a, b) => position(a.lab) - position(b.lab) || a.i - b.i).map(({ lab }) => lab),
 );
 
