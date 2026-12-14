@@ -58,6 +58,42 @@ export const sql: Course = {
         answers: [["CREATE", "create"], ["INSERT", "insert"], ["*"]],
         why: "CREATE TABLE makes the table, INSERT INTO adds a row, and the star in SELECT * stands for all the columns.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "The pets table holds Rex the dog, Tom the cat and Bubbles the fish. What does `SELECT animal FROM pets;` show?",
+            options: ["Three rows: dog, cat, fish", "One row: animal", "Three rows: Rex, Tom, Bubbles", "One row: dog | cat | fish"],
+            answer: 0,
+            why: "`SELECT animal` asks for the **animal** column only, so you get one row per pet with just that value. The rows stay rows: three pets make three rows.",
+          },
+          {
+            q: "In a table of pets, what is one **row**?",
+            options: ["One record: everything about one pet", "One kind of information, such as every pet's age", "The name of the table", "One SQL statement"],
+            answer: 0,
+            why: "Each **row** is one record, here one pet. A **column** is one kind of information, such as `age`, for every pet.",
+          },
+          {
+            q: "The table is `pets (name TEXT, animal TEXT, age INTEGER)`. Which statement adds Bubbles the fish, aged 1?",
+            options: [
+              "INSERT INTO pets VALUES ('Bubbles', 'fish', 1);",
+              "INSERT INTO pets VALUES ('fish', 'Bubbles', 1);",
+              "INSERT INTO pets ('Bubbles', 'fish', 1);",
+              "INSERT pets VALUES Bubbles, fish, 1;",
+            ],
+            answer: 0,
+            why: "`INSERT INTO pets VALUES (...)` fills the columns in the order they were made: name, animal, age. Swapping the first two values would store a pet called fish that is a Bubbles.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should add Rex the dog and Tom the cat, then show them. But the table says there is a pet called cat that is a Tom. Tap the wrong line.",
+          code: "CREATE TABLE pets (name TEXT, animal TEXT, age INTEGER);\nINSERT INTO pets VALUES ('Rex', 'dog', 3);\nINSERT INTO pets VALUES ('cat', 'Tom', 5);\nSELECT * FROM pets;",
+          line: 3,
+          fix: "INSERT INTO pets VALUES ('Tom', 'cat', 5);",
+          why: "The values fill the columns in order: name, animal, age. Line 3 gives the animal first, so 'cat' lands in **name** and 'Tom' in **animal**.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **Sari-sari store**: make a `snacks` table with the columns `name`, `price` and `stock`, add three snacks, and show them all with `SELECT *`.",
         lab: "sql-sari-sari",
@@ -110,6 +146,42 @@ export const sql: Course = {
         code: "CREATE [[0]] songs (\n  id INTEGER PRIMARY [[1]],\n  title TEXT NOT [[2]],\n  seconds INTEGER\n);",
         answers: [["TABLE", "table"], ["KEY", "key"], ["NULL", "null"]],
         why: "CREATE TABLE makes the table. INTEGER PRIMARY KEY numbers the rows by itself, and NOT NULL refuses a row without a title.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "The table is made with `CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, pages INTEGER);`, then `INSERT INTO books (title, pages) VALUES ('Holes', 272);` and `INSERT INTO books (title, pages) VALUES ('Coraline', 162);` run. What does `SELECT id, title FROM books;` show?",
+            options: ["1 | Holes, then 2 | Coraline", "0 | Holes, then 1 | Coraline", "NULL | Holes, then NULL | Coraline", "Holes, then Coraline"],
+            answer: 0,
+            why: "No id was given, so the **INTEGER PRIMARY KEY** numbers the rows by itself, starting at 1. The SELECT asks for two columns, so both are shown.",
+          },
+          {
+            q: "A column holds **NULL**. What does that mean?",
+            options: ["It has no value at all: unknown or empty", "It holds the number 0", "It holds an empty text, ''", "It holds the word NULL as text"],
+            answer: 0,
+            why: "**NULL** means no value at all. It is not 0 and not an empty text: those are values, NULL is the lack of one.",
+          },
+          {
+            q: "Which statement makes a table `cats` with two columns, `name` and `age`?",
+            options: [
+              "CREATE TABLE cats (name TEXT, age INTEGER);",
+              "CREATE TABLE cats (name TEXT age INTEGER);",
+              "CREATE TABLE cats (TEXT name, INTEGER age);",
+              "CREATE cats TABLE (name TEXT, age INTEGER);",
+            ],
+            answer: 0,
+            why: "Each column is its name, then its type, with commas between columns. Without the comma SQLite makes one column `name` with the odd type `TEXT age INTEGER`, and with the type first it makes columns called TEXT and INTEGER.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "The id should number the books 1 and 2 by itself, but both ids come out NULL. Tap the wrong line.",
+          code: "CREATE TABLE books (\n  id INTEGER,\n  title TEXT NOT NULL,\n  pages INTEGER\n);\nINSERT INTO books (title, pages) VALUES ('Matilda', 240);\nINSERT INTO books (title, pages) VALUES ('Wonder', 320);\nSELECT id, title FROM books;",
+          line: 2,
+          fix: "  id INTEGER PRIMARY KEY,",
+          why: "Only an `INTEGER PRIMARY KEY` fills itself with 1, 2, 3... A plain INTEGER column that is left out of the INSERT gets no value, so it is NULL.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **Game shelf**: make a `games` table with an `id` that numbers itself, a `name` that can never be empty, a whole-number `players` and a `price` with decimals, so the three games in the starter go in.",
@@ -171,6 +243,42 @@ export const sql: Course = {
         answers: [["INTO", "into"], ["VALUES", "values"], ["NULL", "null"]],
         why: "INSERT INTO names the table, VALUES starts the rows, and NULL means no value: Luna's age is unknown. The SELECT shows 1 | Bubbles | 1 and 2 | Luna | NULL.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "The table is `pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)`, empty. Then `INSERT INTO pets (name, age) VALUES ('Rex', 3), ('Tom', 5);` and `INSERT INTO pets (name, age) VALUES ('Luna', 2);` run. What does `SELECT id, name FROM pets;` show?",
+            options: ["1 | Rex, 2 | Tom, 3 | Luna", "1 | Rex, 1 | Tom, 2 | Luna", "1 | Rex, 2 | Luna", "1 | Rex, 2 | Tom"],
+            answer: 0,
+            why: "The first INSERT adds two rows, the second adds one more, so there are three. The id counts rows, not statements: 1, 2, 3.",
+          },
+          {
+            q: "In `INSERT INTO pets (name, animal) VALUES ('Rex', 'dog');`, what decides which value goes into which column?",
+            options: [
+              "The column list: the first value goes into the first column listed",
+              "The order the columns were made in CREATE TABLE",
+              "SQLite looks at each value and guesses",
+              "The column names in A to Z order",
+            ],
+            answer: 0,
+            why: "The values go into the columns you list, in that order. That is why listing the columns lets you write them in any order you like.",
+          },
+          {
+            q: "Which value stores the text *It's mine*?",
+            options: ["'It''s mine'", "'It's mine'", "It's mine", "'It\\'s mine'"],
+            answer: 0,
+            why: "Inside single quotes, an apostrophe is written twice: `''`. A single one ends the text early, and SQLite does not use a backslash for this.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should add Rex and Tom in one INSERT, but SQLite stops with *no such column: Tom*. Tap the wrong line.",
+          code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age)\nVALUES ('Rex', 3),\n       (Tom, 5);\nSELECT * FROM pets;",
+          line: 4,
+          fix: "       ('Tom', 5);",
+          why: "Text goes in **single quotes**. Without them, SQLite reads Tom as the name of a column, and there is no such column.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **Your first table**: make a `friends` table with an id that numbers itself and a name that can never be empty, then add three friends in one go.",
         lab: "sql-first-table",
@@ -224,6 +332,37 @@ export const sql: Course = {
         prompt: "Put the parts of the query in the order SQL needs them: the names of the cats, youngest first, at most 2.",
         lines: ["SELECT name", "FROM pets", "WHERE animal = 'cat'", "ORDER BY age", "LIMIT 2;"],
         why: "The order is always SELECT, FROM, WHERE, ORDER BY, LIMIT. The rows are picked first, then sorted, then cut short.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "With the pets table above (Rex the dog, Tom the cat, Bubbles the fish, Luna the cat), what does `SELECT name FROM pets WHERE animal <> 'cat' ORDER BY name;` show?",
+            options: ["Bubbles, then Rex", "Rex, then Bubbles", "Luna, then Tom", "Bubbles, Luna, Rex, Tom"],
+            answer: 0,
+            why: "`<>` means *not equal*, so the cats are dropped and Rex and Bubbles are left. ORDER BY name sorts them A to Z: Bubbles first.",
+          },
+          {
+            q: "A query has no ORDER BY. In what order do the rows come?",
+            options: ["No order is promised", "Always A to Z by the first column", "Always smallest to biggest", "Always the newest row first"],
+            answer: 0,
+            why: "Without **ORDER BY** the database may give the rows in any order. If the order matters, say it with ORDER BY.",
+          },
+          {
+            q: "Some pets have no age written down. Which WHERE finds them?",
+            options: ["WHERE age IS NULL", "WHERE age = NULL", "WHERE age = 0", "WHERE age = ''"],
+            answer: 0,
+            why: "A missing value is **NULL**, and it is found with `IS NULL`. `age = NULL` never matches anything, and 0 or '' are real values, not missing ones.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should show the oldest cat, but it shows Luna, the youngest. Tap the wrong line.",
+          code: "-- the pets table from above\nSELECT name, age\nFROM pets\nWHERE animal = 'cat'\nORDER BY age\nLIMIT 1;",
+          line: 5,
+          fix: "ORDER BY age DESC",
+          why: "ORDER BY sorts from smallest to biggest, so the youngest cat comes first and LIMIT 1 keeps her. **DESC** puts the oldest first.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **Old books**: find the title and year of every book from before 2000, oldest first. Save your query as a view by starting it with `CREATE VIEW answer AS`, so PocketCode can run it by name to check it.",
@@ -280,6 +419,42 @@ export const sql: Course = {
         code: "SELECT subject, [[0]](*)\nFROM scores\n[[1]] BY subject;",
         answers: [["COUNT", "count"], ["GROUP", "group"]],
         why: "COUNT(*) counts the rows, and GROUP BY subject makes it count once for each subject.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "With the scores table above, what does `SELECT subject, MIN(score) FROM scores GROUP BY subject ORDER BY subject;` show?",
+            options: ["art | 85, maths | 70, music | 65, science | 70", "art | 90, maths | 80, music | 65, science | 70", "art | 85, maths | 70", "One row: 65"],
+            answer: 0,
+            why: "GROUP BY subject makes one group per subject, four in all, and **MIN** gives the smallest score in each: art 85, maths 70, music 65, science 70. The 90 and 80 would be MAX.",
+          },
+          {
+            q: "There is no GROUP BY. How many rows does `SELECT AVG(score) FROM scores;` show?",
+            options: ["1", "6", "2", "0"],
+            answer: 0,
+            why: "Without GROUP BY, an **aggregate function** turns all the rows into one answer, so you get one row: the average of all six scores.",
+          },
+          {
+            q: "Which query shows each student's average score?",
+            options: [
+              "SELECT student, AVG(score) FROM scores GROUP BY student;",
+              "SELECT student, AVG(score) FROM scores;",
+              "SELECT student, AVG(score) FROM scores GROUP BY score;",
+              "SELECT student, SUM(score) FROM scores GROUP BY student;",
+            ],
+            answer: 0,
+            why: "`GROUP BY student` makes one group per student, and AVG runs once for each. Without GROUP BY you get one row for everyone; grouping by score makes a group per score, and SUM adds up instead of averaging.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should show each student's total score, one row per student. Instead it shows four rows with made-up totals like Ana | 175. Tap the wrong line.",
+          code: "-- the scores table from above\nSELECT student, SUM(score)\nFROM scores\nGROUP BY subject\nORDER BY student;",
+          line: 4,
+          fix: "GROUP BY student",
+          why: "GROUP BY decides what one result row is. Grouping by subject adds up each subject's scores (art is 85 + 90 = 175), and the student shown next to it is just one of the students in that group.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **Report card**: one row per student with how many scores they have, their average and their best score.",
@@ -338,6 +513,47 @@ export const sql: Course = {
         code: "CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);\nINSERT INTO pets (name, age) VALUES ('Rex', 3), ('Tom', 5), ('Luna', 2);\nUPDATE pets [[0]] age = 6 [[1]] name = 'Tom';\n[[2]] FROM pets WHERE name = 'Luna';\nSELECT * FROM pets;",
         answers: [["SET", "set"], ["WHERE", "where"], ["DELETE", "delete"]],
         why: "UPDATE ... SET changes a value, and the WHERE keeps the change to Tom's row. DELETE FROM removes rows; its WHERE picks only Luna. The SELECT shows 1 | Rex | 3 and 2 | Tom | 6.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "The pets are Rex (3), Tom (5) and Luna (2). After `UPDATE pets SET age = age * 2 WHERE age < 3;`, what does `SELECT name, age FROM pets ORDER BY age;` show?",
+            options: ["Rex | 3, Luna | 4, Tom | 5", "Luna | 2, Rex | 3, Tom | 5", "Rex | 6, Luna | 4, Tom | 10", "Luna | 4 only"],
+            answer: 0,
+            why: "Only Luna is younger than 3, so only her age doubles, to 4. The UPDATE changes rows but removes none, and ORDER BY age then puts Luna between Rex and Tom.",
+          },
+          {
+            q: "In a JOIN of `pets` and `owners`, both tables have a `name` column. Why write `owners.name`?",
+            options: [
+              "To say which table's name column you mean",
+              "To sort the owners' names A to Z",
+              "To give the column a new name",
+              "Because every column in SQL needs a table in front of it",
+            ],
+            answer: 0,
+            why: "With two columns called `name`, plain `name` is unclear. `table.column` says which one you mean; columns whose name appears in only one table do not need it.",
+          },
+          {
+            q: "You want to remove Tom and keep every other pet. Which statement does that?",
+            options: [
+              "DELETE FROM pets WHERE name = 'Tom';",
+              "DELETE FROM pets;",
+              "DELETE name = 'Tom' FROM pets;",
+              "DROP TABLE pets WHERE name = 'Tom';",
+            ],
+            answer: 0,
+            why: "**DELETE FROM** removes rows, and the WHERE picks only Tom's. Without WHERE every row goes, and DROP TABLE removes the whole table.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should show each pet with its owner: Rex | Mika and Tom | Juan. Instead every pet is shown with both owners. Tap the wrong line.",
+          code: "CREATE TABLE owners (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE pets (name TEXT, owner_id INTEGER);\nINSERT INTO owners (name) VALUES ('Mika'), ('Juan');\nINSERT INTO pets VALUES ('Rex', 1), ('Tom', 2);\nSELECT pets.name, owners.name\nFROM pets\nJOIN owners ON pets.owner_id = pets.owner_id\nORDER BY pets.name;",
+          line: 7,
+          fix: "JOIN owners ON pets.owner_id = owners.id",
+          why: "The ON compares a pet's owner_id with itself, which is always true, so every pet is paired with every owner. It must match the pet's `owner_id` with the owner's `id`.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **Shop orders**: update a customer's city, delete a cancelled order, then join the orders to the customers to list who bought what and how much each customer spent.",
@@ -399,6 +615,37 @@ export const sql: Course = {
         code: "-- the pets table from above\nSELECT name FROM pets\nWHERE animal [[0]] ('cat', 'rabbit')\nAND age [[1]] 2 AND 4\nAND name [[2]] 'L%';",
         answers: [["IN", "in"], ["BETWEEN", "between"], ["LIKE", "like"]],
         why: "IN checks the list of animals, BETWEEN keeps ages 2 to 4 with both ends, and LIKE 'L%' keeps names that start with L. Only Luna passes all three.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "With the six pets above, what does `SELECT name FROM pets WHERE animal NOT IN ('cat', 'dog') ORDER BY name;` show?",
+            options: ["Bubbles, then Milo", "Luna, Max, Rex, Tom", "Milo only", "Bubbles, Luna, Milo"],
+            answer: 0,
+            why: "**NOT IN** drops every cat and dog, which leaves Bubbles the fish and Milo the rabbit, sorted A to Z.",
+          },
+          {
+            q: "In a LIKE pattern, what does `_` stand for?",
+            options: ["Exactly one character", "Any number of characters, even none", "A space", "Nothing: it is ignored"],
+            answer: 0,
+            why: "`_` stands for exactly one character. It is `%` that stands for any number of characters.",
+          },
+          {
+            q: "Which WHERE finds the pets whose name ends in o, like Milo?",
+            options: ["WHERE name LIKE '%o'", "WHERE name LIKE 'o%'", "WHERE name = '%o'", "WHERE name LIKE '_o'"],
+            answer: 0,
+            why: "`'%o'` means anything, then an o at the end. `'o%'` finds names that start with o, `=` does not read `%` as a pattern, and `'_o'` only finds two-letter names.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should list every pet whose name starts with M (Max and Milo), but it shows nothing. Tap the wrong line.",
+          code: "-- the pets table from above\nSELECT name\nFROM pets\nWHERE name LIKE 'M_'\nORDER BY name;",
+          line: 4,
+          fix: "WHERE name LIKE 'M%'",
+          why: "`_` stands for exactly one character, so `'M_'` only finds two-letter names such as Mo. `%` stands for any number of characters.",
+        },
       },
       make: {
         task: "Do the Pocket Lab **Film night**: make three views of a `films` table, the films from 2000 to 2009 with BETWEEN, the comedy and adventure films with IN, and the films whose title starts with the word *The* with LIKE.",
@@ -462,6 +709,42 @@ export const sql: Course = {
         lines: ["SELECT seller, SUM(amount)", "FROM sales", "WHERE item <> 'pen'", "GROUP BY seller", "HAVING SUM(amount) >= 20", "ORDER BY SUM(amount) DESC;"],
         why: "WHERE drops the pen rows before GROUP BY, HAVING comes straight after GROUP BY, and ORDER BY sorts at the end. The result is Cleo | 32 and Ben | 20.",
       },
+      practice: {
+        quiz: [
+          {
+            q: "With the sales table above, what does `SELECT item, COUNT(*) FROM sales GROUP BY item HAVING COUNT(*) >= 2 ORDER BY item;` show?",
+            options: ["bag | 2, book | 2, pen | 4", "pen | 4 only", "bag | 2, book | 2, cap | 1, pen | 4", "bag | 2, book | 2"],
+            answer: 0,
+            why: "There is one group per item: bag 2, book 2, cap 1, pen 4. HAVING drops cap, the only group with fewer than 2 sales, and `>=` keeps the groups with exactly 2.",
+          },
+          {
+            q: "In `WHERE item <> 'pen' GROUP BY seller HAVING COUNT(*) >= 2`, what does `COUNT(*)` count for each seller?",
+            options: ["Their sales that are not pens", "All their sales, pens included", "How many sellers there are", "Only their pens"],
+            answer: 0,
+            why: "WHERE runs first and drops the pen rows, then the rows left are grouped. So `COUNT(*)` only sees each seller's sales that are not pens.",
+          },
+          {
+            q: "Which query is written correctly?",
+            options: [
+              "SELECT seller FROM sales GROUP BY seller HAVING MAX(amount) = 20 ORDER BY seller;",
+              "SELECT seller FROM sales GROUP BY seller ORDER BY seller HAVING MAX(amount) = 20;",
+              "SELECT seller FROM sales WHERE MAX(amount) = 20 GROUP BY seller;",
+              "SELECT seller FROM sales GROUP BY seller, HAVING MAX(amount) = 20;",
+            ],
+            answer: 0,
+            why: "HAVING goes straight after GROUP BY and before ORDER BY, with no comma before it. WHERE cannot use an aggregate such as MAX.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "sql",
+          prompt: "This should list the sellers with 3 or more sales, but SQLite stops with *syntax error near WHERE*. Tap the wrong line.",
+          code: "-- the sales table from above\nSELECT seller, COUNT(*)\nFROM sales\nGROUP BY seller\nWHERE COUNT(*) >= 3\nORDER BY seller;",
+          line: 5,
+          fix: "HAVING COUNT(*) >= 3",
+          why: "A condition on groups after GROUP BY is written with **HAVING**. WHERE can only come before GROUP BY, and it cannot use `COUNT(*)`. The fixed query shows Ben | 3 and Cleo | 3.",
+        },
+      },
       make: {
         task: "Do the Pocket Lab **Library loans**: use GROUP BY and HAVING to list the members with 3 or more loans, busiest first, then add a WHERE to total each member's pages without the comics and keep only totals over 500.",
         lab: "sql-library-loans",
@@ -479,6 +762,11 @@ export const sql: Course = {
     { q: "In `JOIN owners ON pets.owner_id = owners.id`, what does ON do?", options: ["Sorts the result", "Says which rows of the two tables belong together", "Makes a new table", "Turns the owners table on"], answer: 1, why: "ON is the rule for matching: a pet is paired with the owner whose id equals the pet's owner_id." },
     { q: "Which ages does `WHERE age BETWEEN 3 AND 5` keep?", options: ["3, 4 and 5", "Only 4", "3 and 4", "Everything below 3 or above 5"], answer: 0, why: "BETWEEN includes both ends, so it means age >= 3 AND age <= 5." },
     { q: "Where does a condition on `COUNT(*)`, such as only groups with more than 2 rows, go?", options: ["In HAVING, after GROUP BY", "In WHERE, before GROUP BY", "In ORDER BY", "In FROM"], answer: 0, why: "WHERE picks rows before they are grouped, so it cannot use an aggregate. HAVING picks groups after GROUP BY, so it can." },
+    { q: "What does `NOT NULL` on a column do?", options: ["Refuses a row that has no value in that column", "Puts 0 in the column when it is left empty", "Makes sure no two rows have the same value", "Stops the column from holding the number 0"], answer: 0, why: "NOT NULL means the column must always have a value. Keeping values different from each other is what a PRIMARY KEY does." },
+    { q: "The table is `pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)` and already has one row. What does `INSERT INTO pets (name) VALUES ('Tom');` put in id and age?", options: ["id is 2, age is NULL", "id is NULL, age is NULL", "id is 2, age is 0", "Nothing: every column must be given"], answer: 0, why: "The INTEGER PRIMARY KEY numbers the new row by itself, so it gets 2. A column you leave out with no value gets NULL, not 0." },
+    { q: "What does `LIMIT 2` at the end of a query do?", options: ["Keeps only the first 2 rows of the result", "Keeps the rows where a value is less than 2", "Skips the first 2 rows", "Shows only 2 columns"], answer: 0, why: "LIMIT cuts the result short after sorting. With ORDER BY age DESC LIMIT 2 you get the two oldest." },
+    { q: "Pets Rex, Tom and Luna have owner_id 1, 2 and 1. The owners are Mika (id 1) and Juan (id 2). How many rows does `SELECT * FROM pets JOIN owners ON pets.owner_id = owners.id;` show?", options: ["3", "2", "6", "1"], answer: 0, why: "Each pet matches exactly one owner, so there is one row per pet: Rex with Mika, Tom with Juan, Luna with Mika. Mika appears twice, which is fine." },
+    { q: "Which condition means the same as `animal IN ('cat', 'dog')`?", options: ["animal = 'cat' OR animal = 'dog'", "animal = 'cat' AND animal = 'dog'", "animal LIKE 'cat%dog'", "animal BETWEEN 'cat' AND 'dog'"], answer: 0, why: "IN keeps a row when the value is any one of the list, which is the same as OR. With AND, an animal would have to be a cat and a dog at once." },
   ],
   tips: [
     "Start practice files with `DROP TABLE IF EXISTS name;` so every run begins with a fresh table.",
