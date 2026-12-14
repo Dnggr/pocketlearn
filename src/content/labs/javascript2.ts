@@ -110,6 +110,41 @@ export const javascript2Labs: Lab[] = [
       'const items = [];\nfor (const line of lines) {\n  const parts = line.split(" ").filter((p) => p !== "");\n  if (parts.length > 0) {\n    items.push({ name: parts[0], price: Number(parts[1]), qty: Number(parts[2]) });\n  }\n}\n\nfunction cost(item) {\n  return item.price * item.qty;\n}\n\nif (items.length === 0) {\n  console.log("Nothing bought");\n} else {\n  items.sort((a, b) => cost(b) - cost(a));\n  for (const item of items) {\n    console.log(`${item.name} x${item.qty} = ${cost(item)}`);\n  }\n  const total = items.reduce((sum, item) => sum + cost(item), 0);\n  console.log(`Total: ${total}`);\n}\n',
   },
   {
+    id: "js2-nested",
+    course: "javascript-2",
+    title: "Nested lists",
+    level: 2,
+    brief: [
+      "Each line of input is a list of whole numbers that may hold lists inside lists, written the way JavaScript writes arrays, like `[1, [2, 3], [[4]], 5]`. Blank lines are skipped. The starter already turns each line into a real nested array with `JSON.parse`, adds up the numbers and prints the line.",
+      "Write the two functions it uses. Both are **recursive**: they call themselves for every array they find inside.",
+      "1. `flatten(items)` gives back one flat array with every number, in the order they appear, however deep they are.",
+      "2. `depth(items)` gives back how deep the arrays go: an array with no arrays inside is 1, `[1, [2]]` is 2, and `[[[]]]` is 3.",
+      "For each line the program prints the numbers with spaces between them (or `empty` when there are none), then `| sum` and their total, then `| depth` and the depth.",
+      { code: "Input:\n[1, [2, 3], [[4]], 5]\n[7]\n[[], [[]]]\nOutput:\n1 2 3 4 5 | sum 15 | depth 3\n7 | sum 7 | depth 1\nempty | sum 0 | depth 3", lang: "javascript" },
+      { tip: "`Array.isArray(item)` tells an inner array from a number. Write the base case in your head first: an array with no arrays inside makes no more calls." },
+    ],
+    file: "nested.js",
+    starter:
+      READ +
+      "\n// One flat array with every number in items, in order, however deep they are.\nfunction flatten(items) {\n  const flat = [];\n  for (const item of items) {\n    // when item is an array, flatten it too and push every number that comes back\n    flat.push(item);\n  }\n  return flat;\n}\n\n// How deep the arrays go: [1, 2] is 1, [1, [2]] is 2, [[[]]] is 3.\nfunction depth(items) {\n  // find the deepest array inside (0 if there is none), and add 1 for this one\n  return 1;\n}\n\nfor (const line of lines) {\n  if (line.trim() === \"\") continue;\n  const items = JSON.parse(line); // turns the text [1, [2, 3]] into a real nested array\n  const flat = flatten(items);\n  const sum = flat.reduce((total, n) => total + n, 0);\n  const shown = flat.length === 0 ? \"empty\" : flat.join(\" \");\n  console.log(`${shown} | sum ${sum} | depth ${depth(items)}`);\n}\n",
+    tests: [
+      { name: "one line", stdin: "[1, [2, 3], [[4]], 5]\n", stdout: "1 2 3 4 5 | sum 15 | depth 3" },
+      { name: "two lines and a blank one", stdin: "[7]\n\n[[1, 2], [3, [4, [5, 6]]]]\n", stdout: "7 | sum 7 | depth 1\n1 2 3 4 5 6 | sum 21 | depth 4" },
+      { name: "empty arrays", stdin: "[]\n[[], [[]]]\n", stdout: "empty | sum 0 | depth 1\nempty | sum 0 | depth 3" },
+      { name: "negative numbers, no line break at the end", stdin: "[-1, [2, [-3]], 10]", stdout: "-1 2 -3 10 | sum 8 | depth 3" },
+      { name: "flatten calls itself", contains: "\\bfunction\\s+flatten\\s*\\([^)]*\\)\\s*\\{(?:(?!\\n\\S).)*?\\bflatten\\s*\\(|\\b(?:const|let|var)\\s+flatten\\s*=(?:(?!\\n\\S).)*?\\bflatten\\s*\\(", hint: "Inside flatten, when an item is an array, call flatten(item) and push every number it gives back: flat.push(...flatten(item));" },
+      { name: "depth calls itself", contains: "\\bfunction\\s+depth\\s*\\([^)]*\\)\\s*\\{(?:(?!\\n\\S).)*?\\bdepth\\s*\\(|\\b(?:const|let|var)\\s+depth\\s*=(?:(?!\\n\\S).)*?\\bdepth\\s*\\(", hint: "Inside depth, call depth(item) for every item that is an array, and keep the biggest answer." },
+    ],
+    hints: [
+      "In flatten: if (Array.isArray(item)) { flat.push(...flatten(item)); } else { flat.push(item); }. The ... spreads the numbers that come back into flat one by one.",
+      "In depth: let deepest = 0; then for every item that is an array, deepest = Math.max(deepest, depth(item)); and at the end return 1 + deepest;",
+      "Keep the bodies indented, as in the starter, so the checker can see that each function calls itself.",
+    ],
+    solution:
+      READ +
+      "\nfunction flatten(items) {\n  const flat = [];\n  for (const item of items) {\n    if (Array.isArray(item)) {\n      flat.push(...flatten(item));\n    } else {\n      flat.push(item);\n    }\n  }\n  return flat;\n}\n\nfunction depth(items) {\n  let deepest = 0;\n  for (const item of items) {\n    if (Array.isArray(item)) {\n      deepest = Math.max(deepest, depth(item));\n    }\n  }\n  return 1 + deepest;\n}\n\nfor (const line of lines) {\n  if (line.trim() === \"\") continue;\n  const items = JSON.parse(line);\n  const flat = flatten(items);\n  const sum = flat.reduce((total, n) => total + n, 0);\n  const shown = flat.length === 0 ? \"empty\" : flat.join(\" \");\n  console.log(`${shown} | sum ${sum} | depth ${depth(items)}`);\n}\n",
+  },
+  {
     id: "js2-kitchen",
     course: "javascript-2",
     title: "Kitchen orders",
