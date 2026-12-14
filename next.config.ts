@@ -40,7 +40,13 @@ const runtimeFolder = (pkg: string) =>
   `/runtimes/${pkg.replace(/\W/g, "")}-${JSON.parse(readFileSync(`node_modules/${pkg}/package.json`, "utf8")).version}/`;
 
 const nextConfig: NextConfig = {
-  env: { PYODIDE_URL: runtimeFolder("pyodide"), SQLJS_URL: runtimeFolder("sql.js") },
+  env: {
+    PYODIDE_URL: runtimeFolder("pyodide"),
+    SQLJS_URL: runtimeFolder("sql.js"),
+    // "production" on the live deployment (Vercel sets VERCEL_ENV in every build), so analytics loads
+    // there only (src/components/Measure.tsx). Does not rely on exposing system variables to the browser.
+    NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "",
+  },
   // The browser tests build into their own folder (playwright.config.ts).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
