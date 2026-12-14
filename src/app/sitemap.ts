@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/labs", 0.9),
     page("/pocketcode", 0.7),
     page("/privacy", 0.3),
+    page("/path", 0.8),
     page("/progress", 0.3),
     ...courses.flatMap((c) => [page(`/learn/${c.slug}`, 0.8), ...c.lessons.map((l) => page(`/learn/${c.slug}/${l.slug}`, 0.7)), page(`/learn/${c.slug}/quiz`, 0.5), ...(interviewFor(c.slug).length ? [page(`/learn/${c.slug}/interview`, 0.6)] : [])]),
     ...labs.map((l) => page(`/labs/${l.id}`, 0.6)),

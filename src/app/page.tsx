@@ -77,7 +77,14 @@ export default function Home() {
       )}
 
       <section className="mt-20">
-        <h2 className="mb-6 text-4xl">Pick a language</h2>
+        <h2 className="text-4xl">Pick a language</h2>
+        <p className="mt-3 mb-6 max-w-[58ch]">
+          Not sure which?{" "}
+          <Link href="/path" className="font-bold underline">
+            Tell us what you want to do
+          </Link>{" "}
+          and follow the courses in order.
+        </p>
         <CourseList compact />
       </section>
 

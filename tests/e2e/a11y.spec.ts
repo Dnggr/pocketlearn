@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // Every kind of page, checked with axe for the problems that stop someone using it
 // (serious and critical): missing labels, unreadable contrast, broken landmarks...
-const pages = ["/", "/courses", "/learn/python", "/learn/python/first-program", "/learn/python/quiz", "/learn/python/interview", "/labs", "/labs/py-greeting", "/progress", "/pocketcode", "/privacy", "/review", "/learn/python/complete", "/teach", "/teach/class?code=ABCDEFGH", "/join", "/join?code=ABCDEFGH", "/no-such-page"];
+const pages = ["/", "/courses", "/learn/python", "/learn/python/first-program", "/learn/python/quiz", "/learn/python/interview", "/labs", "/labs/py-greeting", "/progress", "/pocketcode", "/privacy", "/path", "/review", "/learn/python/complete", "/teach", "/teach/class?code=ABCDEFGH", "/join", "/join?code=ABCDEFGH", "/no-such-page"];
 
 for (const path of pages) {
   for (const theme of ["light", "dark"] as const) {
