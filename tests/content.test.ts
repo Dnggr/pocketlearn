@@ -58,3 +58,10 @@ test("every course has a quiz and interview questions, and is on a learning path
   }
   for (const slug of onPath) assert.ok(courses.some((c) => c.slug === slug), `path names ${slug}, which does not exist`);
 });
+
+test("no explanation counts the options: the page shows them in another order", () => {
+  const counts = /\b(first|second|third|fourth|last) (option|answer)\b|\boption [A-D1-4]\b|\b(all|none) of (the above|these)\b/i;
+  for (const c of courses)
+    for (const q of [...c.quiz, ...c.lessons.flatMap((l) => [l.check, l.predict, ...(l.practice?.quiz ?? [])])])
+      for (const text of [q.why, ...q.options]) assert.ok(!counts.test(text), `${c.slug}: "${text}"`);
+});

@@ -208,7 +208,9 @@ test("interview practice goes on where it was after the phone reloads the page",
   await expect(page.getByRole("button", { name: "Not yet, I will revise it" })).toBeVisible();
 });
 
-test("a lab that could not be loaded can be tried again on the page", async ({ page }) => {
+test("a lab that could not be loaded can be tried again on the page", async ({ browser }) => {
+  // Without the service worker, whose own requests page.route does not see.
+  const page = await (await browser.newContext({ serviceWorkers: "block" })).newPage();
   let refuse = true;
   await page.route("**/api/labs/py-greeting", (route) => (refuse ? route.abort() : route.continue()));
   await page.goto("/labs/py-greeting");

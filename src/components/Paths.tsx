@@ -42,6 +42,12 @@ export const PATHS: Path[] = [
     why: "The shell runs every server and every phone running Termux. Script the jobs you do by hand, keep every version with Git, then make the scripts safe.",
     courses: ["shell", "git", "shell-2", "python", "thinking"],
   },
+  {
+    id: "interview",
+    goal: "I am getting ready for a job interview",
+    why: "Most interviews start with a small problem to solve while you talk. Get sure of your Python first, then learn the patterns that keep coming back, and add SQL and Git, which junior jobs ask for almost everywhere. Every course has its own interview practice.",
+    courses: ["python", "thinking", "python-2", "algorithms", "sql", "git"],
+  },
 ];
 
 export function Paths() {

@@ -16,6 +16,7 @@ import { sql2Labs } from "./sql2";
 import { shell2Labs } from "./shell2";
 import { html2Labs } from "./html2";
 import { gitLabs } from "./git";
+import { algorithmsLabs } from "./algorithms";
 
 // In course order, and within a course in the order of the lessons that link them, so "Next lab"
 // follows the course. Labs no lesson links (extra practice) come after, in file order.
@@ -24,7 +25,7 @@ const position = (lab: Lab) => {
   const at = lessons.findIndex((l) => l.make.lab === lab.id);
   return at < 0 ? lessons.length : at;
 };
-export const labs: Lab[] = [pythonLabs, thinkingLabs, python2Labs, javascriptLabs, javascript2Labs, cLabs, c2Labs, cppLabs, cpp2Labs, sqlLabs, sql2Labs, shellLabs, shell2Labs, gitLabs, htmlLabs, html2Labs].flatMap((list) =>
+export const labs: Lab[] = [pythonLabs, thinkingLabs, python2Labs, algorithmsLabs, javascriptLabs, javascript2Labs, cLabs, c2Labs, cppLabs, cpp2Labs, sqlLabs, sql2Labs, shellLabs, shell2Labs, gitLabs, htmlLabs, html2Labs].flatMap((list) =>
   list.map((lab, i) => ({ lab, i })).sort((a, b) => position(a.lab) - position(b.lab) || a.i - b.i).map(({ lab }) => lab),
 );
 

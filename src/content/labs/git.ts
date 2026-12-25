@@ -41,6 +41,18 @@ const phonesReport =
 const recipesStart =
   "export GIT_PAGER=cat\nexport GIT_CEILING_DIRECTORIES=\"$PWD\"   # git must not use a repository outside this folder\nrm -rf demo\nmkdir demo\ncd demo\ngit init -q --bare -b main server.git\ngit init -q -b main book\ncd book\ngit config user.name \"Mika\"\ngit config user.email \"mika@example.com\"\necho \"half a thought\" > idea.tmp\n";
 
+const urgentStart =
+  setup +
+  "\n# The shop, in one commit.\necho \"kape 15\" > menu.txt\necho \"Open 8 to 5\" > hours.txt\ngit add .\ngit commit -q -m \"Open the shop\"\n\n# Your half-done work, a secret and two logs. Nothing of this is in a commit.\necho \"Sunday ?\" >> hours.txt\necho \"ask Ben about Sunday\" > plan.txt\necho \"TOKEN=abc123\" > .env\necho \"noise\" > debug.log\necho \"sold 40 cups\" > sales.log\n\nprice=${1:-18}\nnote=${2:-Sunday hours}\n";
+const urgentReport =
+  "\n# The report: keep these lines at the end.\necho \"Git follows:\"\ngit ls-files\necho \"The fix changed: $(git show --format= --name-only HEAD)\"\necho \"Hours: $(tail -n 1 hours.txt)\"\necho \"Status:\"\ngit status --short\necho \"Left in the stash: $(git stash list | wc -l)\"\necho \"History:\"\ngit log --format=%s\n";
+
+const releaseStart =
+  setup +
+  "\n# main, and a branch with two commits of your own. Nobody else has the branch.\necho \"kape 15\" > menu.txt\ngit add menu.txt\ngit commit -q -m \"Start the menu\"\ngit switch -q -c fries\necho \"fries 20\" > fries.txt\ngit add fries.txt\ngit commit -q -m \"Add fries\"\necho \"fries 25\" > fries.txt\ngit commit -q -am \"Raise the price of fries\"\n\n# Meanwhile, on main.\ngit switch -q main\necho \"tea 10\" > tea.txt\ngit add tea.txt\ngit commit -q -m \"Add tea\"\n\nversion=${1:-1.0}\ndish=${2:-soup}\n";
+const releaseReport =
+  "\n# The report: keep these lines at the end.\necho \"Branches:\"\ngit branch\necho \"Tags:\"\ngit tag --format='%(refname:short) (%(objecttype)): %(contents:subject)'\necho \"New since v$version:\"\ngit log --format=%s \"v$version..main\"\necho \"History:\"\ngit log --format=%s\necho \"Merge commits: $(git log --merges --format=%s | wc -l)\"\n";
+
 export const gitLabs: Lab[] = [
   {
     id: "git-first-commits",
@@ -281,6 +293,67 @@ export const gitLabs: Lab[] = [
       phonesStart +
       "\ngit remote add origin ../server.git\ngit push -q -u origin main > /dev/null\n\ncd ..\ngit clone -q server.git ben\ncd ben\ngit config user.name \"Ben\"\ngit config user.email \"ben@example.com\"\n\nfor thing in \"$@\"; do\n  echo \"$thing\" >> list.txt\n  git commit -q -am \"Add $thing\"\ndone\ngit push -q\n\ncd ../ana\ngit pull -q\n" +
       phonesReport,
+  },
+  {
+    id: "git-urgent-fix",
+    course: "git",
+    title: "Urgent fix",
+    level: 2,
+    brief: [
+      "You are working on the Sunday hours when the price of kape must change at once. The folder also holds a secret and some logs. The starter makes all of this.",
+      "1. Write a `.gitignore` that hides `.env` and every `.log` file **except** `sales.log`. Commit `.gitignore` and `sales.log` together, with the message `Ignore secrets and logs`. Your half-done work must stay out of it.",
+      "2. Put your half-done work in the stash, the **new** file plan.txt too, with the message in `$note`.",
+      "3. Print `In the stash:` and then the list of stashes.",
+      "4. Write `kape ` and the price in `$price` to menu.txt, and commit it with the message `Kape is ` and the price.",
+      "5. Take your half-done work back.",
+      "The report at the end shows what Git follows, which file the fix changed, and what is not saved yet.",
+      { code: "Run:     bash urgent.sh 18\nOutput:\nIn the stash:\nstash@{0}: On main: Sunday hours\nGit follows:\n.gitignore\nhours.txt\nmenu.txt\nsales.log\nThe fix changed: menu.txt\nHours: Sunday ?\nStatus:\n M hours.txt\n?? plan.txt\nLeft in the stash: 0\nHistory:\nKape is 18\nIgnore secrets and logs\nOpen the shop", lang: "shell" },
+      { tip: 'In PocketCode, tap ✎ → **Run with arguments** to try another price, and another message in quotes: `20 "half a day"`.' },
+    ],
+    file: "urgent.sh",
+    starter: urgentStart + '\n# 1. Write .gitignore (three lines), and commit it together with sales.log.\n\n# 2. Put the half-done work in the stash, new files too.\n\n# 3. Show the list.\necho "In the stash:"\n\n# 4. Fix the price in a commit of its own.\n\n# 5. Take your work back.\n' + urgentReport,
+    tests: [
+      { name: "kape is 18", args: ["18"], stdout: "In the stash:\nstash@{0}: On main: Sunday hours\nGit follows:\n.gitignore\nhours.txt\nmenu.txt\nsales.log\nThe fix changed: menu.txt\nHours: Sunday ?\nStatus:\n M hours.txt\n?? plan.txt\nLeft in the stash: 0\nHistory:\nKape is 18\nIgnore secrets and logs\nOpen the shop" },
+      { name: "no arguments", stdout: "In the stash:\nstash@{0}: On main: Sunday hours\nGit follows:\n.gitignore\nhours.txt\nmenu.txt\nsales.log\nThe fix changed: menu.txt\nHours: Sunday ?\nStatus:\n M hours.txt\n?? plan.txt\nLeft in the stash: 0\nHistory:\nKape is 18\nIgnore secrets and logs\nOpen the shop" },
+      { name: "another price and message", args: ["20", "half a day"], stdout: "In the stash:\nstash@{0}: On main: half a day\nGit follows:\n.gitignore\nhours.txt\nmenu.txt\nsales.log\nThe fix changed: menu.txt\nHours: Sunday ?\nStatus:\n M hours.txt\n?? plan.txt\nLeft in the stash: 0\nHistory:\nKape is 20\nIgnore secrets and logs\nOpen the shop" },
+      { name: "uses git stash", contains: uses("stash"), hint: 'Put the work aside with git stash push -q -u -m "$note".' },
+    ],
+    hints: [
+      "printf '*.log\\n!sales.log\\n.env\\n' > .gitignore writes three lines. The exception must come after *.log. Then git add .gitignore sales.log, and commit without -a, because -a would take hours.txt along.",
+      'git stash push -q -u -m "$note" puts everything aside. The -u is for plan.txt, which Git does not follow yet. git stash list shows it.',
+      'Now the folder is clean: echo "kape $price" > menu.txt, then git commit -q -am "Kape is $price". At the end, git stash pop -q brings hours.txt and plan.txt back.',
+    ],
+    solution: urgentStart + '\nprintf \'*.log\\n!sales.log\\n.env\\n\' > .gitignore\ngit add .gitignore sales.log\ngit commit -q -m "Ignore secrets and logs"\n\ngit stash push -q -u -m "$note"\necho "In the stash:"\ngit stash list\n\necho "kape $price" > menu.txt\ngit commit -q -am "Kape is $price"\n\ngit stash pop -q\n' + urgentReport,
+  },
+  {
+    id: "git-release-day",
+    course: "git",
+    title: "Release day",
+    level: 2,
+    brief: [
+      "Your branch `fries` is ready, and nobody else has it yet. In the meantime main got a new commit. The starter makes both branches and leaves you on main. Bring fries in with a **straight history**, and release it.",
+      "1. Put the commits of `fries` on top of the newest main with a rebase.",
+      "2. Merge fries into main. It must be a fast-forward, so there is no merge commit. Then delete the branch.",
+      "3. Make an **annotated** tag called `v` plus the version in `$version`, with the message `Menu ` and the version.",
+      "4. Work goes on: write any text to a new file for the dish in `$dish`, like `soup.txt`, and commit it with the message `Add ` and the dish. This commit is **not** part of the release.",
+      "The report shows the branches, the tag, what is new since the tag, and the history.",
+      { code: "Run:     bash release.sh 1.0 soup\nOutput:\nBranches:\n* main\nTags:\nv1.0 (tag): Menu 1.0\nNew since v1.0:\nAdd soup\nHistory:\nAdd soup\nRaise the price of fries\nAdd fries\nAdd tea\nStart the menu\nMerge commits: 0", lang: "shell" },
+      { tip: "In the report, `(tag)` stands behind an annotated tag. A tag without `-a` would show `(commit)`." },
+    ],
+    file: "release.sh",
+    starter: releaseStart + "\n# 1. Go to fries and rebase it on main.\n\n# 2. Go back to main, merge fries, delete the branch.\n\n# 3. Tag the release: v$version, with the message Menu $version.\n\n# 4. The next dish: a new file and a commit.\n" + releaseReport,
+    tests: [
+      { name: "version 1.0, then soup", args: ["1.0", "soup"], stdout: "Branches:\n* main\nTags:\nv1.0 (tag): Menu 1.0\nNew since v1.0:\nAdd soup\nHistory:\nAdd soup\nRaise the price of fries\nAdd fries\nAdd tea\nStart the menu\nMerge commits: 0" },
+      { name: "no arguments", stdout: "Branches:\n* main\nTags:\nv1.0 (tag): Menu 1.0\nNew since v1.0:\nAdd soup\nHistory:\nAdd soup\nRaise the price of fries\nAdd fries\nAdd tea\nStart the menu\nMerge commits: 0" },
+      { name: "version 2.3, then turon", args: ["2.3", "turon"], stdout: "Branches:\n* main\nTags:\nv2.3 (tag): Menu 2.3\nNew since v2.3:\nAdd turon\nHistory:\nAdd turon\nRaise the price of fries\nAdd fries\nAdd tea\nStart the menu\nMerge commits: 0" },
+      { name: "uses git rebase", contains: uses("rebase"), hint: "On the branch fries, run git rebase -q main." },
+    ],
+    hints: [
+      "A rebase changes the branch you are on. So git switch -q fries first, then git rebase -q main.",
+      'Back on main, git merge -q fries only moves main forward. Then git branch -q -d fries. The tag is git tag -a "v$version" -m "Menu $version".',
+      'After the tag: echo "$dish 30" > "$dish.txt", then git add "$dish.txt" and git commit -q -m "Add $dish".',
+    ],
+    solution: releaseStart + '\ngit switch -q fries\ngit rebase -q main\n\ngit switch -q main\ngit merge -q fries\ngit branch -q -d fries\n\ngit tag -a "v$version" -m "Menu $version"\n\necho "$dish 30" > "$dish.txt"\ngit add "$dish.txt"\ngit commit -q -m "Add $dish"\n' + releaseReport,
   },
   {
     id: "git-recipe-book",

@@ -33,9 +33,10 @@ PocketCode. On Android, **Open in PocketCode** still comes first.
   running the file on a fresh empty database, `contains` patterns case-insensitive.
 - **Runs in Web Workers** (`public/runner/*.js`, `src/lib/labRunner.ts`), terminated on timeout
   and Stop. Python is Pyodide (stdin comes from the input box up front: no cross-origin isolation,
-  which would break the Google sign-in pop-up); JavaScript runs with a small Node shim
-  (`require("fs").readFileSync(0)`, `readline`, `process.argv`, `console.log` formatting close to
-  Node's); SQL is sql.js.
+  which would break the Google sign-in pop-up), with an event loop of our own so `asyncio.run` works in
+  every browser; no threads and no other programs. JavaScript runs with a small Node shim
+  (`require("fs").readFileSync(0)`, `readline`, `assert`, `process.argv`, `import` and top-level `await`,
+  `console.log` formatting close to Node's: `tests/jsrunner.test.ts` runs the same programs in both); SQL is sql.js.
 - **Self-hosted runtimes.** `scripts/copy-runtimes.mjs` (run by `postinstall`, `predev` and
   `prebuild`) copies Pyodide (~13 MB) and sql.js (~0.7 MB) from `node_modules` into
   `public/runtimes/<package>-<version>/` (git-ignored), served with a one-year immutable
@@ -55,6 +56,8 @@ PocketCode. On Android, **Open in PocketCode** still comes first.
 Sign-in is Google only, through Firebase Auth, on the site. Google does not allow sign-in inside
 an app's WebView, so PocketCode leaves the account to the browser. Progress is kept in
 `localStorage` and, when signed in, in Firestore at `users/{uid}` (see `firestore.rules`).
+A save is always a transaction that adds to what the account has (`src/lib/account.ts`): never write
+`users/{uid}` plainly, or a write made offline goes out later over another device's progress.
 
 ## Content
 

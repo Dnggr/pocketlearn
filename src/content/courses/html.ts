@@ -280,7 +280,7 @@ export const html: Course = {
         code: '<label for="size">Size</label>\n<select id="size" name="size">\n  <option>Small</option>\n  <option>Medium</option>\n  <option>Large</option>\n</select>',
         options: ["Size\nSmall\nMedium\nLarge", "Size [Large ▾]", "Size [ ▾]", "Size [Small ▾]"],
         answer: 3,
-        why: "A select is a closed drop-down box that shows one choice. Until you tap it and pick another, the first option, Small, is the one chosen. The label Size sits next to it on the same line.",
+        why: "A select is a closed drop-down box that shows one choice. Until you tap it and pick another, Small, the first in the list, is the one chosen. The label Size sits next to it on the same line.",
       },
       investigate: {
         kind: "trace",

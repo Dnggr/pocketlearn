@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CatalogCourse } from "@/content/types";
 import { firestore, getJoined, subscribeJoined, useAccount } from "./account";
 import { CODE, newCode, parseSummary, summarize, type CourseCounts } from "./classSummary";
-import { readProgress } from "./progress";
+import { clean, merge, readProgress } from "./progress";
 
 // Class mode (opt-in). A teacher makes a class and shares its code; a learner who joins shares
 // their name and their counts per course (src/lib/classSummary.ts), nothing else. Who can read and
@@ -169,14 +169,14 @@ export async function joinClass(code: string, name: string, catalog: CatalogCour
   // always offer to leave it). Someone who has not done anything yet has no users/{uid} record:
   // this makes it (the rules need the whole record). Progress here is already merged with the
   // account's (src/lib/account.ts), checked by `synced` above.
-  const batch = store.writeBatch(db);
-  batch.set(store.doc(db, "classes", code, "members", uid), { name: shown, summary, updated: store.serverTimestamp() });
-  batch.set(
-    store.doc(db, "users", uid),
-    { progress: readProgress(), name: accountName.slice(0, 100), updated: store.serverTimestamp(), classes: store.arrayUnion(code) },
-    { merge: true },
-  );
-  await batch.commit();
+  // A transaction, not a batch: a batch made without a connection is sent later, over whatever
+  // another device has saved in the meantime (see src/lib/account.ts).
+  const user = store.doc(db, "users", uid);
+  await store.runTransaction(db, async (t) => {
+    const progress = merge(readProgress(), clean((await t.get(user)).data()?.progress));
+    t.set(store.doc(db, "classes", code, "members", uid), { name: shown, summary, updated: store.serverTimestamp() });
+    t.set(user, { progress, name: accountName.slice(0, 100), updated: store.serverTimestamp(), classes: store.arrayUnion(code) }, { merge: true });
+  });
   written.set(`${uid}:${code}`, summary);
 }
 

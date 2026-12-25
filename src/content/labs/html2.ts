@@ -26,6 +26,12 @@ const SHOP_BODY =
   SHOP_CARD("Candles", "For the next brownout. They burn for six hours.") +
   '  </main>\n  <div class="basket">Basket: 2 items, 145 pesos</div>\n</body>\n</html>\n';
 
+const PHOTO_BODY = (first: string, boat: string, market: string) =>
+  `<body>\n  <h1>A day at Taal Lake</h1>\n${first}  <p>We took the first bus from Manila and were at the lake before eight.</p>\n\n  <h2>On the water</h2>\n${boat}\n  <h2>Lunch</h2>\n${market}</body>\n</html>\n`;
+
+const ICON_BODY = (logo: string, play: string, close: string) =>
+  `<body>\n${logo}  <h1>Radio Kape</h1>\n  <p>Now playing: Morning songs</p>\n\n  <button class="play" type="button">\n${play}  </button>\n\n  <button class="close" type="button"${close}  </button>\n</body>\n</html>\n`;
+
 export const html2Labs: Lab[] = [
   {
     id: "web2-gallery",
@@ -300,6 +306,82 @@ export const html2Labs: Lab[] = [
         "    body { font-family: sans-serif; padding: 0 16px; }\n    label { display: block; margin-top: 12px; }\n    input { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; }\n    button { font-size: 16px; padding: 10px 18px; margin-top: 16px; }\n    #message { color: #b00020; }\n    input:user-invalid { border: 2px solid #b00020; }\n",
       ) +
       '<body>\n  <h1>Order rice cakes</h1>\n  <form id="order" novalidate>\n    <label for="email">Email</label>\n    <input type="email" id="email" name="email" autocomplete="email" required>\n\n    <label for="phone">Phone (11 digits, like 09171234567)</label>\n    <input type="tel" id="phone" name="phone" autocomplete="tel" pattern="[0-9]{11}" required>\n\n    <label for="qty">How many boxes? (1 to 20)</label>\n    <input type="number" id="qty" name="qty" min="1" max="20" required>\n\n    <button type="submit">Order</button>\n    <p id="message"></p>\n  </form>\n  <script>\n    const form = document.querySelector("#order");\n    const message = document.querySelector("#message");\n    form.addEventListener("submit", (event) => {\n      if (form.checkValidity()) {\n        message.textContent = "";\n      } else {\n        event.preventDefault();\n        message.textContent = "Check your email, a phone number with 11 digits, and 1 to 20 boxes.";\n        form.querySelector(":invalid").focus();\n      }\n    });\n  </script>\n</body>\n</html>\n',
+  },
+  {
+    id: "web2-photo-page",
+    course: "html-2",
+    title: "A fast photo page",
+    level: 2,
+    brief: [
+      "The starter is a page about a day trip, with three photos. They are too wide for a phone, the text jumps while they load, and nobody knows what is on them. The photo files are not there, so the browser shows the alt text in their place. That is fine for this lab.",
+      "1. In the CSS, let pictures shrink: `max-width: 100%` and `height: auto` on `img`.",
+      "2. Give each `<img>` its real `width` and `height`. `lake-800.jpg` is 800 by 450, and `boat.jpg` and `market.jpg` are 600 by 400.",
+      "3. Give each `<img>` an `alt` that says what you could see on it.",
+      "4. The lake exists in three widths: `lake-400.jpg`, `lake-800.jpg` and `lake-1600.jpg`. Offer all three with `srcset`, and say with `sizes` how wide the picture is.",
+      "5. On screens from 700px, the boat should be another picture: `boat-wide.jpg`. Use `<picture>` with a `<source>`.",
+      '6. Load the boat and the market with `loading="lazy"`, but not the lake: it is at the top.',
+      "7. Put the boat and the market each in a `<figure>` with a `<figcaption>`.",
+      { code: '<figure>\n  <picture>\n    <source media="..." srcset="...">\n    <img ...>\n  </picture>\n  <figcaption>...</figcaption>\n</figure>', lang: "html" },
+      { tip: 'The page is at most 800px wide, so for the lake `sizes="(min-width: 800px) 800px, 100vw"` fits well.' },
+    ],
+    file: "trip.html",
+    starter: HEAD("A day at Taal Lake", "    body { font-family: sans-serif; padding: 0 16px; max-width: 800px; }\n    figure { margin: 0; }\n    figcaption { color: #555; font-size: 14px; }\n    /* 1. pictures that shrink */\n\n") + PHOTO_BODY('  <img src="lake-800.jpg">\n', '  <img src="boat.jpg">\n', '  <img src="market.jpg">\n'),
+    tests: [
+      { name: "pictures shrink on a small screen", contains: "^(?=.*(?<![\\w.#-])img(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])(?:max-)?width\\s*:\\s*100%)(?=.*(?<![\\w.#-])img(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])height\\s*:\\s*auto)", hint: "In the style tag: img { max-width: 100%; height: auto; }" },
+      { name: "every picture has its size", contains: "^(?=.*<img\\b)(?!.*<img\\b(?![^>]*\\swidth\\s*=\\s*[\\\"']?\\d))(?!.*<img\\b(?![^>]*\\sheight\\s*=\\s*[\\\"']?\\d))", hint: 'Add width="800" height="450" to the lake and width="600" height="400" to the other two.' },
+      { name: "every picture has alt text", contains: "^(?=.*<img\\b)(?!.*<img\\b(?![^>]*\\salt\\s*=\\s*(?:\\\"[^\\\"]*\\w|'[^']*\\w)))", hint: 'Say what is on each photo: alt="Blue water and a small volcano behind it".' },
+      { name: "three widths of the lake", contains: "<img\\b(?=[^>]*\\ssrcset\\s*=\\s*[\\\"'][^\\\"']*lake-400\\.jpg\\s+400w)(?=[^>]*\\ssrcset\\s*=\\s*[\\\"'][^\\\"']*lake-800\\.jpg\\s+800w)(?=[^>]*\\ssrcset\\s*=\\s*[\\\"'][^\\\"']*lake-1600\\.jpg\\s+1600w)(?=[^>]*\\ssizes\\s*=\\s*[\\\"'][^\\\"']*\\d\\s*(?:vw|px|r?em)\\b)", hint: 'srcset="lake-400.jpg 400w, lake-800.jpg 800w, lake-1600.jpg 1600w" and sizes="(min-width: 800px) 800px, 100vw"' },
+      { name: "another boat on wide screens", contains: "<picture\\b[^>]*>(?:(?!</picture>).)*<source\\b(?=(?:[^>\\\"']|\\\"[^\\\"]*\\\"|'[^']*')*\\smedia\\s*=\\s*[\\\"'][^\\\"']*width)(?=(?:[^>\\\"']|\\\"[^\\\"]*\\\"|'[^']*')*\\ssrcset\\s*=\\s*[\\\"'][^\\\"']*boat)(?:(?!</picture>).)*<img\\b[^>]*boat", hint: 'Inside <picture>, before the img: <source media="(min-width: 700px)" srcset="boat-wide.jpg">' },
+      { name: "only the pictures below are lazy", contains: "^(?=.*<img\\b(?=[^>]*\\bboat[\\w-]*\\.jpg)[^>]*\\sloading\\s*=\\s*[\\\"']?lazy)(?=.*<img\\b(?=[^>]*\\bmarket\\.jpg)[^>]*\\sloading\\s*=\\s*[\\\"']?lazy)(?!.*<img\\b(?=[^>]*\\blake-\\d+\\.jpg)[^>]*\\sloading\\s*=\\s*[\\\"']?lazy)", hint: 'Add loading="lazy" to the boat and the market, and leave it off the lake.' },
+      { name: "two figures with captions", contains: "(?:<figure\\b[^>]*>(?=(?:(?!</figure>).)*<img\\b)(?=(?:(?!</figure>).)*<figcaption\\b[^>]*>(?:(?!</figcaption>).)*\\w)(?:(?!</figure>).)*</figure>.*){2}", hint: "Put each of the two in <figure> ... </figure>, with <figcaption>Our boat for the morning</figcaption> after the picture." },
+    ],
+    hints: [
+      "Begin with the CSS rule, then give each img its width, height and alt. Every attribute is separated from the next by a space, and the order does not matter.",
+      "The lake keeps its src and gets srcset and sizes. In srcset, a file name and its width such as 400w stand together, with a comma between the pairs.",
+      "The boat: <figure>, inside it <picture> with the source first and the img last, then </picture>, then <figcaption>. The market needs no <picture>: just figure, img and figcaption.",
+    ],
+    solution: HEAD("A day at Taal Lake", "    body { font-family: sans-serif; padding: 0 16px; max-width: 800px; }\n    figure { margin: 0; }\n    figcaption { color: #555; font-size: 14px; }\n    img { max-width: 100%; height: auto; }\n") + PHOTO_BODY(
+        '  <img src="lake-800.jpg"\n    srcset="lake-400.jpg 400w, lake-800.jpg 800w, lake-1600.jpg 1600w"\n    sizes="(min-width: 800px) 800px, 100vw"\n    width="800" height="450" alt="Blue water with a small volcano behind it">\n',
+        '  <figure>\n    <picture>\n      <source media="(min-width: 700px)" srcset="boat-wide.jpg">\n      <img src="boat.jpg" width="600" height="400" loading="lazy" alt="A narrow wooden boat with an orange roof">\n    </picture>\n    <figcaption>Our boat for the morning</figcaption>\n  </figure>\n',
+        '  <figure>\n    <img src="market.jpg" width="600" height="400" loading="lazy" alt="Grilled fish on banana leaves">\n    <figcaption>The market in Talisay</figcaption>\n  </figure>\n',
+      ),
+  },
+  {
+    id: "web2-icon-buttons",
+    course: "html-2",
+    title: "Icon buttons",
+    level: 2,
+    brief: [
+      "The starter is the page of a small radio, with a button that says Play and one with the letter X. Draw proper icons for them, and a logo.",
+      '1. In the button `play`, put an inline `<svg>` with a `viewBox` in front of the word. Draw a triangle with a `<path>`. The word Play stays, so hide the icon from screen readers with `aria-hidden="true"`.',
+      "2. In the button `close`, replace the letter X with an `<svg>` that has two crossing lines, as `<line>` or `<path>`. Hide it from screen readers too.",
+      "3. The close button now has no text. Give the **button** the name `Close` with `aria-label`.",
+      "4. Draw both icons in `currentColor`. In the CSS, give `button` a `color`, and another `color` on `:hover`.",
+      '5. Above the heading, draw a logo with at least one `<circle>` and one `<rect>`. It is a picture of its own, so give its svg `role="img"` and an `aria-label` that says what it is.',
+      { code: '<svg viewBox="0 0 24 24" width="24" height="24" ...>\n  <path d="M6 4 L... L... Z" />\n</svg>', lang: "html" },
+      { tip: 'On a sheet of 24 by 24, keep 3 or 4 free on every side. Lines need a stroke and a stroke-width, and a shape made of lines needs fill="none".' },
+    ],
+    file: "radio.html",
+    starter: HEAD("Radio Kape", "    body { font-family: sans-serif; padding: 0 16px; }\n    button { font-size: 18px; padding: 10px 16px; border: 1px solid #ccc; border-radius: 8px; background: white; }\n    /* 4. a color for the buttons, and another one on hover */\n\n") + ICON_BODY("  <!-- 5. the logo -->\n", "    Play\n", ">\n    X\n"),
+    tests: [
+      { name: "a play icon", contains: "<button\\b[^>]*\\bplay\\b[^>]*>(?:(?!</button>).)*<svg\\b(?=[^>]*\\sviewBox\\s*=\\s*[\\\"']\\s*-?[\\d.]+(?:[\\s,]+-?[\\d.]+){3})(?:(?!</svg>).)*<(?:path\\b[^>]*\\sd\\s*=\\s*[\\\"']\\s*M|polygon\\b[^>]*\\spoints\\s*=)", hint: 'In the play button: <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z" /></svg>' },
+      { name: "the word Play, and a hidden icon", contains: "<button\\b[^>]*\\bplay\\b[^>]*>(?=(?:(?!</button>).)*<svg\\b[^>]*\\saria-hidden\\s*=\\s*[\\\"']?true)(?=(?:(?:(?!</button>).)*>)?[^<]*\\bPlay\\b)", hint: 'Keep the word Play in the button, and add aria-hidden="true" to the svg.' },
+      { name: "a cross made of lines", contains: "<button\\b[^>]*\\bclose\\b[^>]*>(?!\\s*X\\s*<)(?:(?!</button>).)*<svg\\b(?=[^>]*\\sviewBox\\s*=)(?=[^>]*\\saria-hidden\\s*=\\s*[\\\"']?true)(?:(?!</svg>).)*(?:<line\\b(?:(?!</svg>).)*<line\\b|<path\\b(?:(?!</svg>).)*(?:\\d\\s*M|<path\\b)|<path\\b[^>]*z)", hint: 'Replace the X: <path d="M5 5 L19 19 M19 5 L5 19" /> in an svg with fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true".' },
+      { name: "the close button has a name", contains: "<button\\b(?=[^>]*\\bclass\\s*=\\s*[\\\"']?[^\\\"'>]*\\bclose\\b)[^>]*\\saria-label\\s*=\\s*[\\\"'][^\\\"']*\\bclose\\b", hint: '<button class="close" type="button" aria-label="Close">' },
+      { name: "icons in the colour of the text", contains: "^(?=.*<button\\b[^>]*\\bplay\\b[^>]*>(?:(?!</button>).)*currentColor)(?=.*<button\\b[^>]*\\bclose\\b[^>]*>(?:(?!</button>).)*currentColor)|\\{[^}]*(?<![\\w-])(?:fill|stroke)\\s*:\\s*currentColor", hint: 'Use fill="currentColor" for the triangle and stroke="currentColor" for the cross.' },
+      { name: "another colour on hover", contains: "^(?=.*(?:(?<![\\w.#-])button|\\.play|\\.close)(?![\\w-])(?!:)[^{}<>/]*\\{[^}]*(?<![\\w-])color\\s*:)(?=.*(?:(?<![\\w.#-])button|\\.play|\\.close)?:hover[^{}<>/]*\\{[^}]*(?<![\\w-])color\\s*:)", hint: "Add color: #14532d; to the button rule, and button:hover { color: #b45309; } below it." },
+      { name: "a logo with a name", contains: "<svg\\b(?=[^>]*\\srole\\s*=\\s*[\\\"']?img)(?=[^>]*\\saria-label\\s*=\\s*[\\\"'][^\\\"']*\\w|[^>]*>\\s*<title\\b[^>]*>\\s*\\w)(?=[^>]*\\sviewBox\\s*=)[^>]*>(?=(?:(?!</svg>).)*<circle\\b)(?:(?!</svg>).)*<rect\\b", hint: 'The logo: <svg viewBox="0 0 100 100" width="80" height="80" role="img" aria-label="A small radio"> with a <rect> and a <circle> in it.' },
+    ],
+    hints: [
+      'The triangle: put the pen at M6 4, draw to L20 12 and L6 20, and close it with Z. fill="currentColor" goes on the svg or on the path.',
+      'The cross is one path with two lines: M5 5 L19 19 M19 5 L5 19. It needs fill="none", stroke="currentColor" and stroke-width="2". The aria-label belongs on the button, and the aria-hidden on the svg.',
+      "The logo can be simple: a <rect> with round corners for the radio, and one or two <circle> for the speakers. Draw the rect first, because later shapes lie on top.",
+    ],
+    solution: HEAD("Radio Kape", "    body { font-family: sans-serif; padding: 0 16px; }\n    button { font-size: 18px; padding: 10px 16px; border: 1px solid #ccc; border-radius: 8px; background: white; color: #14532d; }\n    button:hover { color: #b45309; }\n") + ICON_BODY(
+        '  <svg viewBox="0 0 100 100" width="80" height="80" role="img" aria-label="A small radio with two speakers">\n    <rect x="5" y="25" width="90" height="55" rx="10" fill="#14532d" />\n    <circle cx="30" cy="52" r="16" fill="#fef3c7" />\n    <circle cx="70" cy="52" r="16" fill="#fef3c7" />\n  </svg>\n',
+        '    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">\n      <path d="M6 4 L20 12 L6 20 Z" />\n    </svg>\n    Play\n',
+        ' aria-label="Close">\n    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">\n      <path d="M5 5 L19 19 M19 5 L5 19" />\n    </svg>\n',
+      ),
   },
   {
     id: "web2-festival",

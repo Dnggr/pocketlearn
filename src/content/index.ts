@@ -15,10 +15,11 @@ import { sql2 } from "./courses/sql2";
 import { shell2 } from "./courses/shell2";
 import { html2 } from "./courses/html2";
 import { git } from "./courses/git";
+import { algorithms } from "./courses/algorithms";
 
 // Each Part 2 course follows its first course.
 // A course with no lessons yet is left out, so a half-written one never reaches the site.
-export const courses: Course[] = [python, thinking, python2, javascript, javascript2, c, c2, cpp, cpp2, sql, sql2, shell, shell2, git, html, html2].filter((c) => c.lessons.length > 0);
+export const courses: Course[] = [python, thinking, python2, algorithms, javascript, javascript2, c, c2, cpp, cpp2, sql, sql2, shell, shell2, git, html, html2].filter((c) => c.lessons.length > 0);
 
 export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
 
