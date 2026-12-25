@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const shell2: Course = {
   slug: "shell-2",
   lang: "shell",
-  title: "Shell 2",
+  title: "Shell Part 2",
   badge: "SH2",
   summary: "Scripts you can trust: find files and lines with find and grep, change text with sed, keep lists in arrays, cut strings apart, read options with getopts, and stop on errors with set -euo pipefail and trap.",
   lessons: [

@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const cpp2: Course = {
   slug: "cpp-2",
   lang: "cpp",
-  title: "C++ 2",
+  title: "C++ Part 2",
   badge: "C2+",
   summary: "Part 2 of C++: classes with private data and constructors, references and const, std::string in depth, sorting and searching with <algorithm> and lambdas, and exceptions for errors.",
   lessons: [

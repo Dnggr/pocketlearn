@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const c2: Course = {
   slug: "c-2",
   lang: "c",
-  title: "C 2",
+  title: "C Part 2",
   badge: "C2",
   summary: "Part 2 of C: strings with string.h and fgets, memory from malloc and free, reading and writing files, header files for bigger programs, recursion with the call stack, and linked lists built from structs and pointers.",
   lessons: [

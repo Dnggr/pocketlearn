@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const javascript2: Course = {
   slug: "javascript-2",
   lang: "javascript",
-  title: "JavaScript 2",
+  title: "JavaScript Part 2",
   badge: "JS2",
   summary: "The next step after JavaScript: errors with try and catch, classes, functions that take functions (sort and reduce), recursion for nested arrays and objects, promises with async and await, and changing a web page with the DOM and events.",
   lessons: [

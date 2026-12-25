@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const python2: Course = {
   slug: "python-2",
   lang: "python",
-  title: "Python 2",
+  title: "Python Part 2",
   badge: "PY2",
   summary: "The next step after Python: keep data in tuples, sets and grids, catch errors instead of crashing, save data in files, build your own classes, borrow from the standard library, filter and sort lists in one line, and write functions that call themselves.",
   lessons: [

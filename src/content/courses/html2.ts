@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const html2: Course = {
   slug: "html-2",
   lang: "html",
-  title: "HTML & CSS 2",
+  title: "HTML & CSS Part 2",
   badge: "WB2",
   summary: "The next step after HTML and CSS: grid layouts, pages everyone can use, CSS variables for themes and dark mode, transitions and animations that respect reduced motion, and your first JavaScript on a page.",
   lessons: [

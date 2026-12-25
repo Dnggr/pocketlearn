@@ -4,7 +4,7 @@ import type { Course } from "../types";
 export const sql2: Course = {
   slug: "sql-2",
   lang: "sql",
-  title: "SQL 2",
+  title: "SQL Part 2",
   badge: "SQ2",
   summary: "Ask sharper questions and keep your data tidy: queries inside queries, missing values and COALESCE, CASE, LEFT JOIN across three tables, and the keys, rules and indexes that guard a table.",
   lessons: [

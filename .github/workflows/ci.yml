@@ -57,6 +57,9 @@ jobs:
       # The runner already has gcc, g++, bash and sqlite3 (Python's); PocketCode picks them up.
       - run: npx -y tsx scripts/export-labs.ts > "$RUNNER_TEMP/labs.json"
       - run: python3 scripts/check-labs.py "$RUNNER_TEMP/labs.json" pocketcode/lite/server.py
+      # Every program in the lessons prints what the lesson says it prints.
+      - run: npx -y tsx scripts/export-content.ts > "$RUNNER_TEMP/content.json"
+      - run: python3 scripts/check-content.py "$RUNNER_TEMP/content.json"
 
   # Browser tests (tests/e2e) on a production build, signed in through the Firebase emulators.
   browser:
