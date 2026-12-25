@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import type { Widget } from "@/content/types";
+import { Rich } from "@/components/Rich";
+import { Tokens } from "@/components/Tokens";
+import { highlight } from "@/lib/highlight";
 
 export function Trace({ w }: { w: Extract<Widget, { kind: "trace" }> }) {
   const [at, setAt] = useState(-1); // -1: not started
-  const lines = w.code.split("\n");
+  const lines = highlight(w.code, w.lang);
   const step = at >= 0 ? w.steps[at] : null;
   const before = at > 0 ? w.steps[at - 1].vars : {};
   const output = w.steps.slice(0, at + 1).flatMap((s) => (s.out !== undefined ? [s.out] : []));
@@ -12,7 +15,6 @@ export function Trace({ w }: { w: Extract<Widget, { kind: "trace" }> }) {
 
   return (
     <div className="card space-y-4 p-4 sm:p-5">
-      
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <pre tabIndex={0} className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] py-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
           {lines.map((text, i) => {
@@ -20,7 +22,9 @@ export function Trace({ w }: { w: Extract<Widget, { kind: "trace" }> }) {
             return (
               <div key={i} className={`flex px-2 transition-colors ${here ? "bg-[#e8731a]/35" : ""}`}>
                 <span className="mr-3 w-5 flex-none text-right text-[#6b7d96] select-none">{here ? "▶" : i + 1}</span>
-                <span className="whitespace-pre">{text || " "}</span>
+                <span className="whitespace-pre">
+                  <Tokens line={text} />
+                </span>
               </div>
             );
           })}
@@ -49,7 +53,7 @@ export function Trace({ w }: { w: Extract<Widget, { kind: "trace" }> }) {
         </div>
       </div>
       <p role="status" className="min-h-[1.5em]">
-        {step ? step.note ?? `Line ${step.line} ran.` : "Press Next to run the first line."}
+        {step ? <Rich text={step.note ?? `Line ${step.line} ran.`} /> : "Press Start to run the first line."}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn btn-quiet" disabled={at < 0} onClick={() => setAt(at - 1)}>

@@ -4,10 +4,12 @@ import { Badge } from "@/components/Badge";
 import { CourseDone } from "@/components/CourseDone";
 import { LabCard } from "@/components/LabCard";
 import { LessonList } from "@/components/LessonList";
+import { CourseStart } from "@/components/LessonNav";
 import { Rich } from "@/components/Rich";
 import { courses, getCourse } from "@/content";
 import { interviewFor } from "@/content/interviews";
 import { isProject, labsFor } from "@/content/labs";
+import { runsInBrowser } from "@/lib/labRunner";
 import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => courses.map((c) => ({ course: c.slug }));
@@ -15,7 +17,7 @@ export const generateStaticParams = () => courses.map((c) => ({ course: c.slug }
 export async function generateMetadata({ params }: PageProps<"/learn/[course]">) {
   const course = getCourse((await params).course);
   if (!course) return {};
-  return { title: `${course.title} fundamentals`, description: course.summary, alternates: { canonical: `${SITE.url}/learn/${course.slug}` } };
+  return { title: `${course.title} course`, description: course.summary, alternates: { canonical: `${SITE.url}/learn/${course.slug}` } };
 }
 
 export default async function CoursePage({ params }: PageProps<"/learn/[course]">) {
@@ -34,15 +36,13 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
 
       <h2 className="mt-12 mb-4 text-3xl">Lessons</h2>
       <LessonList slug={slug} />
-      <Link className="btn mt-6" href={`/learn/${slug}/${course.lessons[0].slug}`}>
-        Start the first lesson
-      </Link>
+      <CourseStart slug={slug} />
       <CourseDone slug={slug} />
 
       {labs.length > 0 && (
         <>
           <h2 className="mt-12 mb-2 text-3xl">Pocket Labs</h2>
-          <p className="mb-4">One for each lesson, to practise what it teaches in PocketCode on your phone.</p>
+          <p className="mb-4">One for each lesson, to practise what it teaches.{runsInBrowser(course.lang) ? " Do them right here in the browser, or in PocketCode on your phone." : " You do these in PocketCode, on your phone or computer."}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {labs
               .filter((lab) => !isProject(lab))

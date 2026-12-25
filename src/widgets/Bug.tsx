@@ -2,11 +2,13 @@
 import { useState } from "react";
 import type { Widget } from "@/content/types";
 import { Rich } from "@/components/Rich";
+import { Tokens } from "@/components/Tokens";
+import { highlight } from "@/lib/highlight";
 
 // Spot the bug: tap the line that is wrong. A wrong tap is marked and can be tried again;
 // the right one shows the corrected line and why.
 export function Bug({ w }: { w: Extract<Widget, { kind: "bug" }> }) {
-  const lines = w.code.replace(/\n$/, "").split("\n");
+  const lines = highlight(w.code.replace(/\n$/, ""), w.lang);
   const [missed, setMissed] = useState<number[]>([]);
   const [found, setFound] = useState(false);
   const [shown, setShown] = useState(false);
@@ -37,7 +39,9 @@ export function Bug({ w }: { w: Extract<Widget, { kind: "bug" }> }) {
                   <span className="sr-only">Line </span>
                   {n}
                 </span>
-                <span className={`whitespace-pre ${done && isBug ? "line-through decoration-[#ff8a8a]" : ""}`}>{text || " "}</span>
+                <span className={`whitespace-pre ${done && isBug ? "line-through decoration-[#ff8a8a]" : ""}`}>
+                  <Tokens line={text} />
+                </span>
               </button>
               {done && isBug && (
                 <div className="pop flex bg-pair-green/25 px-2">

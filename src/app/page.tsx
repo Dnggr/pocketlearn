@@ -43,7 +43,7 @@ function MiniEditor({ lines, output }: { lines: string; output: boolean }) {
 
 const JOURNEY = [
   ["The lessons", `${courses[0].lessons.length} short lessons that take you from reading code to writing it.`],
-  ["The Pocket Labs", "One per lesson: a real program on your phone, checked by tests."],
+  ["The Pocket Labs", "One per lesson: a real program you write yourself, checked by tests."],
   ["The course quiz", `${courses[0].quiz.length} questions on the whole course, with every wrong answer explained.`],
   ["Interview practice", `${interviewFor(courses[0].slug).length} questions a junior developer is asked in interviews, each with a strong answer to compare yours with.`],
 ];
@@ -56,8 +56,8 @@ export default function Home() {
         <HelloEditor />
         <div>
           <p className="max-w-[46ch] text-xl">
-            Seven languages, from your first <code className="font-mono">print</code> to tables, loops and functions. Every lesson goes predict, run,
-            investigate, modify, make. Write the real thing in a Pocket Lab on your phone, then answer the questions a junior developer is asked
+            Seven languages, from your first <code className="font-mono">print</code> to classes, databases and Git. Every lesson goes predict, run,
+            investigate, modify, make. Write the real thing in a Pocket Lab, then answer the questions a junior developer is asked
             in a job interview.
           </p>
           <div className="mt-6 flex flex-col items-start gap-4">
@@ -71,8 +71,15 @@ export default function Home() {
       {demo && (
         <section className="mt-16">
           <h2 className="text-4xl">Try it now</h2>
-          <p className="mt-3 mb-5 max-w-[58ch]">Step through a four-line program and watch what the computer keeps in memory.</p>
+          <p className="mt-3 mb-5 max-w-[58ch]">Step through a short program and watch what the computer keeps in memory.</p>
           <WidgetView w={demo} />
+          <p className="mt-4">
+            Rather write your own?{" "}
+            <Link href="/play" className="font-bold underline">
+              Open the playground
+            </Link>{" "}
+            and run Python, JavaScript or SQL right here.
+          </p>
         </section>
       )}
 
@@ -113,8 +120,8 @@ export default function Home() {
           Code you write
         </p>
         <p className="mt-6 max-w-[62ch]">
-          The last step happens on your phone. {labs.length} Pocket Labs open in PocketCode, which runs the tests and tells PocketLearn when you
-          pass.
+          The last step is yours. {labs.length} Pocket Labs each give you a task and tests to pass. Python, JavaScript and SQL labs run right in your
+          browser; every lab runs in PocketCode, the free editor for Android phones.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/labs" className="btn">

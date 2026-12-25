@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Widget } from "@/content/types";
+import { Rich } from "@/components/Rich";
 import { shuffled } from "@/lib/shuffle";
 
 export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
@@ -13,8 +14,9 @@ export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
 
   return (
     <div className="card space-y-4 p-4 sm:p-5">
-      
-      <p>{w.prompt}</p>
+      <p>
+        <Rich text={w.prompt} />
+      </p>
       <div>
         <p className="mb-1 text-sm font-bold text-muted">Your program (tap a line to send it back)</p>
         <ol className="min-h-16 space-y-1 rounded-lg border-2 border-dashed border-ink bg-[var(--code-bg)] p-2 font-mono text-[0.95rem] text-[var(--code-ink)]">
@@ -60,7 +62,7 @@ export function Order({ w }: { w: Extract<Widget, { kind: "order" }> }) {
         </button>
       </div>
       <p role="status" className="min-h-[1.5em]">
-        {checked && (right ? <><strong>That runs.</strong> {w.why}</> : <><strong>Not yet.</strong> The lines in red are in the wrong place.</>)}
+        {checked && (right ? <><strong>That runs.</strong> <Rich text={w.why} /></> : <><strong>Not yet.</strong> The lines in red are in the wrong place.</>)}
       </p>
     </div>
   );

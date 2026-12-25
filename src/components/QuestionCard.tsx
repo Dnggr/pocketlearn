@@ -48,9 +48,23 @@ export function QuestionCard({
                 }
                 onAnswer?.(i === question.answer, i);
               }}
-              className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}
+              className={`flex items-start gap-3 rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}
             >
-              <RichLines text={option} />
+              <span className="min-w-0 flex-1">
+                <RichLines text={option} />
+              </span>
+              {/* A mark as well as the border's colour, for people who cannot tell the colours apart. */}
+              {reveal && i === question.answer ? (
+                <span className="font-bold text-pair-green" aria-hidden>
+                  ✓
+                </span>
+              ) : (
+                picked === i && (
+                  <span className="font-bold text-pair-brown" aria-hidden>
+                    ✗
+                  </span>
+                )
+              )}
             </button>
           );
         })}

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
 import { reviewKey } from "@/lib/review";
@@ -9,6 +9,28 @@ import { QuestionCard } from "./QuestionCard";
 import { Review } from "./Review";
 
 const PASS = 70;
+
+// Answers so far, for this tab: a phone short of memory reloads the page when you switch apps, and
+// question 18 must not become question 1. Dropped when the quiz itself has changed since.
+const KEY = (slug: string) => `pocketlearn-quiz:${slug}`;
+const stamp = (questions: Question[]) => questions.map((q) => reviewKey("", "", q.q)).join();
+function keep(slug: string, questions: Question[], given: number[]) {
+  try {
+    if (given.length) sessionStorage.setItem(KEY(slug), JSON.stringify({ of: stamp(questions), given }));
+    else sessionStorage.removeItem(KEY(slug));
+  } catch {
+    // storage blocked: the quiz still works, it just starts over after a reload
+  }
+}
+function kept(slug: string, questions: Question[]): number[] {
+  try {
+    const { of, given } = JSON.parse(sessionStorage.getItem(KEY(slug)) ?? "null") ?? {};
+    const fits = of === stamp(questions) && Array.isArray(given) && given.length < questions.length && given.every((g, i) => Number.isInteger(g) && g >= 0 && g < questions[i].options.length);
+    return fits ? given : [];
+  } catch {
+    return [];
+  }
+}
 
 export function Quiz({
   slug,
@@ -23,6 +45,17 @@ export function Quiz({
   const [given, setGiven] = useState<number[]>([]);
   const score = questions.filter((q, i) => given[i] === q.answer).length;
   const [answered, setAnswered] = useState(false);
+
+  useEffect(() => {
+    // After the first paint, so the page matches what the server sent.
+    const soon = requestAnimationFrame(() => {
+      const before = kept(slug, questions);
+      if (!before.length) return;
+      setGiven(before);
+      setIndex(before.length);
+    });
+    return () => cancelAnimationFrame(soon);
+  }, [slug, questions]);
 
   if (index === questions.length) {
     const percent = Math.round((score / questions.length) * 100);
@@ -84,7 +117,9 @@ export function Quiz({
           question={questions[index]}
           reviewKey={reviewKey(slug, "quiz", questions[index].q)}
           onAnswer={(_, picked) => {
-            setGiven([...given, picked]);
+            const now = [...given, picked];
+            setGiven(now);
+            keep(slug, questions, now.length < questions.length ? now : given);
             setAnswered(true);
           }}
         />
@@ -93,8 +128,10 @@ export function Quiz({
         className="btn mt-5"
         disabled={!answered}
         onClick={() => {
-          if (last)
+          if (last) {
             saveQuiz(slug, Math.round((score / questions.length) * 100));
+            keep(slug, questions, []);
+          }
           setIndex(index + 1);
           setAnswered(false);
         }}

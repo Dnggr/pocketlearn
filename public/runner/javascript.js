@@ -93,6 +93,11 @@ function show(v, depth, seen, indent) {
   if (v instanceof Promise) return "Promise { <pending> }";
   if (v instanceof Number || v instanceof String || v instanceof Boolean) return "[" + v.constructor.name + ": " + show(v.valueOf(), depth, seen, indent) + "]";
   const inner = seen.concat([v]);
+  const level = seen.length;
+  // Empty ones are shown as they are, however deep.
+  const empty = Array.isArray(v) ? !v.length && !Object.keys(v).length : v instanceof Map || v instanceof Set ? !v.size : !Object.keys(v).length && !Object.getOwnPropertySymbols(v).length;
+  if (empty && depth < 0) depth = 0;
+  if (!empty && depth >= 0) deepest = level;
   const sub = (x) => show(x, depth - 1, inner, indent + 2);
   let start;
   let items;
@@ -137,12 +142,67 @@ function show(v, depth, seen, indent) {
     start = name ? name + " " : "";
   }
   if (!items.length) return start + brackets[0] + brackets[1];
-  const single = start + brackets[0] + " " + items.join(", ") + " " + brackets[1];
-  // Node keeps an entry on one line when it fits in 80 columns (breakLength) and has no line breaks.
-  if (single.length + indent <= 72 && !single.includes("\n")) return single;
+  // Node's own rules (lib/internal/util/inspect.js, reduceToSingleString): more than 6 array items go
+  // in columns; otherwise one line, when it holds at most 3 levels and fits in about 72 characters.
+  const count = items.length;
+  if (Array.isArray(v) && count > 6) items = columns(items, v, indent);
+  if (deepest - level < 3 && items.length === count) {
+    const open = start + brackets[0];
+    const room = items.reduce((n, x) => n + x.length, 0) + count + (count + indent + open.length + 10);
+    const line = items.join(", ");
+    if (room <= 80 && !line.includes("\n")) return open + " " + line + " " + brackets[1];
+  }
   const pad = " ".repeat(indent + 2);
   return start + brackets[0] + "\n" + pad + items.join(",\n" + pad) + "\n" + " ".repeat(indent) + brackets[1];
 }
+let deepest = 0; // the level of the last value shown inside the current one
+// Node's groupArrayElements: numbers line up on the right, everything else on the left.
+function columns(items, value, indent) {
+  const extra = value.length > 100 ? 1 : 0; // the "... more items" line
+  const n = items.length - extra;
+  const lengths = items.slice(0, n).map((x) => x.length);
+  const widest = Math.max(...lengths);
+  const total = lengths.reduce((a, b) => a + b + 2, 0);
+  const max = widest + 2;
+  if (max * 3 + indent >= 80 || !(total / max > 5 || widest <= 6)) return items;
+  const biased = Math.max(max - 3 - Math.sqrt(max - total / items.length), 1);
+  const across = Math.min(Math.round(Math.sqrt(2.5 * biased * n) / biased), Math.floor((80 - indent) / max), 12, 15);
+  if (across <= 1) return items;
+  const widths = [];
+  for (let i = 0; i < across; i++) {
+    let w = 0;
+    for (let j = i; j < n; j += across) w = Math.max(w, lengths[j]);
+    widths.push(w + 2);
+  }
+  const numbers = value.slice(0, items.length).every((x) => typeof x === "number" || typeof x === "bigint");
+  const rows = [];
+  for (let i = 0; i < n; i += across) {
+    const last = Math.min(i + across, n) - 1;
+    let row = "";
+    for (let j = i; j < last; j++) row += numbers ? (items[j] + ", ").padStart(widths[j - i]) : (items[j] + ", ").padEnd(widths[j - i]);
+    rows.push(row + (numbers ? items[last].padStart(widths[last - i] - 2) : items[last]));
+  }
+  if (extra) rows.push(items[n]);
+  return rows;
+}
+
+// console.table, for an array or an object of rows.
+function table(data) {
+  if (data === null || typeof data !== "object") return format(data);
+  const isRow = (x) => x !== null && typeof x === "object";
+  const cell = (x) => (isRow(x) ? inspect(x, { depth: 0 }) : inspect(x));
+  const rows = Object.entries(data);
+  const keys = [];
+  for (const [, row] of rows) if (isRow(row)) for (const k of Object.keys(row)) if (!keys.includes(k)) keys.push(k);
+  const values = rows.some(([, row]) => !isRow(row));
+  const head = ["(index)", ...keys, ...(values ? ["Values"] : [])];
+  const body = rows.map(([i, row]) => [i, ...keys.map((k) => (isRow(row) && Object.prototype.hasOwnProperty.call(row, k) ? cell(row[k]) : "")), ...(values ? [isRow(row) ? "" : cell(row)] : [])]);
+  const widths = head.map((h, c) => Math.max(h.length, ...body.map((r) => r[c].length)) + 2);
+  const line = (l, m, r) => l + widths.map((w) => "─".repeat(w)).join(m) + r;
+  const show = (r) => "│" + r.map((x, c) => (" " + x).padEnd(widths[c])).join("│") + "│";
+  return [line("┌", "┬", "┐"), show(head), line("├", "┼", "┤"), ...body.map(show), line("└", "┴", "┘")].join("\n");
+}
+
 function format(...args) {
   let first = args[0];
   let rest = args.slice(1);
@@ -516,21 +576,33 @@ self.onmessage = (event) => {
   file = msg.file || "main.js";
   const stdin = msg.stdin || "";
   const process = makeProcess(msg.args || [], stdin);
+  let margin = ""; // console.group
+  const say = (name, text) => write(name, (margin ? margin + text.replace(/\n/g, "\n" + margin) : text) + "\n");
+  const counts = {};
   const consoleShim = {
-    log: (...a) => write("stdout", format(...a) + "\n"),
-    info: (...a) => write("stdout", format(...a) + "\n"),
-    debug: (...a) => write("stdout", format(...a) + "\n"),
-    error: (...a) => write("stderr", format(...a) + "\n"),
-    warn: (...a) => write("stderr", format(...a) + "\n"),
-    trace: (...a) => write("stderr", "Trace: " + format(...a) + "\n"),
-    dir: (v, o) => write("stdout", inspect(v, o) + "\n"),
-    table: (...a) => write("stdout", format(...a) + "\n"),
+    log: (...a) => say("stdout", format(...a)),
+    info: (...a) => say("stdout", format(...a)),
+    debug: (...a) => say("stdout", format(...a)),
+    error: (...a) => say("stderr", format(...a)),
+    warn: (...a) => say("stderr", format(...a)),
+    trace: (...a) => say("stderr", "Trace: " + format(...a)),
+    dir: (v, o) => say("stdout", inspect(v, o)),
+    table: (data) => say("stdout", table(data)),
     assert: (ok, ...a) => {
-      if (!ok) write("stderr", "Assertion failed" + (a.length ? ": " + format(...a) : "") + "\n");
+      if (!ok) say("stderr", "Assertion failed" + (a.length ? ": " + format(...a) : ""));
     },
-    group: () => {},
-    groupEnd: () => {},
+    count: (label = "default") => say("stdout", label + ": " + (counts[label] = (counts[label] || 0) + 1)),
+    countReset: (label = "default") => void delete counts[label],
+    group: (...a) => {
+      if (a.length) say("stdout", format(...a));
+      margin += "  ";
+    },
+    groupCollapsed: (...a) => consoleShim.group(...a),
+    groupEnd: () => {
+      margin = margin.slice(2);
+    },
     time: () => {},
+    timeLog: () => {},
     timeEnd: () => {},
   };
   Object.assign(self, {

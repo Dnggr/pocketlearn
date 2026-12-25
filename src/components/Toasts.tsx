@@ -1,12 +1,22 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BADGES, streak } from "@/lib/badges";
+import { BADGES, badgeId, hasBadge, streak } from "@/lib/badges";
 import { useCatalog } from "./CatalogProvider";
-import { type Progress, readProgress } from "@/lib/progress";
+import { keepBadges, type Progress, readProgress } from "@/lib/progress";
 import { saveReminderState } from "@/lib/reminder";
 
 type Toast = { id: number; mark: string; title: string; body: string };
 let nextId = 0;
+
+const firstThisVisit = (key: string) => {
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // storage blocked: say it, rather than crash
+  }
+  return true;
+};
 
 // In-app notifications: a badge earned, a streak extended, a streak about to end.
 export function Toasts() {
@@ -25,17 +35,20 @@ export function Toasts() {
       const s = streak(after.days);
       if (after.days.length > before.days.length && s.current > 1)
         push({ mark: `${s.current}d`, title: `${s.current}-day streak`, body: "You learned something today. Come back tomorrow to keep it going." });
-      for (const b of BADGES) if (b.earned(after, cat) && !b.earned(before, cat)) push({ mark: b.mark, title: `Badge earned: ${b.name}`, body: b.how });
+      for (const b of BADGES) if (hasBadge(b, after, cat) && !hasBadge(b, before, cat)) push({ mark: b.mark, title: `Badge earned: ${b.name}`, body: b.how });
     };
     window.addEventListener("earned", onEarned);
 
     const s = streak(readProgress().days);
-    if (s.current > 0 && !s.doneToday && !sessionStorage.getItem("streak-nudged")) {
-      sessionStorage.setItem("streak-nudged", "1");
+    if (s.current > 0 && !s.doneToday && firstThisVisit("streak-nudged")) {
       push({ mark: `${s.current}d`, title: `Keep your ${s.current}-day streak`, body: "Finish a lesson, a lab or a quiz today and it carries on." });
     }
 
-    const onProgress = () => saveReminderState(readProgress().days);
+    const onProgress = () => {
+      const p = readProgress();
+      saveReminderState(p.days);
+      keepBadges(BADGES.filter((b) => b.earned(p, cat)).map((b) => badgeId(b.id)));
+    };
     onProgress();
     window.addEventListener("progress", onProgress);
     return () => {

@@ -2,10 +2,9 @@
 import Link from "next/link";
 import { interviewId } from "@/content/ids";
 import { useCatalog } from "./CatalogProvider";
-import { LANGS } from "@/lib/langs";
 import { useProgress } from "@/lib/progress";
 
-// A course's folder: its lessons as files, then the quiz and the interview questions.
+// A course as a folder tree: its lessons, then the quiz and the interview questions.
 export function LessonList({ slug, current }: { slug: string; current?: string }) {
   const progress = useProgress();
   const course = useCatalog().find((c) => c.slug === slug)!;
@@ -14,13 +13,13 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
   const ready = asked.filter((q) => progress.done.includes(interviewId(slug, q))).length;
   const row = (href: string, label: string, ok: boolean, here: boolean, last: boolean) => (
     <li key={href} className="flex items-center gap-2">
-      <span className="text-muted select-none" aria-hidden>
+      <span className="font-mono text-muted select-none" aria-hidden>
         {last ? "└─" : "├─"}
       </span>
       <Link
         href={href}
         aria-current={here ? "page" : undefined}
-        className={`flex-1 rounded px-1.5 py-1.5 ${here ? "bg-ink text-on-ink" : "hover:text-pair-blue hover:underline"}`}
+        className={`min-w-0 flex-1 rounded px-1.5 py-1.5 ${here ? "bg-ink text-on-ink" : "hover:text-pair-blue hover:underline"}`}
       >
         {label}
       </Link>
@@ -32,12 +31,12 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
     </li>
   );
   return (
-    <ol className="max-w-xs font-mono text-[0.95rem]">
+    <ol className="max-w-md text-base">
       {course.lessons.map((l) =>
-        row(`/learn/${slug}/${l.slug}`, `${l.slug}${LANGS[course.lang].ext}`, progress.done.includes(`${slug}/${l.slug}`), l.slug === current, false),
+        row(`/learn/${slug}/${l.slug}`, l.title, progress.done.includes(`${slug}/${l.slug}`), l.slug === current, false),
       )}
-      {row(`/learn/${slug}/quiz`, best !== undefined ? `quiz (best ${best}%)` : "quiz", best >= 70, false, asked.length === 0)}
-      {asked.length > 0 && row(`/learn/${slug}/interview`, `interview (${ready}/${asked.length})`, ready === asked.length, false, true)}
+      {row(`/learn/${slug}/quiz`, best !== undefined ? `Quiz (best ${best}%)` : "Quiz", best >= 70, false, asked.length === 0)}
+      {asked.length > 0 && row(`/learn/${slug}/interview`, `Interview practice (${ready}/${asked.length})`, ready === asked.length, false, true)}
     </ol>
   );
 }

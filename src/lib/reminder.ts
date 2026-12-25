@@ -11,13 +11,24 @@ export function saveReminderState(days: string[]) {
   if (!("caches" in window)) return;
   caches
     .open(CACHE)
-    .then((c) => c.put("/__reminder", new Response(JSON.stringify({ days: days.slice(-60) }))))
+    .then(async (c) => {
+      // Keep the day the last reminder went out (public/sw.js), so opening the site does not bring a second one.
+      const saved = await c.match("/__reminder");
+      const reminded: unknown = saved && (await saved.json().catch(() => ({}))).reminded;
+      await c.put("/__reminder", new Response(JSON.stringify({ days: days.slice(-60), reminded })));
+    })
     .catch(() => {});
 }
 
 type Registration = ServiceWorkerRegistration & { periodicSync?: { register(tag: string, o: { minInterval: number }): Promise<void>; unregister(tag: string): Promise<void> } };
 
-export const reminderOn = () => localStorage.getItem(KEY) === "on";
+export const reminderOn = () => {
+  try {
+    return localStorage.getItem(KEY) === "on";
+  } catch {
+    return false; // storage blocked
+  }
+};
 
 // Returns what happened, in words the page can show.
 export async function enableReminder(): Promise<"on" | "blocked" | "install" | "unsupported"> {

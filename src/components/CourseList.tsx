@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
-import { LANGS } from "@/lib/langs";
 import { useProgress } from "@/lib/progress";
 import { Badge } from "./Badge";
 import { useCatalog } from "./CatalogProvider";
 
-// The courses as an editor's file tree: each course is a folder, each lesson a file in it.
+// The courses as a folder tree: open one to see its lessons.
 export function CourseList({ compact = false }: { compact?: boolean }) {
   const { done } = useProgress();
   const courses = useCatalog();
@@ -18,7 +17,7 @@ export function CourseList({ compact = false }: { compact?: boolean }) {
         return (
           <li key={c.slug}>
             <details className="group" open={!compact && count > 0 && count < c.lessons.length}>
-              <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3 hover:bg-panel sm:px-4 [&::-webkit-details-marker]:hidden">
+              <summary className="flex flex-wrap cursor-pointer list-none items-center gap-3 px-3 py-3 hover:bg-panel sm:px-4 [&::-webkit-details-marker]:hidden">
                 <span className="w-3 font-mono text-muted transition-transform group-open:rotate-90" aria-hidden>
                   ›
                 </span>
@@ -27,7 +26,6 @@ export function CourseList({ compact = false }: { compact?: boolean }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-xl">{c.title}</span>
-                  {!compact && <span className="block text-base text-muted">{c.summary}</span>}
                 </span>
                 <span className="text-right font-mono text-sm whitespace-nowrap text-muted">
                   <span className={count === c.lessons.length ? "text-pair-green" : ""}>
@@ -39,18 +37,19 @@ export function CourseList({ compact = false }: { compact?: boolean }) {
                     </span>
                   )}
                 </span>
+                {/* A line of its own, the full width: beside the counts a phone leaves it one word wide. */}
+                {!compact && <span className="basis-full text-base text-muted sm:pl-[6.5rem]">{c.summary}</span>}
               </summary>
-              <ol className="pb-3 pl-12 font-mono text-[0.95rem] sm:pl-16">
+              <ol className="pr-3 pb-3 pl-6 text-base sm:pl-16">
                 {c.lessons.map((l, i) => {
                   const isDone = done.includes(`${c.slug}/${l.slug}`);
                   return (
                     <li key={l.slug} className="flex items-center gap-2">
-                      <span className="text-muted select-none" aria-hidden>
+                      <span className="font-mono text-muted select-none" aria-hidden>
                         {i === c.lessons.length - 1 ? "└─" : "├─"}
                       </span>
                       <Link href={`/learn/${c.slug}/${l.slug}`} className="py-1 hover:text-pair-blue hover:underline">
-                        {l.slug}
-                        <span className="text-muted">{LANGS[c.lang].ext}</span>
+                        {l.title}
                       </Link>
                       {isDone && (
                         <span className="text-pair-green" title="done">

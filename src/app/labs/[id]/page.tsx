@@ -6,6 +6,7 @@ import { Code } from "@/components/Code";
 import { LabDoIt } from "@/components/LabDoIt";
 import { LabResult } from "@/components/LabResult";
 import { OpenInPocketCode } from "@/components/OpenInPocketCode";
+import { Rich } from "@/components/Rich";
 import { getCourse, summarise } from "@/content";
 import { getLab, isProject, labs, labsFor } from "@/content/labs";
 import type { LabTest } from "@/content/types";
@@ -117,7 +118,9 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
           {lab.hints.map((hint, i) => (
             <details key={hint} className="rounded-lg border-2 border-ink bg-surface px-4 py-2">
               <summary className="cursor-pointer font-bold">Hint {i + 1}</summary>
-              <p className="pop mt-2">{hint}</p>
+              <p className="pop mt-2">
+                <Rich text={hint} />
+              </p>
             </details>
           ))}
           <details className="rounded-lg border-2 border-dashed border-ink bg-surface px-4 py-2">

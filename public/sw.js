@@ -3,11 +3,17 @@
 //   Pages: network first, so you always get the newest version when you have signal; the saved
 //          copy is used only when the network fails. src/components/OfflinePages.tsx saves each
 //          page you open, including ones reached by in-app links.
-//   /_next/static: these file names change with their content, so a saved copy is never stale.
+//   /_next/static, /runtimes: these addresses change with their content, so a saved copy is never
+//          stale. /runtimes (Python, about 12 MB, and SQLite) is saved the first time it is used.
+//   /runner, /api/labs, /api/review: network first, the saved copy without signal, so a lab you
+//          have opened can be run and checked offline.
 
 const PAGES = "pocketlearn-pages";
 const MAX_PAGES = 150; // about 150 lessons and labs, a few MB; the oldest go first (OfflinePages.tsx uses the same number)
 const STATIC = "pocketlearn-static";
+const RUNTIMES = "pocketlearn-runtimes";
+const DATA = "pocketlearn-data";
+const SLOW = 6000; // with a saved copy at hand, do not wait longer than this for a bad connection
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -17,13 +23,56 @@ const OFFLINE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name
 async function page(request) {
   const cache = await caches.open(PAGES);
   try {
-    const response = await fetch(request);
+    const response = await fresh(request, () => cache.match(request, { ignoreSearch: true }));
     const { origin, pathname } = new URL(request.url); // one copy per page, whatever its query
     if (response.ok) cache.put(origin + pathname, response.clone()).then(() => trim(cache, MAX_PAGES));
     return response;
   } catch {
     return (await cache.match(request, { ignoreSearch: true })) ?? new Response(OFFLINE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
+}
+
+// The network's answer. When it takes too long and there is a saved copy, gives up so the copy is used.
+async function fresh(request, saved) {
+  const answer = fetch(request);
+  answer.catch(() => {}); // it may still fail after we stopped waiting
+  const slow = new Promise((resolve) => setTimeout(resolve, SLOW));
+  const first = await Promise.race([answer, slow]);
+  if (first) return first;
+  if (await saved()) throw new Error("too slow");
+  return answer;
+}
+
+async function data(request) {
+  const cache = await caches.open(DATA);
+  try {
+    const response = await fresh(request, () => cache.match(request));
+    if (response.ok) cache.put(request, response.clone()).then(() => trim(cache, 200));
+    return response;
+  } catch (error) {
+    const saved = await cache.match(request);
+    if (saved) return saved;
+    throw error;
+  }
+}
+
+// One version of each runtime: saving a file of a new version drops the old version's.
+async function runtime(request) {
+  const cache = await caches.open(RUNTIMES);
+  const saved = await cache.match(request);
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (response.ok) {
+    const copy = response.clone();
+    const [, , folder] = new URL(request.url).pathname.split("/");
+    const kind = folder.split("-")[0];
+    cache
+      .put(request, copy)
+      .then(() => cache.keys())
+      .then((keys) => Promise.all(keys.filter((k) => new URL(k.url).pathname.startsWith(`/runtimes/${kind}-`) && !k.url.includes(`/${folder}/`)).map((k) => cache.delete(k))))
+      .catch(() => {}); // no room: it is downloaded again next time
+  }
+  return response;
 }
 
 async function asset(request) {
@@ -48,6 +97,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") event.respondWith(page(request));
   else if (url.pathname.startsWith("/_next/static/")) event.respondWith(asset(request));
+  else if (url.pathname.startsWith("/runtimes/")) event.respondWith(runtime(request));
+  else if (/^\/(runner|api\/labs|api\/review)\//.test(url.pathname)) event.respondWith(data(request));
 });
 
 const day = (d) => d.toLocaleDateString("en-CA");

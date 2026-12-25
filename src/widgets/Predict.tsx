@@ -29,6 +29,11 @@ export function Predict({ w }: { w: Extract<Widget, { kind: "predict" }> }) {
               onClick={() => setPicked(i)}
               className={`cursor-pointer rounded-md border-[1.5px] bg-surface px-3 py-2 text-left font-mono text-[0.95rem] whitespace-pre-wrap hover:border-ink disabled:cursor-default ${tone}`}
             >
+              {ran && (i === w.answer || picked === i) && (
+                <span className={`float-right ml-2 font-bold ${i === w.answer ? "text-pair-green" : "text-pair-brown"}`} aria-hidden>
+                  {i === w.answer ? "✓" : "✗"}
+                </span>
+              )}
               {option}
             </button>
           );

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { BADGES, shift, streak } from "@/lib/badges";
+import { BADGES, hasBadge, shift, streak } from "@/lib/badges";
 import { useCatalog } from "./CatalogProvider";
 import { today, useProgress } from "@/lib/progress";
 import { disableReminder, enableReminder, reminderOn } from "@/lib/reminder";
@@ -26,7 +26,7 @@ function Reminder() {
       <h3 className="text-xl">Daily reminder</h3>
       <p className="text-base">
         {on
-          ? "On. If you haven't learned anything by the evening, your phone gets one notification to keep your streak."
+          ? "On. On a day you haven't learned anything yet, your phone gets one notification to keep your streak."
           : "Get one notification a day, only on days you haven't learned anything yet."}
       </p>
       {status && status !== "on" && status !== "off" && <p className="text-base font-bold">{why[status]}</p>}
@@ -49,7 +49,7 @@ export function Achievements() {
   const days = new Set(progress.days);
   const now = useSyncExternalStore(noop, today, () => ""); // dates only in the browser
   const cat = useCatalog();
-  const earned = BADGES.filter((b) => b.earned(progress, cat)).length;
+  const earned = BADGES.filter((b) => hasBadge(b, progress, cat)).length;
 
   return (
     <>
@@ -86,7 +86,7 @@ export function Achievements() {
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {BADGES.map((b) => {
-            const got = b.earned(progress, cat);
+            const got = hasBadge(b, progress, cat);
             return (
               <li key={b.id} className={`flex items-center gap-3 rounded-lg p-3 ${got ? "card" : "border-[1.5px] border-dashed border-line"}`}>
                 <span className={`badge-mark h-12 w-12 text-sm ${got ? "" : "badge-locked"}`} aria-hidden>

@@ -17,7 +17,9 @@ export function OfflinePages() {
     caches
       .open("pocketlearn-pages")
       .then(async (c) => {
-        await c.add(path); // saving a page again moves it to the end, as the newest
+        const page = await fetch(path);
+        if (!page.ok) return; // a page that does not exist is not worth keeping
+        await c.put(path, page); // saving a page again moves it to the end, as the newest
         const keys = await c.keys();
         await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PAGES)).map((k) => c.delete(k)));
       })

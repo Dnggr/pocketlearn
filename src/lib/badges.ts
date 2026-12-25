@@ -37,6 +37,12 @@ const started = (p: Progress, c: CatalogCourse) => c.lessons.some((l) => p.done.
 
 export type BadgeRule = { id: string; mark: string; name: string; how: string; earned: (p: Progress, cat: CatalogCourse[]) => boolean };
 
+// A badge once earned is kept as "badge/<id>" in progress.done (so it syncs like the rest). The rules
+// are worked out from today's courses, and a course that grows a lesson would take "Course complete"
+// away again.
+export const badgeId = (id: string) => `badge/${id}`;
+export const hasBadge = (b: BadgeRule, p: Progress, cat: CatalogCourse[]) => p.done.includes(badgeId(b.id)) || b.earned(p, cat);
+
 export const BADGES: BadgeRule[] = [
   { id: "first-lesson", mark: ">_", name: "Hello, world", how: "Finish your first lesson.", earned: (p, cat) => lessonsOf(cat).some((id) => p.done.includes(id)) },
   {
@@ -51,7 +57,7 @@ export const BADGES: BadgeRule[] = [
     mark: "3x",
     name: "Polyglot",
     how: "Finish a lesson in three different languages.",
-    earned: (p, cat) => cat.filter((c) => started(p, c)).length >= 3,
+    earned: (p, cat) => new Set(cat.filter((c) => started(p, c)).map((c) => c.lang)).size >= 3,
   },
   { id: "half", mark: "50%", name: "Halfway", how: "Finish half of all the lessons.", earned: (p, cat) => lessonsOf(cat).filter((id) => p.done.includes(id)).length * 2 >= lessonsOf(cat).length && cat.length > 0 },
   { id: "first-lab", mark: "✓", name: "Tests pass", how: "Solve your first Pocket Lab.", earned: (p) => p.done.some((id) => id.startsWith(labId(""))) },

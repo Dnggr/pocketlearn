@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Blocks } from "@/components/Blocks";
 import { LessonCheck } from "@/components/LessonCheck";
 import { LessonList } from "@/components/LessonList";
+import { LessonDone } from "@/components/LessonNav";
 import { Practice } from "@/components/Practice";
 import { Rich } from "@/components/Rich";
 import { courses, getCourse, summarise } from "@/content";
 import { getLab } from "@/content/labs";
 import { STAGES } from "@/lib/primm";
+import { runsInBrowser } from "@/lib/labRunner";
 import { SITE } from "@/lib/site";
 import { WidgetView } from "@/widgets";
 
@@ -46,6 +48,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
   const index = course?.lessons.findIndex((l) => l.slug === lessonSlug) ?? -1;
   if (!course || index < 0) notFound();
   const lesson = course.lessons[index];
+  const previous = course.lessons[index - 1];
   const next = course.lessons[index + 1];
   const lab = lesson.make.lab ? getLab(lesson.make.lab) : undefined;
 
@@ -65,6 +68,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
             <Link href={`/learn/${slug}`} className="underline underline-offset-4 hover:text-ink">
               {course.title}
             </Link>
+            <LessonDone id={`${slug}/${lessonSlug}`} />
           </p>
           <h1 className="mb-4 text-4xl sm:text-5xl">{lesson.title}</h1>
           <ol className="flex flex-wrap gap-1.5 font-mono text-sm" aria-label="The steps of this lesson">
@@ -79,7 +83,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
         </header>
 
         <section>
-          <Blocks blocks={lesson.body} />
+          <Blocks blocks={lesson.body} tryIt />
         </section>
 
         <Stage n={0} number="1–2" title="Predict, then run" intro="Read the program and pick what you think it prints. Then run it and compare.">
@@ -114,7 +118,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
           </p>
           {lab ? (
             <Link href={`/labs/${lab.id}`} className="card mt-4 block p-5">
-              <p className="text-base text-muted">Pocket Lab, checked in PocketCode</p>
+              <p className="text-base text-muted">{runsInBrowser(course.lang) ? "Pocket Lab: do it in your browser or in PocketCode" : "Pocket Lab, checked in PocketCode"}</p>
               <p className="font-display text-2xl">{lab.title}</p>
               <p className="mt-1 font-mono text-sm text-muted">{lab.file}</p>
             </Link>
@@ -141,9 +145,16 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
           </section>
         )}
 
-        <Link className="btn whitespace-normal" href={next ? `/learn/${slug}/${next.slug}` : `/learn/${slug}/quiz`}>
-          {next ? `Next lesson: ${next.title}` : "Take the course quiz"}
-        </Link>
+        <nav aria-label="Previous and next lesson" className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Link className="btn whitespace-normal" href={next ? `/learn/${slug}/${next.slug}` : `/learn/${slug}/quiz`}>
+            {next ? `Next lesson: ${next.title}` : "Take the course quiz"}
+          </Link>
+          {previous && (
+            <Link className="font-bold underline underline-offset-4" href={`/learn/${slug}/${previous.slug}`}>
+              Back: {previous.title}
+            </Link>
+          )}
+        </nav>
       </article>
     </div>
   );

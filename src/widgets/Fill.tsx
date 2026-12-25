@@ -1,20 +1,21 @@
 "use client";
 import { useState } from "react";
 import type { Widget } from "@/content/types";
-
-const norm = (s: string) => s.trim().replace(/\s+/g, " ");
+import { Rich } from "@/components/Rich";
+import { sameCode } from "@/lib/typed";
 
 export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
   const [values, setValues] = useState<string[]>(w.answers.map(() => ""));
   const [checked, setChecked] = useState(false);
-  const ok = (i: number) => w.answers[i].some((a) => norm(a) === norm(values[i]));
+  const ok = (i: number) => w.answers[i].some((a) => sameCode(values[i], a, w.lang));
   const allOk = w.answers.every((_, i) => ok(i));
   const parts = w.code.split(/(\[\[\d+\]\])/);
 
   return (
     <div className="card space-y-4 p-4 sm:p-5">
-      
-      <p>{w.prompt}</p>
+      <p>
+        <Rich text={w.prompt} />
+      </p>
       <pre tabIndex={0} className="overflow-x-auto rounded-lg border-2 border-ink bg-[var(--code-bg)] p-3 font-mono text-[0.95rem] leading-loose whitespace-pre text-[var(--code-ink)]">
         {parts.map((part, k) => {
           const m = /^\[\[(\d+)\]\]$/.exec(part);
@@ -26,6 +27,10 @@ export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
             <input
               key={k}
               aria-label={`Gap ${i + 1}`}
+              aria-invalid={checked && !ok(i)}
+              autoComplete="off"
+              enterKeyHint="done"
+              onKeyDown={(e) => e.key === "Enter" && !values.some((v) => !v.trim()) && setChecked(true)}
               value={values[i]}
               autoCapitalize="off"
               autoCorrect="off"
@@ -51,7 +56,7 @@ export function Fill({ w }: { w: Extract<Widget, { kind: "fill" }> }) {
         )}
       </div>
       <p role="status" className="min-h-[1.5em]">
-        {checked && (allOk ? <><strong>Spot on.</strong> {w.why}</> : <><strong>Not quite.</strong> The gaps outlined in red need another look.</>)}
+        {checked && (allOk ? <><strong>Spot on.</strong> <Rich text={w.why} /></> : <><strong>Not quite.</strong> The gaps outlined in red need another look.</>)}
       </p>
     </div>
   );

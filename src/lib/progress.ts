@@ -122,6 +122,13 @@ export function saveQuiz(slug: string, percent: number) {
   record({ ...p, quiz: { ...p.quiz, [slug]: Math.max(percent, p.quiz[slug] ?? 0) } });
 }
 
+// Badges just earned, written down (src/lib/badges.ts). Not a streak day, and not announced.
+export function keepBadges(ids: string[]) {
+  const p = read();
+  const fresh = ids.filter((id) => !p.done.includes(id));
+  if (fresh.length) write({ ...p, done: [...p.done, ...fresh] });
+}
+
 // A question answered wrong goes into the review queue (box 1). Not a streak day, nothing earned.
 export function missQuestion(key: string) {
   const p = read();

@@ -6,6 +6,7 @@ import { deleteAccount, signOut, useAccount } from "@/lib/account";
 import { resetProgress, useProgress } from "@/lib/progress";
 import { SignInButton } from "./AccountButton";
 import { Achievements } from "./Achievements";
+import { Backup } from "./Backup";
 import { useCatalog } from "./CatalogProvider";
 import { ReviewSummary } from "./ReviewCount";
 
@@ -123,10 +124,11 @@ export function ProgressPanel() {
           <thead>
             <tr className="border-b-[1.5px] border-line text-left text-sm text-muted">
               <th className="py-2 font-normal">Course</th>
-              <th className="py-2 text-right font-normal">Lessons</th>
-              <th className="py-2 text-right font-normal">Labs</th>
-              <th className="py-2 text-right font-normal">Best quiz</th>
-              <th className="py-2 text-right font-normal">Interview</th>
+              <th className="py-2 pl-3 text-right font-normal whitespace-nowrap">Lessons</th>
+              <th className="py-2 pl-3 text-right font-normal whitespace-nowrap">Labs</th>
+              <th className="py-2 pl-3 text-right font-normal whitespace-nowrap">Quiz</th>
+              {/* On a phone there is no room for a fifth column; each course page shows this count too. */}
+              <th className="py-2 pl-3 text-right font-normal whitespace-nowrap max-sm:hidden">Interview</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -155,9 +157,9 @@ export function ProgressPanel() {
                     {cl.filter((l) => done.includes(`lab/${l.id}`)).length}/{cl.length}
                   </td>
                   <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
-                    {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : <span className="font-sans text-muted">not taken</span>}
+                    {quiz[c.slug] !== undefined ? `${quiz[c.slug]}%` : <span className="text-muted" title="not taken">-<span className="sr-only">not taken</span></span>}
                   </td>
-                  <td className="py-2 pl-4 text-right font-mono whitespace-nowrap">
+                  <td className="py-2 pl-4 text-right font-mono whitespace-nowrap max-sm:hidden">
                     {c.interview.filter((q) => done.includes(interviewId(c.slug, q))).length}/{c.interview.length}
                   </td>
                 </tr>
@@ -182,6 +184,7 @@ export function ProgressPanel() {
           </Link>
         </div>
       </section>
+      <Backup />
       <section>
         <h2 className="text-3xl">Start again</h2>
         <p className="mt-2 max-w-[60ch]">This clears every tick, quiz score and question to review in this browser, on your account and on your other signed-in devices. It cannot be undone.</p>

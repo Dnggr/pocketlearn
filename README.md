@@ -1,6 +1,6 @@
 # PocketLearn
 
-Free, hands-on lessons in the fundamentals of Python, JavaScript, C, C++, SQL, Shell and HTML/CSS,
+Free, hands-on lessons in the fundamentals of Python, JavaScript, C, C++, SQL, Shell, HTML/CSS and Git,
 with **Pocket Labs**: tasks you solve in [PocketCode](https://github.com/dnggr/pocketcode), the code
 editor for Android phones.
 
@@ -19,8 +19,9 @@ Live: <https://pocketlearn.vercel.app>
 ### Labs in the browser (Python, JavaScript, SQL)
 
 Labs in Python, JavaScript and SQL can also be done on the lab page itself (iPhone, laptop):
-`src/components/LabRunner.tsx` is a plain textarea editor with **Run** (with an input box) and
-**Check**. It gets the starter and tests from `GET /api/labs/<id>`, like PocketCode (never from
+`src/components/LabRunner.tsx` is a plain textarea editor (`CodeEditor.tsx`: indents, straightens a
+phone keyboard's curly quotes, a row of code keys on touch screens) with **Run** (with an input box)
+and **Check**. An error gets a plain-English line under it (`src/lib/explain.ts`). It gets the starter and tests from `GET /api/labs/<id>`, like PocketCode (never from
 `src/content`, which has the solutions), keeps the code in `localStorage` (`pocketlab-code:<id>`),
 and a pass marks the lab solved exactly as a PocketCode pass does. C, C++, Shell and HTML labs need
 PocketCode. On Android, **Open in PocketCode** still comes first.
@@ -43,6 +44,11 @@ PocketCode. On Android, **Open in PocketCode** still comes first.
   `Content-Security-Policy` (`next.config.ts`): `'wasm-unsafe-eval'` for the Python and SQL
   workers, `'unsafe-eval'` for the JavaScript one (it evaluates the learner's program), and
   nothing but this site to fetch from.
+- **Playground** (`/play`): the same runner for any program. **Try it** on a lesson example opens it
+  there; the code travels in `sessionStorage`, never in the address, so a link cannot put someone
+  else's program on this origin. Mark an example that is not a program of its own `plain: true`.
+- **Offline.** The service worker (`public/sw.js`) keeps the pages, labs and runtimes you have opened,
+  so a lab that ran once also runs with no signal.
 - Tests: `tests/labCheck.test.ts` (against values from PocketCode's own functions) and
   `tests/e2e/runner.spec.ts` (every Python, JavaScript and SQL lab: starter fails, solution passes).
 
@@ -60,8 +66,17 @@ npx -y tsx scripts/export-labs.ts > /tmp/labs.json
 python3 scripts/check-labs.py /tmp/labs.json ../pocketcode/lite/server.py
 ```
 
+- Run every program in the lessons and check that it does what the lesson says (the Predict answer, the
+  Investigate output, that *Try it* examples run, that a bug's fix changes something). A program that
+  needs input, or is meant to fail, is listed at the top of the script:
+
+```bash
+npx -y tsx scripts/export-content.ts > /tmp/content.json
+python3 scripts/check-content.py /tmp/content.json          # or only: ... git/branches
+```
+
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: type check, lint,
-`npm test` (`tests/*.test.ts`), build, and the lab check above against PocketCode's `main` (run it by
+`npm test` (`tests/*.test.ts`), build, and both content checks above against PocketCode's `main` (run it by
 hand with another PocketCode branch from the Actions tab).
 
 ## Review, classes and course completion
@@ -82,6 +97,13 @@ hand with another PocketCode branch from the Actions tab).
 - **Course completion** (`/learn/<course>/complete`): worked out in the browser from the learner's
   progress, never from the address; sharing shares the course link, and the page says it is not a
   verified certificate.
+
+## Badges and backup
+
+- **Badges** (`src/lib/badges.ts`) are worked out from progress and then written down in
+  `progress.done` as `badge/<id>`, so adding lessons to a course never takes a badge away.
+- **Backup** (`/progress`): progress can be saved to a file and brought back, without an account.
+  Bringing one back only adds; it never removes anything.
 
 ## Analytics
 
@@ -110,7 +132,7 @@ port 9099, Firestore on 8181) and build against them. Their sign-in page lets yo
 accounts:
 
 ```bash
-npx firebase-tools emulators:start --only auth,firestore --project demo-pocketlearn
+npx firebase-tools@15.40.0 emulators:start --only auth,firestore --project demo-pocketlearn
 NEXT_PUBLIC_FIREBASE_EMULATORS=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-pocketlearn \
   NEXT_PUBLIC_FIREBASE_API_KEY=fake NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost NEXT_PUBLIC_FIREBASE_APP_ID=fake \
   npm run build && npm start
