@@ -28,7 +28,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "npx -y firebase-tools emulators:start --only auth,firestore --project demo-pocketlearn",
+      // Pinned: version 16 needs Java 25, and CI and most computers have 21.
+      command: "npx -y firebase-tools@15.40.0 emulators:start --only auth,firestore --project demo-pocketlearn",
       url: "http://127.0.0.1:9099",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
