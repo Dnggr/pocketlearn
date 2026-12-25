@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { cleanReview, mergeReview, missed, reviewed, retire, sameReview, type ReviewEntry } from "./review";
+import { cleanReview, localDate, mergeReview, missed, reviewed, retire, sameReview, type ReviewEntry } from "./review";
 
 // done: lesson ids ("python/loops") and solved labs ("lab/py-greeting").
 // quiz: best percentage per course slug.
@@ -102,7 +102,7 @@ export function useProgress() {
 }
 
 // The learner's own date, not UTC: a streak day runs from their midnight to their midnight.
-export const today = (d = new Date()) => d.toLocaleDateString("en-CA");
+export const today = (d = new Date()) => localDate(d);
 
 // A learner did something: save it, add today to the streak, and announce what it earned.
 function record(next: Omit<Progress, "days" | "reset" | "review">) {

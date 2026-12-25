@@ -64,7 +64,23 @@ function key(k) {
 }
 function inspect(value, opts) {
   const depth = opts && typeof opts.depth === "number" ? opts.depth : opts && opts.depth === null ? Infinity : 2;
+  circular = new Map();
   return show(value, depth, [], 0);
+}
+let circular = new Map(); // values that hold themselves -> their number, for Node's <ref *1>
+// The class an object was made with, as Node finds it: the first own "constructor" up the chain.
+function madeBy(v) {
+  for (let o = v; o; o = Object.getPrototypeOf(o)) {
+    const d = Object.getOwnPropertyDescriptor(o, "constructor");
+    if (d && typeof d.value === "function" && d.value.name) return d.value.name;
+  }
+  return "";
+}
+function describeFunction(v) {
+  const source = Function.prototype.toString.call(v);
+  const parent = Object.getPrototypeOf(v);
+  if (/^class\b/.test(source)) return "[class " + (v.name || "(anonymous)") + (parent && parent.name ? " extends " + parent.name : "") + "]";
+  return "[" + madeBy(v) + (v.name ? ": " + v.name : " (anonymous)") + "]";
 }
 function show(v, depth, seen, indent) {
   if (v === null) return "null";
@@ -81,17 +97,29 @@ function show(v, depth, seen, indent) {
       return String(v);
     case "symbol":
       return v.toString();
-    case "function": {
-      const isClass = /^class\b/.test(Function.prototype.toString.call(v));
-      return isClass ? "[class " + (v.name || "(anonymous)") + "]" : "[Function: " + (v.name || "(anonymous)") + "]";
-    }
+    case "function":
+      if (!Object.keys(v).length) return describeFunction(v);
   }
-  if (seen.includes(v)) return "[Circular *1]";
-  if (v instanceof Error) return v.stack || String(v);
+  if (seen.includes(v)) {
+    if (!circular.has(v)) circular.set(v, circular.size + 1);
+    return "[Circular *" + circular.get(v) + "]";
+  }
+  if (v instanceof Error) {
+    const text = stack(v, file).trimEnd();
+    const more = Object.keys(v).filter((k) => !["name", "message", "stack"].includes(k));
+    const extra = more.length ? " {\n" + more.map((k) => "  " + key(k) + ": " + show(v[k], depth - 1, seen.concat([v]), 2)).join(",\n") + "\n}" : "";
+    const whole = (text.includes("\n    at ") || !seen.length ? text : "[" + text + "]") + extra;
+    return whole.replace(/\n/g, "\n" + " ".repeat(indent));
+  }
   if (v instanceof Date) return isNaN(v) ? "Invalid Date" : v.toISOString();
   if (v instanceof RegExp) return String(v);
+  if (v instanceof WeakMap || v instanceof WeakSet) return madeBy(v) + " { <items unknown> }";
   if (v instanceof Promise) return "Promise { <pending> }";
   if (v instanceof Number || v instanceof String || v instanceof Boolean) return "[" + v.constructor.name + ": " + show(v.valueOf(), depth, seen, indent) + "]";
+  if (ArrayBuffer.isView(v) && typeof v.length === "number") {
+    if (Object.prototype.hasOwnProperty.call(v, "toString")) return "<Buffer" + [...v].slice(0, 50).map((b) => " " + b.toString(16).padStart(2, "0")).join("") + (v.length > 50 ? " ... " + (v.length - 50) + " more byte" + (v.length > 51 ? "s" : "") : "") + ">";
+    return madeBy(v) + "(" + v.length + ") " + show(Array.from(v), depth, seen, indent);
+  }
   const inner = seen.concat([v]);
   const level = seen.length;
   // Empty ones are shown as they are, however deep.
@@ -130,8 +158,11 @@ function show(v, depth, seen, indent) {
     items = [...v].map(sub);
     start = "Set(" + v.size + ") ";
   } else {
-    const proto = Object.getPrototypeOf(v);
-    const name = proto === null ? "[Object: null prototype]" : proto.constructor && proto.constructor.name !== "Object" ? proto.constructor.name : "";
+    const isFunction = typeof v === "function";
+    let name = isFunction ? describeFunction(v) : Object.getPrototypeOf(v) === null ? "[Object: null prototype]" : madeBy(v);
+    const tag = isFunction ? "" : v[Symbol.toStringTag];
+    if (typeof tag === "string" && tag && tag !== name) name = (name || "Object") + " [" + tag + "]";
+    if (name === "Object") name = "";
     if (depth < 0) return "[" + (name || "Object") + "]";
     items = [];
     for (const k of Object.keys(v)) {
@@ -141,6 +172,7 @@ function show(v, depth, seen, indent) {
     for (const s of Object.getOwnPropertySymbols(v)) if (Object.getOwnPropertyDescriptor(v, s).enumerable) items.push(key(s) + ": " + sub(v[s]));
     start = name ? name + " " : "";
   }
+  if (circular.has(v)) start = "<ref *" + circular.get(v) + "> " + start;
   if (!items.length) return start + brackets[0] + brackets[1];
   // Node's own rules (lib/internal/util/inspect.js, reduceToSingleString): more than 6 array items go
   // in columns; otherwise one line, when it holds at most 3 levels and fits in about 72 characters.
@@ -187,13 +219,14 @@ function columns(items, value, indent) {
 }
 
 // console.table, for an array or an object of rows.
-function table(data) {
+function table(data, only) {
   if (data === null || typeof data !== "object") return format(data);
   const isRow = (x) => x !== null && typeof x === "object";
   const cell = (x) => (isRow(x) ? inspect(x, { depth: 0 }) : inspect(x));
   const rows = Object.entries(data);
   const keys = [];
   for (const [, row] of rows) if (isRow(row)) for (const k of Object.keys(row)) if (!keys.includes(k)) keys.push(k);
+  if (Array.isArray(only)) keys.splice(0, keys.length, ...only);
   const values = rows.some(([, row]) => !isRow(row));
   const head = ["(index)", ...keys, ...(values ? ["Values"] : [])];
   const body = rows.map(([i, row]) => [i, ...keys.map((k) => (isRow(row) && Object.prototype.hasOwnProperty.call(row, k) ? cell(row[k]) : "")), ...(values ? [isRow(row) ? "" : cell(row)] : [])]);
@@ -349,7 +382,13 @@ function stack(error, file) {
     .split("\n")
     .filter((l) => !l.includes("/runner/javascript.js"))
     .join("\n");
-  return own.startsWith(error.name) ? own : error.name + ": " + error.message + "\n" + own;
+  // Node names an error after its class: the stack still says "Error" for one of the program's own.
+  const made = madeBy(error) || "Error";
+  const named = String(error.name);
+  const title = made.includes(named) || !named.endsWith("Error") ? made : made + " [" + named + "]";
+  const head = title + (error.message ? ": " + error.message : "");
+  const first = [named, made, "Error"].map((n) => n + (error.message ? ": " + error.message : "")).find((h) => own.startsWith(h));
+  return first ? head + own.slice(first.length) : own ? head + "\n" + own : head;
 }
 
 let file = "main.js";
@@ -360,8 +399,21 @@ function fail(error) {
   finish(1);
 }
 
+const atExit = []; // process.on("exit", ...)
 function finish(code) {
   if (done) return;
+  while (atExit.length) {
+    try {
+      atExit.shift()(code);
+    } catch (error) {
+      if (error instanceof Exit) code = error.code;
+      else {
+        write("stderr", stack(error, file) + "\n");
+        code = 1;
+      }
+    }
+    if (process.exitCode !== undefined && !code) code = Number(process.exitCode) || 0;
+  }
   flush(out.stdout, "stdout");
   flush(out.stderr, "stderr");
   done = true;
@@ -432,8 +484,13 @@ function makeProcess(args, stdin) {
       { bigint: () => BigInt(Math.floor(performance.now() * 1e6)) },
     ),
     memoryUsage: () => ({ rss: 0, heapTotal: 0, heapUsed: 0, external: 0 }),
-    on: () => {},
-    once: () => {},
+    on(name, fn) {
+      if (name === "exit" && typeof fn === "function") atExit.push(fn);
+      return this;
+    },
+    once(name, fn) {
+      return this.on(name, fn);
+    },
     stdout: { write: (s, ...rest) => (write("stdout", typeof s === "string" ? s : new TextDecoder().decode(s)), callback(rest), true), isTTY: false, columns: 80 },
     stderr: { write: (s, ...rest) => (write("stderr", typeof s === "string" ? s : new TextDecoder().decode(s)), callback(rest), true), isTTY: false },
     stdin: stdinStream,
@@ -524,6 +581,121 @@ function makeReadline(stdin) {
   };
 }
 
+// ---- require("assert") ----
+function alike(a, b, strict) {
+  if (strict ? Object.is(a, b) : a == b || (a !== a && b !== b)) return true;
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  if (strict && Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  if (a instanceof RegExp && b instanceof RegExp) return String(a) === String(b);
+  if (a instanceof Error && b instanceof Error && (a.message !== b.message || a.name !== b.name)) return false;
+  if (a instanceof Map && b instanceof Map) return a.size === b.size && [...a].every(([k, v]) => b.has(k) && alike(v, b.get(k), strict));
+  if (a instanceof Set && b instanceof Set) return a.size === b.size && [...a].every((v) => b.has(v) || [...b].some((w) => alike(v, w, strict)));
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => Object.prototype.hasOwnProperty.call(b, k) && alike(a[k], b[k], strict));
+}
+class AssertionError extends Error {
+  constructor({ message, actual, expected, operator }) {
+    super(message);
+    this.name = "AssertionError";
+    this.code = "ERR_ASSERTION";
+    Object.assign(this, { actual, expected, operator });
+  }
+}
+function makeAssert() {
+  const check = (ok, message, usual, actual, expected, operator) => {
+    if (ok) return;
+    if (message instanceof Error) throw message;
+    throw new AssertionError({ message: message === undefined ? usual : message, actual, expected, operator });
+  };
+  const two = (a, b) => "\n\n" + inspect(a) + " !== " + inspect(b) + "\n";
+  const matches = (error, wanted) => {
+    if (wanted === undefined || typeof wanted === "string") return true;
+    if (wanted instanceof RegExp) return wanted.test(String(error));
+    if (typeof wanted === "function") return wanted.prototype !== undefined && error instanceof wanted ? true : !(wanted === Error || wanted.prototype instanceof Error) && wanted(error) === true;
+    return Object.keys(wanted).every((k) => (wanted[k] instanceof RegExp ? wanted[k].test(String(error[k])) : alike(error[k], wanted[k], true)));
+  };
+  const assert = (value, message) => check(value, message, "The expression evaluated to a falsy value", value, true, "==");
+  Object.assign(assert, {
+    AssertionError,
+    ok: (value, message) => assert(value, message),
+    equal: (a, b, m) => check(a == b || (a !== a && b !== b), m, inspect(a) + " == " + inspect(b), a, b, "=="),
+    notEqual: (a, b, m) => check(a != b, m, inspect(a) + " != " + inspect(b), a, b, "!="),
+    strictEqual: (a, b, m) => check(Object.is(a, b), m, "Expected values to be strictly equal:" + two(a, b), a, b, "strictEqual"),
+    notStrictEqual: (a, b, m) => check(!Object.is(a, b), m, 'Expected "actual" to be strictly unequal to: ' + inspect(b), a, b, "notStrictEqual"),
+    deepEqual: (a, b, m) => check(alike(a, b, false), m, "Expected values to be loosely deep-equal:" + two(a, b), a, b, "deepEqual"),
+    deepStrictEqual: (a, b, m) => check(alike(a, b, true), m, "Expected values to be strictly deep-equal:" + two(a, b), a, b, "deepStrictEqual"),
+    notDeepStrictEqual: (a, b, m) => check(!alike(a, b, true), m, 'Expected "actual" not to be strictly deep-equal to: ' + inspect(b), a, b, "notDeepStrictEqual"),
+    match: (text, re, m) => check(typeof text === "string" && re.test(text), m, "The input did not match the regular expression " + re + ". Input:\n\n" + inspect(text) + "\n", text, re, "match"),
+    fail: (m = "Failed") => check(false, m),
+    throws(fn, wanted, m) {
+      let error;
+      let threw = false;
+      try {
+        fn();
+      } catch (e) {
+        error = e;
+        threw = true;
+      }
+      check(threw, typeof wanted === "string" ? wanted : m, "Missing expected exception.", undefined, wanted, "throws");
+      check(matches(error, wanted), m, "The error is not the expected one:\n\n" + inspect(error) + "\n", error, wanted, "throws");
+    },
+    doesNotThrow: (fn) => void fn(),
+    async rejects(what, wanted, m) {
+      let error;
+      let threw = false;
+      try {
+        await (typeof what === "function" ? what() : what);
+      } catch (e) {
+        error = e;
+        threw = true;
+      }
+      check(threw, typeof wanted === "string" ? wanted : m, "Missing expected rejection.", undefined, wanted, "rejects");
+      check(matches(error, wanted), m, "The error is not the expected one:\n\n" + inspect(error) + "\n", error, wanted, "throws");
+    },
+  });
+  assert.strict = Object.assign((...a) => assert(...a), assert, { equal: assert.strictEqual, notEqual: assert.notStrictEqual, deepEqual: assert.deepStrictEqual });
+  assert.strict.strict = assert.strict;
+  return assert;
+}
+
+// ---- import and top-level await: Node runs such a file as a module ----
+const AsyncFunction = (async () => {}).constructor;
+const PARTS = ["exports", "require", "module", "__filename", "__dirname"];
+// Each import becomes a const on the same line, so errors still name the right line.
+function asModule(code) {
+  const names = (list) => list.replace(/\bas\b/g, ":");
+  return code
+    .replace(/^([ \t]*)import\s+([^"'();]*?)\s*from\s*(["'])([^"'\n]+)\3[ \t]*;?/gm, (all, pad, what, q, from) => {
+      const lines = "\n".repeat((all.match(/\n/g) || []).length);
+      const got = "require(" + JSON.stringify(from) + ")";
+      const made = [];
+      const braces = /\{([\s\S]*)\}/.exec(what);
+      const star = /\*\s*as\s+([\w$]+)/.exec(what);
+      const main = /^[\w$]+/.exec(what);
+      if (main) made.push(main[0] + " = " + got);
+      if (star) made.push(star[1] + " = " + got);
+      if (braces) made.push("{" + names(braces[1].replace(/\s+/g, " ")) + "} = " + got);
+      return pad + (made.length ? "const " + made.join(", ") : got) + ";" + lines;
+    })
+    .replace(/^([ \t]*)import\s*(["'])([^"'\n]+)\2[ \t]*;?/gm, (all, pad, q, from) => pad + "require(" + JSON.stringify(from) + ");")
+    .replace(/^([ \t]*)export\s+(?:default\s+(?=(?:async\s+)?function\s*[\w$]|class\s+[\w$])|(?=(?:async|function|class|const|let|var)\b))/gm, "$1");
+}
+function compile(code) {
+  try {
+    return new Function(...PARTS, code);
+  } catch (error) {
+    const imports = /^[ \t]*(?:import\b(?!\s*[(.])|export\b)/m.test(code);
+    if (!imports && !/\bawait\b/.test(code)) throw error;
+    try {
+      return new AsyncFunction(...PARTS, '"use strict";' + asModule(code));
+    } catch (second) {
+      throw imports ? second : error;
+    }
+  }
+}
+
 function makeRequire(stdin) {
   const notHere = (what) => {
     const e = new Error(what + " is not available when the program runs in the browser. Use PocketCode for programs that need it.");
@@ -548,7 +720,8 @@ function makeRequire(stdin) {
   const modules = {
     fs,
     readline: makeReadline(stdin),
-    util: { format, inspect, promisify: (fn) => (...a) => new Promise((ok, no) => fn(...a, (e, v) => (e ? no(e) : ok(v)))) },
+    util: { format, inspect, isDeepStrictEqual: (a, b) => alike(a, b, true), promisify: (fn) => (...a) => new Promise((ok, no) => fn(...a, (e, v) => (e ? no(e) : ok(v)))) },
+    assert: makeAssert(),
     events: Object.assign(EventEmitter, { EventEmitter }),
     process: null,
     "timers/promises": { setTimeout: (ms, value) => new Promise((ok) => wrappedTimeout(() => ok(value), ms)) },
@@ -556,12 +729,13 @@ function makeRequire(stdin) {
   return (name) => {
     const bare = String(name).replace(/^node:/, "");
     if (bare === "process") return self.process;
+    if (bare === "assert/strict") return modules.assert.strict;
     if (bare === "readline/promises") {
       const rl = modules.readline;
       return { createInterface: (o) => rl.createInterface(o) };
     }
     if (Object.prototype.hasOwnProperty.call(modules, bare)) return modules[bare];
-    const e = new Error("Cannot find module '" + name + "'. In the browser a lab program can use fs (to read its input), readline, util and events.");
+    const e = new Error("Cannot find module '" + name + "'. In the browser a lab program can use fs (to read its input), readline, util, assert and events.");
     e.code = "MODULE_NOT_FOUND";
     throw e;
   };
@@ -579,6 +753,8 @@ self.onmessage = (event) => {
   let margin = ""; // console.group
   const say = (name, text) => write(name, (margin ? margin + text.replace(/\n/g, "\n" + margin) : text) + "\n");
   const counts = {};
+  const clocks = {};
+  const took = (ms) => (ms >= 1000 ? (ms / 1000).toFixed(3) + "s" : Number(ms.toFixed(3)) + "ms");
   const consoleShim = {
     log: (...a) => say("stdout", format(...a)),
     info: (...a) => say("stdout", format(...a)),
@@ -587,7 +763,7 @@ self.onmessage = (event) => {
     warn: (...a) => say("stderr", format(...a)),
     trace: (...a) => say("stderr", "Trace: " + format(...a)),
     dir: (v, o) => say("stdout", inspect(v, o)),
-    table: (data) => say("stdout", table(data)),
+    table: (data, only) => say("stdout", table(data, only)),
     assert: (ok, ...a) => {
       if (!ok) say("stderr", "Assertion failed" + (a.length ? ": " + format(...a) : ""));
     },
@@ -601,9 +777,14 @@ self.onmessage = (event) => {
     groupEnd: () => {
       margin = margin.slice(2);
     },
-    time: () => {},
-    timeLog: () => {},
-    timeEnd: () => {},
+    time: (label = "default") => void (clocks[label] = performance.now()),
+    timeLog: (label = "default", ...a) => {
+      if (label in clocks) say("stdout", format(label + ": " + took(performance.now() - clocks[label]), ...a));
+    },
+    timeEnd: (label = "default") => {
+      consoleShim.timeLog(label);
+      delete clocks[label];
+    },
   };
   Object.assign(self, {
     process,
@@ -620,8 +801,10 @@ self.onmessage = (event) => {
   real.post({ type: "ready" });
   try {
     // A CommonJS module, as Node runs a .js file.
-    const program = new Function("exports", "require", "module", "__filename", "__dirname", msg.code);
-    program.call(cjs.exports, cjs.exports, makeRequire(stdin), cjs, "/lab/" + file, "/lab");
+    const program = compile(msg.code);
+    const waits = program.call(program instanceof AsyncFunction ? undefined : cjs.exports, cjs.exports, makeRequire(stdin), cjs, "/lab/" + file, "/lab");
+    // Its own top-level await: an error there ends the program like any other.
+    if (program instanceof AsyncFunction) waits.catch(fail);
   } catch (error) {
     fail(error);
   }

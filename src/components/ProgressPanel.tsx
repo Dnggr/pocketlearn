@@ -35,17 +35,45 @@ function AccountCard() {
         <p className="text-muted">{account.email}</p>
         <p className="mt-1 flex items-center gap-2 text-base">
           <span className={`led ${account.synced ? "led-on" : "led-blink"}`} aria-hidden />
-          {account.synced ? "Progress saved to your account" : "Connecting to your account..."}
+          {account.synced ? "Progress saved to your account" : "Not saved to your account yet. Connecting..."}
         </p>
       </div>
-      <button className="btn btn-quiet" onClick={() => signOut()}>
-        Sign out
-      </button>
+      <SignOut />
       <p className="w-full text-base text-muted">
         Signing out clears your progress from this browser, so the next person on this device starts fresh. It stays on your account: sign in again
         to get it back.
       </p>
       <DeleteAccount />
+    </div>
+  );
+}
+
+function SignOut() {
+  const [step, setStep] = useState<"idle" | "busy" | "unsaved">("idle");
+  const go = async (anyway: boolean) => {
+    setStep("busy");
+    setStep((await signOut(anyway).catch(() => false)) ? "idle" : "unsaved");
+  };
+  if (step !== "unsaved")
+    return (
+      <button className="btn btn-quiet" disabled={step === "busy"} onClick={() => go(false)}>
+        {step === "busy" ? "Signing out..." : "Sign out"}
+      </button>
+    );
+  return (
+    <div role="alert" className="w-full space-y-3">
+      <p>
+        <strong>Your last progress is not saved to your account yet.</strong> Check your connection and wait for the green light. If you sign out now,
+        what is not saved is lost.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <button className="btn" onClick={() => setStep("idle")}>
+          Stay signed in
+        </button>
+        <button className="btn btn-quiet" onClick={() => go(true)}>
+          Sign out anyway
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { interviewId } from "@/content/ids";
 import type { InterviewQuestion } from "@/content/types";
 import { markDone, missQuestion, useProgress } from "@/lib/progress";
@@ -11,6 +11,28 @@ import { Code } from "./Code";
 import { Rich } from "./Rich";
 
 export const LEVELS = { 1: "Warm-up", 2: "Core", 3: "Stretch" } as const;
+
+// Where someone is in a round, kept for this tab: a phone reloads a page it put away, and a round is
+// long. By question id, so a changed set of questions only loses what no longer exists.
+type Round = { order: string[]; pos: number; marks: Record<string, boolean>; draft: string; shown: boolean };
+const KEY = (slug: string) => `pocketlearn-interview:${slug}`;
+function keep(slug: string, round: Round | null) {
+  try {
+    if (round) sessionStorage.setItem(KEY(slug), JSON.stringify(round));
+    else sessionStorage.removeItem(KEY(slug));
+  } catch {
+    // storage blocked: the round just starts over after a reload
+  }
+}
+function kept(slug: string, questions: InterviewQuestion[]): Round | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(KEY(slug)) ?? "null") as Round | null;
+    const fits = r && Array.isArray(r.order) && r.order.every((id) => questions.some((q) => q.id === id)) && Number.isInteger(r.pos) && r.pos >= 0 && r.pos < r.order.length;
+    return fits && typeof r.marks === "object" && r.marks ? { ...r, draft: String(r.draft ?? ""), shown: r.shown === true } : null;
+  } catch {
+    return null;
+  }
+}
 
 // One question at a time: answer it, compare with a strong answer, then mark yourself honestly.
 // "Got it" is saved to progress; "Revise" puts the question in the review queue (/review).
@@ -29,6 +51,28 @@ export function Interview({
   const [shown, setShown] = useState(false);
   const [draft, setDraft] = useState("");
   const [marks, setMarks] = useState<Record<string, boolean>>({});
+
+  // After the first draw: the server's page always starts at question 1.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const soon = requestAnimationFrame(() => {
+      const r = kept(slug, questions);
+      if (r) {
+        setOrder(r.order.map((id) => questions.findIndex((q) => q.id === id)));
+        setPos(r.pos);
+        setMarks(r.marks);
+        setDraft((typed) => typed || r.draft);
+        setShown(r.shown);
+      }
+      setReady(true);
+    });
+    return () => cancelAnimationFrame(soon);
+  }, [slug, questions]);
+  useEffect(() => {
+    if (!ready) return;
+    const begun = pos > 0 || draft || shown || order.length < questions.length;
+    keep(slug, begun && pos < order.length ? { order: order.map((i) => questions[i].id), pos, marks, draft, shown } : null);
+  }, [ready, slug, questions, order, pos, marks, draft, shown]);
 
   const lessonTitle = (s: string) => lessons.find((l) => l.slug === s)?.title ?? s;
   const restart = (next: number[]) => {

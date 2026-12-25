@@ -42,12 +42,20 @@ export async function enableReminder(): Promise<"on" | "blocked" | "install" | "
   } catch {
     return "install"; // the browser allows it only once the site is installed
   }
-  localStorage.setItem(KEY, "on");
+  try {
+    localStorage.setItem(KEY, "on");
+  } catch {
+    // storage blocked: the reminder is on, this page just cannot remember that it is
+  }
   return "on";
 }
 
 export async function disableReminder() {
-  localStorage.removeItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // storage blocked: there was nothing to remove
+  }
   const reg = (await navigator.serviceWorker?.getRegistration()) as Registration | undefined;
   await reg?.periodicSync?.unregister(TAG).catch(() => {});
 }

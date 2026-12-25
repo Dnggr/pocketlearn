@@ -66,7 +66,7 @@ export function firestore() {
 }
 
 let started = false;
-let flush: (() => Promise<void>) | null = null;
+let flush: (() => Promise<boolean>) | null = null;
 let stopRemote: Unsubscribe | null = null;
 let stopLocal: (() => void) | null = null;
 
@@ -113,23 +113,56 @@ export async function startAccount() {
     const base = { state: "in" as const, uid: user.uid, name: user.displayName ?? user.email ?? "You", email: user.email ?? "", photo: user.photoURL };
     set({ ...base, synced: false });
     const ref = store.doc(db, "users", user.uid);
-    let lastSaved: Progress | null = null;
+    let lastSaved: Progress | null = null; // what the account is known to hold
+    let known = false; // the account's record has arrived at least once
+    let live = true; // false once this person has signed out
+    let saving: Promise<void> | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const dirty = () => !lastSaved || !same(readProgress(), lastSaved);
 
-    const save = (p: Progress) => {
-      lastSaved = p;
-      return store
-        .setDoc(ref, { progress: p, name: base.name.slice(0, 100), updated: store.serverTimestamp() }, { merge: true })
-        .catch(() => set({ ...base, synced: false }));
+    // Reads the account's record and adds this browser's to it, in one step. Never a plain write:
+    // Firestore keeps one made offline and sends it later, over whatever another device saved in
+    // the meantime. A transaction fails without a connection instead, and is tried again.
+    const add = async () => {
+      for (let round = 0; live && dirty() && round < 5; round++) {
+        const both = await store.runTransaction(db, async (t) => {
+          const remote = clean((await t.get(ref)).data()?.progress);
+          if (!live) throw new Error("signed out");
+          const all = merge(readProgress(), remote);
+          // mergeFields replaces progress whole (merge would leave old quiz scores behind after a
+          // reset) and leaves `classes` alone.
+          t.set(ref, { progress: all, name: base.name.slice(0, 100), updated: store.serverTimestamp() }, { mergeFields: ["progress", "name", "updated"] });
+          return all;
+        });
+        if (!live) return;
+        lastSaved = both;
+        const now = merge(readProgress(), both); // something may have been finished while it was saving
+        if (!same(now, readProgress())) replaceProgress(now);
+      }
+      if (live) set({ ...base, synced: true });
     };
+    const save = () => {
+      clearTimeout(timer);
+      saving ??= add()
+        .catch(() => {
+          if (!live) return;
+          set({ ...base, synced: false });
+          timer = setTimeout(() => void save(), 20_000);
+        })
+        .finally(() => (saving = null));
+      return saving;
+    };
+    // True when everything done here is on the account.
     flush = async () => {
-      const p = readProgress();
-      if (!lastSaved || !same(p, lastSaved)) await save(p);
+      if (known && dirty()) await save();
+      return known && !dirty();
     };
 
     // Another device saved: fold it into this browser. This browser has more: save the union.
     stopRemote = store.onSnapshot(
       ref,
       (snap) => {
+        if (!snap.exists() && snap.metadata.fromCache) return; // no connection yet: says nothing about the account
         const remote = clean(snap.data()?.progress);
         setJoined(snap.data()?.classes);
         let local = readProgress();
@@ -137,26 +170,34 @@ export async function startAccount() {
           adopt = false;
           local = { ...local, reset: remote.reset };
         }
+        known = true;
         const both = merge(local, remote);
-        if (!same(both, local)) replaceProgress(both);
-        if (!same(both, remote) && !(lastSaved && same(both, lastSaved))) save(both);
-        set({ ...base, synced: true });
+        if (!same(both, readProgress())) replaceProgress(both);
+        if (same(both, remote)) {
+          lastSaved = both;
+          set({ ...base, synced: true });
+        } else void save();
       },
       () => set({ ...base, synced: false }),
     );
 
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const onLocal = () => {
+      if (!known || saving) return; // it is merged when the record arrives, or by the save under way
       clearTimeout(timer);
       timer = setTimeout(() => {
-        const p = readProgress();
-        if (!lastSaved || !same(p, lastSaved)) save(p);
+        if (dirty()) void save();
       }, 800);
     };
+    const onOnline = () => {
+      if (known && dirty()) void save();
+    };
     window.addEventListener("progress", onLocal);
+    window.addEventListener("online", onOnline);
     stopLocal = () => {
+      live = false;
       clearTimeout(timer);
       window.removeEventListener("progress", onLocal);
+      window.removeEventListener("online", onOnline);
     };
   });
 }
@@ -221,11 +262,17 @@ export async function deleteAccount() {
   // onAuthStateChanged(null) clears this browser's copy, as on sign-out.
 }
 
-export async function signOut() {
-  if (!firebaseReady) return;
+// Signing out clears this browser's copy, so the last tick is saved first. When it cannot be (no
+// connection), nothing happens and the answer is false, unless `anyway`.
+export async function signOut(anyway = false) {
+  if (!firebaseReady) return true;
   const { auth } = await modules();
-  await Promise.race([flush?.(), new Promise((r) => setTimeout(r, 3000))]); // save the last tick first, but never hang
+  if (!anyway) {
+    const slow = new Promise<boolean>((r) => setTimeout(() => r(false), navigator.onLine ? 6000 : 1000));
+    if (flush && !(await Promise.race([flush(), slow]))) return false;
+  }
   await auth.signOut(auth.getAuth(firebaseApp()!));
+  return true;
 }
 
 // Google refuses to sign in inside apps' built-in browsers (Messenger, Facebook, Instagram...),

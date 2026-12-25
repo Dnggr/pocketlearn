@@ -99,7 +99,7 @@ function request<T>(lang: RunLang, body: object, hooks: Hooks, answer: (m: Messa
         finish(ended("error", out, String(m.message)), true);
       } else {
         const value = answer(m, out);
-        if (value !== undefined) finish(value, false);
+        if (value !== undefined) finish(value, m.broken === true);
       }
     };
     w.onerror = (event) => {

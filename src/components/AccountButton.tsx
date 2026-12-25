@@ -35,7 +35,7 @@ export function AccountButton() {
           <span className="max-[399px]:sr-only">Sign in</span>
         </button>
         {account.error && (
-          <p role="alert" className="pop fixed inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-md bg-ink px-4 py-3 text-on-ink">
+          <p role="alert" className="pop fixed inset-x-4 bottom-20 z-40 mx-auto sm:bottom-4 max-w-md rounded-md bg-ink px-4 py-3 text-on-ink">
             {account.error}
           </p>
         )}

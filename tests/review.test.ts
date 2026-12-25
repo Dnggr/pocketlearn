@@ -2,17 +2,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clean, merge, same } from "../src/lib/progress";
-import { cleanReview, dueOn, hash, MASTERED, MAX_REVIEW, mergeReview, missed, retire, reviewKey, reviewed, type ReviewEntry } from "../src/lib/review";
+import { cleanReview, dueOn, hash, localDate, MASTERED, MAX_REVIEW, mergeReview, missed, retire, reviewKey, reviewed, type ReviewEntry } from "../src/lib/review";
 import { questionsFor } from "../src/lib/reviewItems";
 import { courses } from "../src/content";
 import { interviewFor } from "../src/content/interviews";
 
 const DAY = 86_400_000;
 const T = Date.UTC(2026, 11, 1, 12); // noon on 1 December 2026
-const local = (ms: number) => new Date(ms).toLocaleDateString("en-CA");
+const local = (ms: number) => localDate(new Date(ms));
 const e = (key: string, box: number, seen: number): ReviewEntry => ({ key, box, seen });
 const A = "python~quiz~abc";
 const B = "sql~check-select~def";
+
+test("a date is written year-month-day by the learner's own clock", () => {
+  assert.equal(localDate(new Date(2026, 0, 5, 0, 1)), "2026-01-05");
+  assert.equal(localDate(new Date(2026, 11, 31, 23, 59)), "2026-12-31");
+});
 
 test("keys are stable and only use safe characters", () => {
   assert.equal(hash("What does print(1) show?"), hash("What does print(1) show?"));

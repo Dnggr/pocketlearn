@@ -46,16 +46,62 @@ function flush(s, end) {
 }
 
 const DRIVER = `
-import io, os, sys, traceback, types
+import asyncio, atexit, io, linecache, os, selectors, sys, time, traceback, types
+
+__pocketlab_depth = sys.getrecursionlimit()
+
+# asyncio with an event loop that simply waits, as on a computer. Pyodide's own needs a browser that
+# can pause Python halfway, and not every one can.
+class _PocketSelector(selectors._BaseSelectorImpl):
+    def select(self, timeout=None):
+        if timeout is None:
+            raise RuntimeError("the program waits for something that never comes")
+        if timeout > 0:
+            time.sleep(timeout)
+        return []
+
+class _PocketLoop(asyncio.base_events.BaseEventLoop):
+    def __init__(self):
+        super().__init__()
+        self._selector = _PocketSelector()
+    def _process_events(self, events):
+        pass
+    def _write_to_self(self):
+        pass
+
+def _pocket_asyncio_run(main, *, debug=None, loop_factory=None):
+    with asyncio.Runner(debug=debug, loop_factory=loop_factory or _PocketLoop) as runner:
+        return runner.run(main)
+
+asyncio.run = _pocket_asyncio_run
+
+def __pocketlab_tidy():
+    # What a program leaves behind in Python's own modules would change the next one.
+    log = sys.modules.get("logging")
+    if log:
+        for handler in list(log.root.handlers):
+            log.root.removeHandler(handler)
+        log.root.setLevel(log.WARNING)
+        log.disable(log.NOTSET)
 
 def __pocketlab_run(src, name, args, folder):
     # A fresh sys.stdin each run: the last one may still hold input it read ahead.
+    # And the real output, in case the last program put something else in its place.
+    sys.stdout, sys.stderr = sys.__stdout__, sys.__stderr__
+    sys.setrecursionlimit(__pocketlab_depth)
     sys.stdin = io.TextIOWrapper(io.BufferedReader(io.FileIO(0, "r", closefd=False)), encoding="utf-8")
     os.makedirs(folder, exist_ok=True)
     os.chdir(folder)
     sys.argv = ["./" + name] + list(args)
     main = types.ModuleType("__main__")
     main.__file__ = os.path.join(folder, name)
+    # The program's own file is there, for open(__file__) and for the lines an error quotes.
+    with open(name, "w", encoding="utf-8", newline="") as f:
+        f.write(src)
+    linecache.clearcache()
+    sys.path.insert(0, folder)
+    loop = asyncio._get_running_loop()
+    asyncio._set_running_loop(None)
     saved = sys.modules.get("__main__")
     sys.modules["__main__"] = main
     code = 0
@@ -66,7 +112,7 @@ def __pocketlab_run(src, name, args, folder):
         if c is None:
             code = 0
         elif isinstance(c, int):
-            code = c
+            code = int(c) & 255
         else:
             print(c, file=sys.stderr)
             code = 1
@@ -74,6 +120,14 @@ def __pocketlab_run(src, name, args, folder):
         traceback.print_exception(type(e), e, e.__traceback__.tb_next)
         code = 1
     finally:
+        try:
+            atexit._run_exitfuncs()
+        except BaseException:
+            pass
+        __pocketlab_tidy()
+        asyncio._set_running_loop(loop)
+        if folder in sys.path:
+            sys.path.remove(folder)
         try:
             sys.stdout.flush()
             sys.stderr.flush()
@@ -117,15 +171,19 @@ self.onmessage = async (event) => {
   pyodide.setStderr(stream("stderr", msg.maxStderr));
   postMessage({ type: "ready" });
   let code;
+  let broken = false;
   try {
     const args = pyodide.toPy(msg.args || []);
     code = runProgram(msg.code, msg.file, args, "/home/pyodide/run" + run);
     args.destroy();
   } catch (error) {
-    streams.stderr.write(new TextEncoder().encode(String(error && error.message ? error.message : error)));
+    // The driver catches every Python error, so this is Python itself giving up (a recursion far too
+    // deep, or no memory left): it cannot run anything any more, so the next run starts a new one.
+    postMessage({ type: "out", stream: "stderr", text: "Python stopped: " + String(error && error.message ? error.message : error).split("\n")[0] + "\n" });
     code = 1;
+    broken = true;
   }
   flush(streams.stdout, true);
   flush(streams.stderr, true);
-  postMessage({ type: "exit", code: typeof code === "number" ? code : 1 });
+  postMessage({ type: "exit", code: typeof code === "number" ? code : 1, broken });
 };

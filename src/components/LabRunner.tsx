@@ -35,7 +35,8 @@ const save = (id: string, code: string, starter: string) => {
 
 export function LabRunner({ id, lang, next }: { id: string; lang: RunLang; next?: { id: string; title: string } }) {
   const [lab, setLab] = useState<AppLab | null>(null);
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [tries, setTries] = useState(0);
   const [code, setCode] = useState("");
   const [stdin, setStdin] = useState("");
   const runner = useRunner(lang);
@@ -58,11 +59,18 @@ export function LabRunner({ id, lang, next }: { id: string; lang: RunLang; next?
         setLab(data);
         setCode(readSaved(id) ?? data.starter);
       })
-      .catch(() => live && setLoadError("The lab's tests could not be loaded. Check your connection and reload the page."));
+      .catch(() => live && setLoadError(true));
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, tries]);
+  // Try again by itself as soon as there is a connection.
+  useEffect(() => {
+    if (!loadError) return;
+    const again = () => (setLoadError(false), setTries((n) => n + 1));
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [loadError]);
 
   useEffect(() => {
     if (check && summary.current) summary.current.focus();
@@ -121,9 +129,12 @@ export function LabRunner({ id, lang, next }: { id: string; lang: RunLang; next?
       </div>
 
       {loadError && (
-        <p role="alert" className="font-bold text-warn">
-          {loadError}
-        </p>
+        <div role="alert" className="flex flex-wrap items-center gap-3">
+          <p className="font-bold text-warn">The lab could not be loaded. Check your connection.</p>
+          <button type="button" className="btn btn-quiet" onClick={() => (setLoadError(false), setTries((n) => n + 1))}>
+            Try again
+          </button>
+        </div>
       )}
 
       <div>
@@ -142,7 +153,7 @@ export function LabRunner({ id, lang, next }: { id: string; lang: RunLang; next?
             </button>
           </span>
         </div>
-        <CodeEditor ref={editor} id="runner-code" lang={lang} value={lab ? code : "Loading the lab…"} onChange={edit} onRun={() => run()} readOnly={!lab} />
+        <CodeEditor ref={editor} id="runner-code" lang={lang} value={lab ? code : loadError ? "" : "Loading the lab…"} onChange={edit} onRun={() => run()} readOnly={!lab} />
       </div>
 
       {lang !== "sql" && (

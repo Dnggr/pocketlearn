@@ -103,6 +103,20 @@ def valid(lang, code):
         return done.stderr[-600:] if done.returncode else ""
 
 
+def statements(code):
+    """The whole statements of an SQL script (a trigger's own semicolons do not end it)."""
+    found, rest = [], ""
+    for piece in re.split(r"(;)", code):
+        rest += piece
+        if sqlite3.complete_statement(rest) and rest.strip(" \n;"):
+            found.append(rest.strip())
+            rest = ""
+    return found
+
+
+MAKES = re.compile(r"(?:\s|--.*\n)*(?:CREATE\s+(?:TABLE|VIEW|TRIGGER|INDEX|UNIQUE)|INSERT\s+INTO)\b", re.I)
+
+
 def context(lesson, lang, code):
     """SQL examples build on the tables made earlier in the lesson ("-- the players table from above")."""
     if lang != "sql" or "from above" not in code:
@@ -110,8 +124,7 @@ def context(lesson, lang, code):
     made = []
     for block in lesson["body"]:
         if isinstance(block, dict) and block.get("lang") == "sql" and "code" in block:
-            for statement in re.findall(r"(?:CREATE TABLE|INSERT INTO)[^;]*;", block["code"]):
-                made.append(statement)
+            made += [s for s in statements(block["code"]) if MAKES.match(s)]
     return "\n".join(made) + "\n"
 
 
@@ -137,7 +150,7 @@ def tryable(blocks, index):
     if block["lang"] != "sql" or re.search("CREATE TABLE", code, re.I):
         return code
     made = [m for b in blocks[:index] if isinstance(b, dict) and b.get("lang") == "sql" and "code" in b and not b.get("plain")
-            for m in re.findall(r"(?:CREATE TABLE|INSERT INTO)[^;]*;", b["code"], re.I)]
+            for m in statements(b["code"]) if MAKES.match(m)]
     return "\n".join(made + [code])
 
 

@@ -156,3 +156,64 @@ test("a quiz goes on where it was after the phone reloads the page", async ({ pa
   await page.reload();
   await expect(page.getByText(`Question 1 of ${python.quiz.length}`)).toBeVisible();
 });
+
+test("a Python program that crashes Python itself does not break the next run", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/play");
+  await expect(editor(page)).toBeEditable();
+  const output = page.getByLabel("Output", { exact: true });
+  await editor(page).fill("import sys\nsys.setrecursionlimit(10**8)\nsys.stdout = None\ndef f(n):\n    return f(n + 1) + 1\nf(0)\n");
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByText(/^Ended with error code/)).toBeVisible({ timeout: 90_000 });
+  await editor(page).fill('print("still here")\n');
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(output).toHaveText("still here\n", { timeout: 90_000 });
+});
+
+test("searching for a short word finds the word, not the letter", async ({ page }) => {
+  await page.goto("/courses");
+  const box = page.getByRole("searchbox");
+  await box.fill("zip");
+  await expect(page.getByText(/match(es)? for "zip"|Nothing matches/)).toBeVisible();
+  await box.fill("js");
+  await expect(page.locator("mark").first()).toHaveText(/^js$/i);
+  await box.fill("c++");
+  await expect(page.getByText(/matches for "c\+\+"/)).toBeVisible();
+});
+
+test("Python in the browser waits like on a computer: asyncio, atexit, and the lines an error names", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/play");
+  await expect(editor(page)).toBeEditable();
+  const output = page.getByLabel("Output", { exact: true });
+  await editor(page).fill(
+    'import asyncio, atexit\natexit.register(print, "bye")\nasync def tea(n):\n    await asyncio.sleep(n / 20)\n    print("tea", n)\n    return n\nasync def main():\n    print(await asyncio.gather(tea(2), tea(1)))\nasyncio.run(main())\n',
+  );
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(output).toHaveText("tea 1\ntea 2\n[2, 1]\nbye\n", { timeout: 90_000 });
+});
+
+test("interview practice goes on where it was after the phone reloads the page", async ({ page }) => {
+  await page.goto("/learn/python/interview");
+  const count = page.getByText(/^Question \d+ of \d+/);
+  await expect(count).toContainText("Question 1 of");
+  await page.getByRole("button", { name: "Show a strong answer" }).click();
+  await page.getByRole("button", { name: "Yes, I got it" }).click();
+  await page.getByRole("textbox").fill("A list keeps things in order");
+  await page.reload();
+  await expect(count).toContainText("Question 2 of");
+  await expect(page.getByRole("textbox")).toHaveValue("A list keeps things in order");
+  await page.getByRole("button", { name: "Show a strong answer" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Not yet, I will revise it" })).toBeVisible();
+});
+
+test("a lab that could not be loaded can be tried again on the page", async ({ page }) => {
+  let refuse = true;
+  await page.route("**/api/labs/py-greeting", (route) => (refuse ? route.abort() : route.continue()));
+  await page.goto("/labs/py-greeting");
+  await expect(page.getByText("The lab could not be loaded.")).toBeVisible();
+  refuse = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(editor(page)).toBeEditable();
+});

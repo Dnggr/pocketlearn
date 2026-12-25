@@ -4,12 +4,17 @@ import { useEffect, useState } from "react";
 import { readProgress, retireQuestions, reviewQuestion, useProgress } from "@/lib/progress";
 import { courseOfKey, dueDay, dueOn, MASTERED } from "@/lib/review";
 import type { ReviewItem } from "@/lib/reviewItems";
+import { shift } from "@/lib/badges";
 import { Blocks } from "./Blocks";
 import { Burst } from "./Burst";
 import { Code } from "./Code";
 import { QuestionCard } from "./QuestionCard";
 import { Rich } from "./Rich";
 import { useToday } from "./ReviewCount";
+
+// "tomorrow", or "on Sunday 27 December".
+const dayName = (day: string, now: string) =>
+  day === shift(now, 1) ? "tomorrow" : `on ${new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`;
 
 type Loaded = { items: Record<string, ReviewItem>; session: string[]; offline: boolean };
 
@@ -98,7 +103,7 @@ export function ReviewSession() {
         {offline && <p className="font-bold text-warn">Some questions could not be loaded. Check you are online and open this page again.</p>}
         <p>
           {waiting.length > 0
-            ? `${waiting.length} ${waiting.length === 1 ? "question is" : "questions are"} waiting${next ? `, the next on ${next}` : ""}.`
+            ? `${waiting.length} ${waiting.length === 1 ? "question is" : "questions are"} waiting${next ? `, the next ${dayName(next, now)}` : ""}.`
             : "No questions are waiting. Get one wrong in a lesson, a practice round or a quiz and it comes back here."}{" "}
           {mastered > 0 && `${mastered} mastered.`}
         </p>

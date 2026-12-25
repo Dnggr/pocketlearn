@@ -23,6 +23,9 @@ const PYTHON: [RegExp, string][] = [
   [/^AttributeError: '(.+?)' object has no attribute '(.+?)'/, "A value of type $1 has nothing called $2. Check the spelling and what kind of value the variable holds."],
   [/^ZeroDivisionError/, "The program divided by zero. Check the number before dividing."],
   [/^ModuleNotFoundError/, "This module is not here. In the browser only Python's own library works; use PocketCode for others."],
+  [/^Python stopped: .*(call stack|recursion)/i, "The function called itself so many times that Python ran out of room. It needs a case where it returns without calling itself."],
+  [/^RuntimeError: can't start new thread/, "Threads do not work in the browser. Run this program in PocketCode."],
+  [/^OSError: .*emscripten does not support processes/, "A program in the browser cannot start other programs. Run this one in PocketCode."],
   [/^RecursionError/, "The function keeps calling itself and never stops. It needs a case where it returns without calling itself."],
 ];
 const JAVASCRIPT: [RegExp, string][] = [

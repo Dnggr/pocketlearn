@@ -36,8 +36,31 @@ const programs = {
   "classes": "class P{constructor(){this.x=1;this.list=[1,2,3,4,5,6,7,8]}} console.log(new P(), P, [new P()])",
   "groups": "console.group('Team'); console.log('Ana\\nBen'); console.group(); console.log({a:1}); console.groupEnd(); console.groupEnd(); console.log('end')",
   "tables": "console.table([{a:1,b:'x'},{a:22,c:true}]); console.table(['p','q']); console.table({one:{v:1}}); console.table(5)",
+  "functions and classes": "console.log([function foo(){}, ()=>{}, async()=>{}, function*g(){}, async function h(){}]); class A{} class B extends A{static s=3} console.log(A, B, [B], class{}, Object.assign(()=>{}, {p:1}), Object.assign([1],{k:2}))",
+  "values that hold themselves": "const a={name:'x'}; a.self=a; console.log(a); const b=[1]; b.push(b); console.log(b, {b}); const p={kids:[]}; p.kids.push({parent:p}); console.log(p)",
+  "other built-in objects": "console.log(new WeakMap(), (function*(){})(), [1].entries(), Math, new (class Foo{get [Symbol.toStringTag](){return 'bar'}})(), Object.create(null), new Uint8Array([1,2]))",
+  "errors": "class NotFoundError extends Error{} class E2 extends Error{constructor(m){super(m);this.name='E2'}} class V extends Error{constructor(m){super(m);this.name='ValError';this.field='age'}} for(const e of [new NotFoundError('gone'),new E2('m'),new V('bad'),new Error(''),Object.assign(new TypeError('c'),{code:'X'}),new Error('a\\nb')]){const s=require('util').inspect({e}).split('\\n').filter(l=>!/^ +at /.test(l)).join('|').replace(/ at .*?[)0-9](?= \\{)/g,''); console.log(s)} try{null.x}catch(e){console.log(e.name, e.message, `${e}`)}",
+  "a table of some columns": "console.table([{a:1,b:2},{a:3,b:4}],['b'])",
+  "exit handlers": "process.on('exit',c=>console.log('exit',c)); console.log('a')",
+  "assert": "const assert=require('assert'); assert(1); assert.strictEqual(1,1); assert.deepStrictEqual({a:[1,{b:2}]},{a:[1,{b:2}]}); for(const f of [()=>assert.strictEqual(1,2),()=>assert.deepStrictEqual([1],[2]),()=>assert.equal(1,'1'),()=>assert.throws(()=>{}),()=>assert.throws(()=>{throw new TypeError('x')},RangeError),()=>assert.throws(()=>{throw new TypeError('x')},TypeError),()=>assert.throws(()=>{throw new TypeError('x')},/x/),()=>assert.throws(()=>{throw new TypeError('x')},{message:'x'}),()=>assert(0,'zero')]) try{f();console.log('fine')}catch(e){console.log(e.name,e.code)}; console.log(require('util').isDeepStrictEqual({a:1},{a:'1'}))",
   "count": "console.count(); console.count('x'); console.count(); console.countReset(); console.count()",
 };
+
+const modules = {
+  "import": "import fs, { existsSync } from 'node:fs';\nimport * as util from \"util\";\nimport {\n  format as f,\n  inspect,\n} from 'util';\nimport 'events';\nconst text = \"import x from 'y'\";\nexport const n = 1;\nexport default function hi() { return n }\nconsole.log(typeof fs.readFileSync, typeof existsSync, f('%s!', 'a'), util.inspect([1]), inspect('q'), text, hi(), this)",
+  "top-level await": "const x = await Promise.resolve(4);\nconsole.log(x);\nawait new Promise((r) => setTimeout(r, 5));\nconsole.log('later')",
+};
+
+for (const [name, code] of Object.entries(modules))
+  test(`runs as a module, like Node: ${name}`, async () => {
+    const node = spawnSync(process.execPath, ["--input-type=module"], { input: code, encoding: "utf8", env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: undefined } });
+    assert.equal(node.stderr, "");
+    assert.equal(await inRunner(code), node.stdout);
+  });
+
+test("console.time says how long something took", async () => {
+  assert.match(await inRunner("console.time('sum'); console.timeEnd('sum'); console.timeEnd('sum')"), /^sum: [\d.]+ms\n$/);
+});
 
 for (const [name, code] of Object.entries(programs))
   test(`prints like Node: ${name}`, async () => {

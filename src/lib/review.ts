@@ -72,10 +72,15 @@ export function mergeReview(a: ReviewEntry[], b: ReviewEntry[]) {
 export const sameReview = (a: ReviewEntry[], b: ReviewEntry[]) =>
   a.length === b.length && a.every((e, i) => e.key === b[i].key && e.box === b[i].box && e.seen === b[i].seen);
 
+// "2026-12-25" for the learner's own clock, built by hand: how a browser writes a locale's dates can change.
+export const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 // The local date an entry is due, or null when it is not waiting.
 export function dueDay(e: ReviewEntry) {
   if (e.box < 1 || e.box > 3) return null;
-  return new Date(e.seen + INTERVALS[e.box] * 86_400_000).toLocaleDateString("en-CA");
+  const d = new Date(e.seen);
+  d.setDate(d.getDate() + INTERVALS[e.box]); // calendar days: a clock change must not move it
+  return localDate(d);
 }
 
 // today: the learner's local date, "2026-12-14" (progress.today()).

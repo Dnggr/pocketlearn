@@ -22,10 +22,11 @@ const OFFLINE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name
 
 async function page(request) {
   const cache = await caches.open(PAGES);
+  const { origin, pathname } = new URL(request.url); // one copy per page, whatever its query
+  const keep = (response) => response.ok && cache.put(origin + pathname, response.clone()).then(() => trim(cache, MAX_PAGES));
   try {
-    const response = await fresh(request, () => cache.match(request, { ignoreSearch: true }));
-    const { origin, pathname } = new URL(request.url); // one copy per page, whatever its query
-    if (response.ok) cache.put(origin + pathname, response.clone()).then(() => trim(cache, MAX_PAGES));
+    const response = await fresh(request, () => cache.match(request, { ignoreSearch: true }), keep);
+    keep(response);
     return response;
   } catch {
     return (await cache.match(request, { ignoreSearch: true })) ?? new Response(OFFLINE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
@@ -33,21 +34,27 @@ async function page(request) {
 }
 
 // The network's answer. When it takes too long and there is a saved copy, gives up so the copy is used.
-async function fresh(request, saved) {
+// `late` gets the answer that comes after that, so the next visit has it.
+async function fresh(request, saved, late) {
   const answer = fetch(request);
-  answer.catch(() => {}); // it may still fail after we stopped waiting
+  let waiting = true;
+  answer.then((response) => waiting || late(response)).catch(() => {}); // it may still fail after we stopped waiting
   const slow = new Promise((resolve) => setTimeout(resolve, SLOW));
   const first = await Promise.race([answer, slow]);
   if (first) return first;
-  if (await saved()) throw new Error("too slow");
+  if (await saved()) {
+    waiting = false;
+    throw new Error("too slow");
+  }
   return answer;
 }
 
 async function data(request) {
   const cache = await caches.open(DATA);
+  const keep = (response) => response.ok && cache.put(request, response.clone()).then(() => trim(cache, 200));
   try {
-    const response = await fresh(request, () => cache.match(request));
-    if (response.ok) cache.put(request, response.clone()).then(() => trim(cache, 200));
+    const response = await fresh(request, () => cache.match(request), keep);
+    keep(response);
     return response;
   } catch (error) {
     const saved = await cache.match(request);
@@ -101,7 +108,7 @@ self.addEventListener("fetch", (event) => {
   else if (/^\/(runner|api\/labs|api\/review)\//.test(url.pathname)) event.respondWith(data(request));
 });
 
-const day = (d) => d.toLocaleDateString("en-CA");
+const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 async function remind() {
   const cache = await caches.open("pocketlearn-reminder");
@@ -135,5 +142,7 @@ self.addEventListener("periodicsync", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow("/"));
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((open) => (open.length ? open[0].focus() : self.clients.openWindow("/"))),
+  );
 });

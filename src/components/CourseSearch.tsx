@@ -7,16 +7,22 @@ import { CourseList } from "./CourseList";
 
 // The words around the first match, so you can see why a result came up.
 function snippet(text: string, word: string) {
-  const at = text.toLowerCase().indexOf(word);
+  const at = word ? text.search(new RegExp(pattern(word), "i")) : -1;
   if (at < 0) return text.slice(0, 110) + (text.length > 110 ? "..." : "");
   const back = Math.max(0, at - 45);
   const start = back === 0 ? 0 : text.indexOf(" ", back) + 1 || back; // begin on a whole word
   return (start > 0 ? "..." : "") + text.slice(start, at + 75).trim() + (at + 75 < text.length ? "..." : "");
 }
 
+// A short word ("c", "if", "js") must be a word of its own: every text has a letter c somewhere.
+const pattern = (w: string) => {
+  const safe = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return w.length > 2 || !/^\w/.test(w) ? safe : `\\b${safe}(?![a-z0-9+#])`; // no lookbehind: older iPhones cannot read it
+};
+
 function Marked({ text, words }: { text: string; words: string[] }) {
   if (words.length === 0) return text;
-  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  const re = new RegExp(`(${words.map(pattern).join("|")})`, "gi");
   return text.split(re).map((part, i) => (i % 2 ? <mark key={i} className="rounded-sm bg-pair-orange/25 text-inherit">{part}</mark> : part));
 }
 
@@ -24,8 +30,13 @@ export function CourseSearch() {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const [index, setIndex] = useState<Entry[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const load = () => {
-    if (!index) import("@/lib/searchIndex").then((m) => setIndex(m.INDEX), () => {});
+    if (!index)
+      import("@/lib/searchIndex").then(
+        (m) => (setIndex(m.INDEX), setFailed(false)),
+        () => setFailed(true),
+      );
   };
   const deferred = useDeferredValue(query);
   // "loops" should find "loop" too: a plural s is dropped (the shorter word still matches "loops").
@@ -41,12 +52,13 @@ export function CourseSearch() {
 
   const results = useMemo(() => {
     if (words.length === 0) return [];
+    const found = words.map((w) => new RegExp(pattern(w), "i"));
     return (index ?? [])
       .filter((e) => {
-        const hay = `${e.title} ${e.course.title} ${e.text}`.toLowerCase();
-        return words.every((w) => hay.includes(w));
+        const hay = `${e.title} ${e.course.title} ${e.text}`;
+        return found.every((re) => re.test(hay));
       })
-      .map((e) => ({ e, score: words.filter((w) => e.title.toLowerCase().includes(w)).length * 2 + words.filter((w) => e.course.title.toLowerCase() === w).length }))
+      .map((e) => ({ e, score: found.filter((re) => re.test(e.title)).length * 2 + words.filter((w) => e.course.title.toLowerCase() === w).length }))
       .sort((a, b) => b.score - a.score)
       .map(({ e }) => e);
   }, [words, index]);
@@ -85,7 +97,9 @@ export function CourseSearch() {
         <div aria-live="polite">
           <p className="mb-4 text-muted">
             {!index
-              ? "Searching..."
+              ? failed
+                ? "The search could not be loaded. Check you are online, then type again."
+                : "Searching..."
               : results.length === 0
               ? `Nothing matches "${deferred.trim()}". Try one word, or a simpler one, like "loop" instead of "looping".`
               : `${results.length} ${results.length === 1 ? "match" : "matches"} for "${deferred.trim()}"`}
