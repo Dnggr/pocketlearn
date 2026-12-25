@@ -12,7 +12,7 @@ test("SQL files split into statements as split_sql does", () => {
     ["CREATE TRIGGER tr AFTER INSERT ON t BEGIN\n  UPDATE t SET a = 1;\n  DELETE FROM t;\nEND;\nSELECT 3;", ["CREATE TRIGGER tr AFTER INSERT ON t BEGIN\n  UPDATE t SET a = 1;\n  DELETE FROM t;\nEND;", "SELECT 3;"], ["CREATE TRIGGER tr AFTER INSERT ON t BEGIN\n  UPDATE t SET a = 1;\n  DELETE FROM t;\nEND;", "SELECT 3;"]],
     ["/* multi; line */ SELECT \"a;b\" FROM [x;y];\nSELECT 4", ["/* multi; line */ SELECT \"a;b\" FROM [x;y];", "SELECT 4"], ["/* multi; line */ SELECT \"a;b\" FROM [x;y];", "SELECT 4"]],
     ["SELECT 1; -- trailing\n", ["SELECT 1;", "-- trailing"], ["SELECT 1;"]],
-    ["-- only a comment\n.headers on\nSELECT 5;", ["-- only a comment\n.headers on\nSELECT 5;"], []],
+    ["-- only a comment\n.headers on\nSELECT 5;", [".headers on", "SELECT 5;"], ["SELECT 5;"]],
     ["CREATE TEMP TRIGGER t2 BEFORE DELETE ON t BEGIN SELECT 1; END; SELECT 6;", ["CREATE TEMP TRIGGER t2 BEFORE DELETE ON t BEGIN SELECT 1; END;", "SELECT 6;"], ["CREATE TEMP TRIGGER t2 BEFORE DELETE ON t BEGIN SELECT 1; END;", "SELECT 6;"]],
   ];
   for (const [text, statements, run] of cases) {

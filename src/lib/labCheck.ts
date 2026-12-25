@@ -162,7 +162,9 @@ export function splitSql(text: string) {
   const statements: string[] = [];
   let current = "";
   for (const line of splitLinesKeep(text)) {
-    if (!current.trim() && line.trimStart().startsWith(".")) {
+    // Comments before a dot command are not a statement: without this, both and everything up to
+    // the next semicolon would count as one.
+    if (line.trimStart().startsWith(".") && !stripSqlComments(current)) {
       statements.push(line.trim());
       current = "";
       continue;
