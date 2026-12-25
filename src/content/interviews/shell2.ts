@@ -204,4 +204,51 @@ export const shell2Interview: InterviewQuestion[] = [
     trap: "Saying the double quotes are enough, since they are there. They protect the text while the trap is set, and then they are gone; the name is split again when the trap runs.",
     followUp: { q: "Why is `rm -rf \"$dir/\"*` dangerous, and what guards it?", answer: "If dir is empty or unset, it becomes `rm -rf /*`. Writing `\"${dir:?}\"` makes bash stop with an error when dir is empty or unset, before rm ever runs." },
   },
+  {
+    id: "awk-vs-cut-lines",
+    level: 1,
+    lesson: "awk",
+    q: "`marks.txt` has lines such as `Ana 80`. What does each of these commands print, and when would you use awk rather than grep or sed?",
+    code: { code: "awk '$2 > 70 { print $1 }' marks.txt\nawk '{ s += $2 } END { print s / NR }' marks.txt", lang: "shell" },
+    listen: [
+      "The first prints the names whose mark is over 70",
+      "The second prints the average: a sum on every line, then one division at the END",
+      "`$1` and `$2` are fields, and **NR** is the line number",
+      "grep picks lines, sed changes text, awk works with columns and numbers",
+    ],
+    answer: [
+      "The first prints the **names** of everyone with more than 70. `$2 > 70` is a condition on the second field, and only for lines where it is true does awk print the first field.",
+      "The second prints the **average** mark. On every line it adds the second field to s, which starts at 0 by itself. The END block runs once after the last line. NR is then the number of lines, so `s / NR` is the average.",
+      "I use grep when I only need to find lines, sed when I want to replace text, and awk as soon as the question is about **columns or numbers**: *the third column*, *lines where the price is over 100*, *the total*.",
+    ],
+    trap: "Trying to compare numbers with grep, such as `grep '[7-9][0-9]'`. It looks right until someone gets 100, or a name has a digit in it.",
+    followUp: {
+      q: "What happens with the second command if the file is empty?",
+      answer: "NR is 0 at the end, so it divides by zero. gawk stops with an error, and mawk prints nan. I would write `END { if (NR > 0) print s / NR }`.",
+    },
+  },
+  {
+    id: "awk-double-quotes",
+    level: 2,
+    lesson: "awk",
+    q: "This script should print the first column of the big sales, but awk stops with a syntax error. What is wrong, and how do you use the variable `limit` in awk the right way?",
+    code: { code: 'limit=100\nawk -F, "$3 > $limit { print $1 }" sales.csv', lang: "shell" },
+    listen: [
+      "In double quotes bash replaces `$1` and `$3` before awk sees them",
+      "They become the script's own arguments, here empty",
+      "Single quotes keep the program as it is",
+      '`-v max="$limit"` passes a bash variable to awk',
+    ],
+    answer: [
+      "The program is in **double quotes**, so bash fills in the dollar signs before awk starts. `$1` and `$3` are the script's own arguments. Run without any, they are empty, so awk receives ` > 100 { print  }`. That has nothing before the `>`, and awk calls it a syntax error.",
+      "awk programs go in **single quotes**. To hand over a bash variable I use `-v`, which sets an awk variable:",
+      { code: "limit=100\nawk -F, -v max=\"$limit\" '$3 > max { print $1 }' sales.csv", lang: "shell" },
+      "Inside awk, `max` is written without a dollar sign. In awk, `$` means *field number*, so `$max` would be field 100.",
+    ],
+    trap: "Putting a backslash before every dollar sign. It works, but one forgotten backslash gives a wrong answer without any error, and it is hard to read.",
+    followUp: {
+      q: "How would you print the total of column 3 for the lines you kept?",
+      answer: "Add it up in the same block and print it once at the end: `$3 > max { sum += $3 } END { print sum + 0 }`. The `+ 0` prints 0 when no line matched.",
+    },
+  },
 ];

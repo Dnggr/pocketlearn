@@ -15,6 +15,17 @@ const BUTTONS_BODY =
 const LIKE_BODY =
   '<body>\n  <h1>Mango float</h1>\n  <p>Layers of ripe mango, cream and graham crackers. No oven needed.</p>\n  <button id="like" type="button">Like</button>\n  <p id="likes">Likes: 0</p>\n';
 
+const SHOP_CARD = (name: string, text: string) => `    <div class="card">\n      <span class="badge">Sale</span>\n      <h2>${name}</h2>\n      <p>${text}</p>\n    </div>\n`;
+
+const SHOP_BODY =
+  "<body>\n  <header><strong>Corner shop</strong></header>\n  <main>\n" +
+  SHOP_CARD("Mango shake", "Sweet, cold and made while you wait.") +
+  SHOP_CARD("Pandesal", "Ten warm rolls in a paper bag.") +
+  SHOP_CARD("Coconut soap", "Three bars, made by hand in Quezon.") +
+  SHOP_CARD("Rice", "Five kilos, from this year's harvest.") +
+  SHOP_CARD("Candles", "For the next brownout. They burn for six hours.") +
+  '  </main>\n  <div class="basket">Basket: 2 items, 145 pesos</div>\n</body>\n</html>\n';
+
 export const html2Labs: Lab[] = [
   {
     id: "web2-gallery",
@@ -204,6 +215,91 @@ export const html2Labs: Lab[] = [
       HEAD("Mango float", "    body { font-family: sans-serif; padding: 0 16px; }\n    #like { font-size: 18px; padding: 8px 16px; border-radius: 8px; }\n    .liked { background: hotpink; color: white; }\n") +
       LIKE_BODY +
       '  <script>\n    const button = document.querySelector("#like");\n    const likes = document.querySelector("#likes");\n    let count = 0;\n    button.addEventListener("click", () => {\n      count = count + 1;\n      likes.textContent = `Likes: ${count}`;\n      button.classList.add("liked");\n    });\n  </script>\n</body>\n</html>\n',
+  },
+  {
+    id: "web2-sticky-shop",
+    course: "html-2",
+    title: "Badges and a sticky header",
+    level: 2,
+    brief: [
+      "The starter is the page of a small online shop: a header, five cards with a *Sale* badge, and a basket bar. Nothing is positioned yet, so the badges sit in the text and the header scrolls away.",
+      "1. Give `.card` `position: relative`, so its badge can be measured from it.",
+      "2. Give `.badge` `position: absolute`, with a `top` and a `right`.",
+      "3. Make the `header` sticky: `position: sticky` with `top: 0`.",
+      "4. Give the `header` a `z-index` of 1 or more, so the cards go under it.",
+      "5. Keep `.basket` at the bottom of the screen: `position: fixed` with `left`, `right` and `bottom` at 0.",
+      "6. Give the `body` a `padding-bottom` of about 80px, so the bar never hides the last card.",
+      { code: ".card { position: relative; }\n.badge {\n  position: absolute;\n  ...\n}", lang: "html" },
+      { tip: "Open the page and scroll to the very end. Can you read the whole last card? If not, make the padding bigger." },
+    ],
+    file: "shop.html",
+    starter:
+      HEAD(
+        "Corner shop",
+        "    body { font-family: sans-serif; margin: 0; }\n    header { background: #14532d; color: white; padding: 12px 16px; }\n    main { padding: 0 16px; }\n    .card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin: 16px 0; background: white; }\n    .badge { background: crimson; color: white; padding: 2px 8px; border-radius: 999px; font-size: 14px; }\n    .basket { background: #fef3c7; padding: 16px; }\n    /* write your rules here, or add to the ones above */\n\n",
+      ) + SHOP_BODY,
+    tests: [
+      { name: "each card is a box to measure from", contains: "\\.card(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])position\\s*:\\s*relative", hint: "Add position: relative; to the .card rule." },
+      { name: "the badge is in the corner", contains: "^(?=.*\\.badge(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])position\\s*:\\s*absolute)(?=.*\\.badge(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])(?:top|inset)\\s*:)(?=.*\\.badge(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])(?:right|inset)\\s*:)", hint: "In the .badge rule: position: absolute; top: 8px; right: 8px;" },
+      { name: "a sticky header", contains: "^(?=.*(?<![\\w.#-])header(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])position\\s*:\\s*(?:-webkit-)?sticky)(?=.*(?<![\\w.#-])header(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])top\\s*:\\s*0)", hint: "In the header rule: position: sticky; top: 0;" },
+      { name: "the header is over the cards", contains: "(?<![\\w.#-])header(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])z-index\\s*:\\s*\\+?0*[1-9]", hint: "Add z-index: 10; to the header rule." },
+      { name: "the basket stays at the bottom", contains: "^(?=.*\\.basket(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])position\\s*:\\s*fixed)(?=.*\\.basket(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])(?:bottom\\s*:\\s*0|inset\\s*:\\s*auto\\s+0(?:px)?\\s+0))", hint: "In the .basket rule: position: fixed; left: 0; right: 0; bottom: 0;" },
+      { name: "room for the bar at the end", contains: "(?<![\\w.#-])(?:body|main)(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])(?:padding-bottom\\s*:\\s*(?:0?\\.?[1-9]|calc|var)|padding\\s*:\\s*[^\\s;}]+\\s+[^\\s;}]+\\s+(?:0?\\.?[1-9]|calc|var))", hint: "Add padding-bottom: 80px; to the body rule." },
+    ],
+    hints: [
+      "Start with .card { position: relative; }. Nothing seems to change, but the badge needs it.",
+      "Then .badge { position: absolute; top: 8px; right: 8px; } and header { position: sticky; top: 0; z-index: 10; }. You can add these to the rules that are already there.",
+      "The bar is .basket { position: fixed; left: 0; right: 0; bottom: 0; } and the room for it is body { padding-bottom: 80px; }.",
+    ],
+    solution:
+      HEAD(
+        "Corner shop",
+        "    body { font-family: sans-serif; margin: 0; padding-bottom: 80px; }\n    header { position: sticky; top: 0; z-index: 10; background: #14532d; color: white; padding: 12px 16px; }\n    main { padding: 0 16px; }\n    .card { position: relative; border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin: 16px 0; background: white; }\n    .badge { position: absolute; top: 8px; right: 8px; background: crimson; color: white; padding: 2px 8px; border-radius: 999px; font-size: 14px; }\n    .basket { position: fixed; left: 0; right: 0; bottom: 0; background: #fef3c7; padding: 16px; }\n",
+      ) + SHOP_BODY,
+  },
+  {
+    id: "web2-order-form",
+    course: "html-2",
+    title: "An order form that helps",
+    level: 3,
+    brief: [
+      "The starter is an order form for rice cakes. Every box is a plain text box with no rules, and the form accepts anything. Make it help people.",
+      "1. The box `email`: the right `type`, `autocomplete=\"email\"` and `required`.",
+      "2. The box `phone`: `type=\"tel\"`, `autocomplete=\"tel\"`, `required`, and a `pattern` for exactly 11 digits.",
+      "3. The box `qty`: `type=\"number\"`, from 1 to 20 with `min` and `max`, and `required`.",
+      "4. In the CSS, give a box a red border with `:user-invalid`.",
+      "5. Turn the browser's own messages off with `novalidate` on the form. Then write a `<script>` at the end of the body that listens for `submit`. When `form.checkValidity()` is not true, stop the form with `preventDefault` and put a helpful text in the paragraph with id `message`.",
+      { code: 'form.addEventListener("submit", (event) => {\n  if (form.checkValidity()) {\n    ...\n  } else {\n    ...\n  }\n});', lang: "html" },
+      { tip: "Say what to fix: *Check your email, a phone number with 11 digits, and 1 to 20 boxes.* Then try it: an empty form, a phone number that is too short, 0 boxes, and an order that is right." },
+    ],
+    file: "order.html",
+    starter:
+      HEAD(
+        "Order rice cakes",
+        "    body { font-family: sans-serif; padding: 0 16px; }\n    label { display: block; margin-top: 12px; }\n    input { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; }\n    button { font-size: 16px; padding: 10px 18px; margin-top: 16px; }\n    #message { color: #b00020; }\n    /* 4. a red border for a box with a mistake */\n\n",
+      ) +
+      '<body>\n  <h1>Order rice cakes</h1>\n  <form id="order">\n    <label for="email">Email</label>\n    <input type="text" id="email" name="email">\n\n    <label for="phone">Phone (11 digits, like 09171234567)</label>\n    <input type="text" id="phone" name="phone">\n\n    <label for="qty">How many boxes? (1 to 20)</label>\n    <input type="text" id="qty" name="qty">\n\n    <button type="submit">Order</button>\n    <p id="message"></p>\n  </form>\n  <!-- 5. your script goes here -->\n\n</body>\n</html>\n',
+    tests: [
+      { name: "the email box", contains: "<input\\b(?=[^>]*\\sid\\s*=\\s*[\"']?email[\"'\\s>/])(?=[^>]*\\stype\\s*=\\s*[\"']?email[\"'\\s>/])(?=[^>]*\\sautocomplete\\s*=\\s*[\"']?[^\"'>]*\\bemail\\b)(?=[^>]*\\srequired(?![\\w-]))", hint: 'The email box: <input type="email" id="email" name="email" autocomplete="email" required>' },
+      { name: "the phone box", contains: "<input\\b(?=[^>]*\\sid\\s*=\\s*[\"']?phone[\"'\\s>/])(?=[^>]*\\stype\\s*=\\s*[\"']?tel[\"'\\s>/])(?=[^>]*\\sautocomplete\\s*=\\s*[\"']?[^\"'>]*\\btel\\b)(?=[^>]*\\srequired(?![\\w-]))", hint: 'The phone box needs type="tel" autocomplete="tel" and required.' },
+      { name: "exactly 11 digits", contains: "<input\\b(?=[^>]*\\sid\\s*=\\s*[\"']?phone[\"'\\s>/])[^>]*\\spattern\\s*=\\s*[\"']?\\^?\\(?(?:0?9)?(?:\\[0-9\\]|\\[\\\\d\\]|\\\\d)(?:\\{\\s*(?:9|1[01])\\s*\\}|(?:\\[0-9\\]|\\\\d){8,10})", hint: 'Add pattern="[0-9]{11}" to the phone box.' },
+      { name: "from 1 to 20 boxes", contains: "<input\\b(?=[^>]*\\sid\\s*=\\s*[\"']?qty[\"'\\s>/])(?=[^>]*\\stype\\s*=\\s*[\"']?number[\"'\\s>/])(?=[^>]*\\smin\\s*=\\s*[\"']?1[\"'\\s>/])(?=[^>]*\\smax\\s*=\\s*[\"']?20[\"'\\s>/])(?=[^>]*\\srequired(?![\\w-]))", hint: 'The qty box: type="number" min="1" max="20" required.' },
+      { name: "a border for mistakes", contains: ":user-invalid(?![\\w-])[^{}<>/]*\\{[^}]*(?<![\\w-])(?:border|outline|box-shadow)(?:-[\\w-]+)?\\s*:", hint: "In the style tag: input:user-invalid { border: 2px solid #b00020; }" },
+      { name: "the browser's messages are off", contains: "<form\\b[^>]*\\snovalidate(?![\\w-])|\\.noValidate\\s*=\\s*true", hint: 'Add novalidate to the form tag: <form id="order" novalidate>' },
+      { name: "the form is checked when it is sent", contains: "<script\\b(?=(?:(?!</script>).)*(?:addEventListener\\s*\\(\\s*[\"'`]submit[\"'`]|\\.onsubmit\\s*=))(?=(?:(?!</script>).)*\\b(?:check|report)Validity\\s*\\()(?:(?!</script>).)*\\.preventDefault\\s*\\(", hint: "In the submit listener, test form.checkValidity(), and call event.preventDefault(); when it is not true." },
+      { name: "a message on the page", contains: "<script\\b(?=(?:(?!</script>).)*\\bmessage\\b)(?:(?!</script>).)*\\.(?:textContent|innerText)\\s*=(?!=)\\s*[^;]*\\w\\s+\\w", hint: 'In the else: message.textContent = "Check your email, a phone number with 11 digits, and 1 to 20 boxes.";' },
+    ],
+    hints: [
+      "Do the three boxes first and try them before you add novalidate: the browser shows its own messages, so you can see that your rules work.",
+      'In the script, find the form and the paragraph: const form = document.querySelector("#order"); and const message = document.querySelector("#message");',
+      "In the listener: if (form.checkValidity()) { message.textContent = \"\"; } else { event.preventDefault(); message.textContent = \"...\"; }. To put the cursor in the first wrong box, add form.querySelector(\":invalid\").focus(); in the else.",
+    ],
+    solution:
+      HEAD(
+        "Order rice cakes",
+        "    body { font-family: sans-serif; padding: 0 16px; }\n    label { display: block; margin-top: 12px; }\n    input { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; }\n    button { font-size: 16px; padding: 10px 18px; margin-top: 16px; }\n    #message { color: #b00020; }\n    input:user-invalid { border: 2px solid #b00020; }\n",
+      ) +
+      '<body>\n  <h1>Order rice cakes</h1>\n  <form id="order" novalidate>\n    <label for="email">Email</label>\n    <input type="email" id="email" name="email" autocomplete="email" required>\n\n    <label for="phone">Phone (11 digits, like 09171234567)</label>\n    <input type="tel" id="phone" name="phone" autocomplete="tel" pattern="[0-9]{11}" required>\n\n    <label for="qty">How many boxes? (1 to 20)</label>\n    <input type="number" id="qty" name="qty" min="1" max="20" required>\n\n    <button type="submit">Order</button>\n    <p id="message"></p>\n  </form>\n  <script>\n    const form = document.querySelector("#order");\n    const message = document.querySelector("#message");\n    form.addEventListener("submit", (event) => {\n      if (form.checkValidity()) {\n        message.textContent = "";\n      } else {\n        event.preventDefault();\n        message.textContent = "Check your email, a phone number with 11 digits, and 1 to 20 boxes.";\n        form.querySelector(":invalid").focus();\n      }\n    });\n  </script>\n</body>\n</html>\n',
   },
   {
     id: "web2-festival",

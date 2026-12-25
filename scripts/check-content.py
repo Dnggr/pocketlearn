@@ -5,6 +5,7 @@
     python3 scripts/check-content.py /tmp/content.json [course/lesson...]
 
   Predict      the program must print exactly the option marked as right
+  Learn        an example with a "Try it" button must run on its own (see ENDS_IN_ERROR for those meant to stop)
   Investigate  the program must print exactly what the steps print, in order
   Modify       the finished program (gaps filled in, or lines in order) must be valid code
   Spot the bug the corrected program must be valid, and must not do the same as the broken one
@@ -36,6 +37,13 @@ INPUT = {
 }
 # "<course>/<lesson>/<step>": why it is not checked.
 SKIP = {}
+# "<course>/<lesson>/<n>", the nth block of Learn: an example whose error is the point of it.
+ENDS_IN_ERROR = {
+    "thinking/error-messages/2": "IndexError",
+    "python-2/errors/1": "KeyError",
+    "sql-2/constraints-indexes/5": "FOREIGN KEY constraint failed",
+    "sql-2/transactions/7": "CHECK constraint failed",
+}
 
 
 def tidy(text):
@@ -43,7 +51,7 @@ def tidy(text):
 
 
 def sql_out(script):
-    db, out = sqlite3.connect(":memory:"), []
+    db, out = sqlite3.connect(":memory:", isolation_level=None), []
     rest = ""
     for piece in re.split(r"(;)", script):
         rest += piece
@@ -118,6 +126,34 @@ def stops_as_said(w, out, said, err):
     return False
 
 
+def tryable(blocks, index):
+    """What the "Try it" button opens, or None: the same rules as tryable() in src/lib/play.ts."""
+    block = blocks[index]
+    if not isinstance(block, dict) or "code" not in block or block.get("plain") or block["lang"] not in ("python", "javascript", "sql"):
+        return None
+    code = block["code"]
+    if block["lang"] == "javascript" and re.search(r"\bdocument\.|\bfetch\(", code):
+        return None
+    if block["lang"] != "sql" or re.search("CREATE TABLE", code, re.I):
+        return code
+    made = [m for b in blocks[:index] if isinstance(b, dict) and b.get("lang") == "sql" and "code" in b and not b.get("plain")
+            for m in re.findall(r"(?:CREATE TABLE|INSERT INTO)[^;]*;", b["code"], re.I)]
+    return "\n".join(made + [code])
+
+
+def check_example(where, lesson, index):
+    code = tryable(lesson["body"], index)
+    if code is None:
+        return None
+    lang = lesson["body"][index]["lang"]
+    out, err, exit_code = run(lang, code, "5\nquit\n" if lang == "python" else "")
+    failed = err.strip() if exit_code else "\n".join(line for line in out.split("\n") if line.startswith("Error: ")) if lang == "sql" else ""
+    meant = ENDS_IN_ERROR.get(where)
+    if meant:
+        return None if meant in failed else "should stop with %s, but: %r" % (meant, failed[-300:])
+    return "does not run on its own (fix it, or mark it plain: true): " + failed[-300:] if failed else None
+
+
 def given(where, code):
     if where in INPUT:
         return INPUT[where], ()
@@ -137,6 +173,8 @@ def check(job):
     where, lesson, step = job
     if where in SKIP:
         return None
+    if isinstance(step, int):
+        return check_example(where, lesson, step)
     w = lesson[step] if step != "bug" else lesson.get("practice", {}).get("bug")
     if not w or w["lang"] == "html":
         return None
@@ -171,7 +209,7 @@ def main():
     if missing:
         sys.exit("needs " + ", ".join(missing))
     jobs = [("%s/%s/%s" % (c["slug"], l["slug"], step), l, step)
-            for c in json.load(open(content)) for l in c["lessons"] for step in ("predict", "investigate", "modify", "bug")]
+            for c in json.load(open(content)) for l in c["lessons"] for step in (*(i for i in range(len(l["body"])) if tryable(l["body"], i) is not None), "predict", "investigate", "modify", "bug")]
     if only:
         jobs = [j for j in jobs if any(j[0].startswith(o) for o in only)]
     with ThreadPoolExecutor(os.cpu_count()) as pool:

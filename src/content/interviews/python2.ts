@@ -179,4 +179,33 @@ export const python2Interview: InterviewQuestion[] = [
     ],
     trap: "Putting the `if` first, as in `[if len(w) > 3 ...]`, which is a `SyntaxError`, or saying comprehensions are always better because they are shorter.",
   },
+  {
+    id: "json-vs-print",
+    level: 1,
+    lesson: "json",
+    q: "Your program has to send a dictionary to a phone app. Why not just send `str(my_dict)`?",
+    code: { code: 'import json\n\nuser = {"name": "Ana", "admin": False, "photo": None}\nprint(str(user))\nprint(json.dumps(user))', lang: "python" },
+    listen: ["`str` gives Python's own style: single quotes, `False`, `None`", "JSON has double quotes, `false` and `null`, and every language can read it", "`json.dumps` to write, `json.loads` to read"],
+    answer: [
+      "Because `str` writes the dictionary the way **Python** would, and the app is probably not written in Python. The first line prints `{'name': 'Ana', 'admin': False, 'photo': None}`. That is not valid JSON: the quotes are single, and `False` and `None` are Python words.",
+      "`json.dumps` prints `{\"name\": \"Ana\", \"admin\": false, \"photo\": null}`. **JSON** is a format that almost every language can read, so the app can turn it into its own kind of object. When data comes back, I read it with `json.loads`, inside a `try`, because text from outside can be damaged.",
+    ],
+    trap: "Saying they are the same because they look alike. With only numbers in the dictionary you might never notice, and then the first `True` breaks the app.",
+    followUp: { q: "What if the dictionary holds a set or a date?", answer: "`json.dumps` raises a `TypeError`, because JSON has neither. I would convert it first, a set with `sorted(...)` into a list and a date with `str(...)` or `.isoformat()` into text, and the reader has to know to convert it back." },
+  },
+  {
+    id: "regex-or-string-method",
+    level: 2,
+    lesson: "regex",
+    q: "When do you reach for a regular expression, and when is a plain string method better?",
+    listen: ["String methods for fixed text: `in`, `startswith`, `split`, `replace`", "A regex when you know the shape but not the exact text", "`re.fullmatch` to check input, not `re.search`", "Not for JSON or HTML, which have their own parsers"],
+    answer: [
+      "If I know the exact text, I use a **string method**: `\"error\" in line` or `name.endswith(\".txt\")`. It is easier to read, and there is less to get wrong.",
+      "I use a **regex** when I only know the shape, like a code of two capital letters, a dash and three digits:",
+      { code: 'import re\n\nprint(bool(re.fullmatch(r"[A-Z]{2}-\\d{3}", "AB-123")))    # True\nprint(bool(re.fullmatch(r"[A-Z]{2}-\\d{3}", "AB-1234")))   # False\nprint(bool(re.search(r"[A-Z]{2}-\\d{3}", "AB-1234")))      # True', lang: "python" },
+      "To check input I use `fullmatch`, because `search` also accepts text with something extra around the match. And for nested formats like JSON or HTML I use a parser made for them.",
+    ],
+    trap: "Using `re.search` or `re.match` to check input. `re.match` only fixes the start of the text, so `AB-1234` still passes.",
+    followUp: { q: "Why the `r` before the pattern?", answer: "It makes a raw string, where Python leaves backslashes alone. Without it, `\"\\b\"` is a backspace character before `re` ever sees it, and `\"\\d\"` gives a warning in new versions of Python." },
+  },
 ];

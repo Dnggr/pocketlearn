@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { courses } from "@/content";
 import { SITE } from "@/lib/site";
 
 export const alt = `${SITE.name}: ${SITE.tagline}`;
@@ -23,7 +24,7 @@ export default function Image() {
         <div style={{ display: "flex", gap: 20, fontSize: 30, color: "#cfdcec" }}>
           <span>7 languages</span>
           <span style={{ color: "#5a7196" }}>/</span>
-          <span>42 lessons</span>
+          <span>{`${courses.reduce((n, c) => n + c.lessons.length, 0)} lessons`}</span>
           <span style={{ color: "#5a7196" }}>/</span>
           <span>Pocket Labs in PocketCode</span>
           <span style={{ color: "#5a7196" }}>/</span>

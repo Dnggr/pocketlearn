@@ -14,6 +14,7 @@ import { cpp2Interview } from "./cpp2";
 import { sql2Interview } from "./sql2";
 import { shell2Interview } from "./shell2";
 import { html2Interview } from "./html2";
+import { gitInterview } from "./git";
 
 const all: Record<string, InterviewQuestion[]> = {
   python: pythonInterview,
@@ -30,6 +31,7 @@ const all: Record<string, InterviewQuestion[]> = {
   "cpp-2": cpp2Interview,
   "sql-2": sql2Interview,
   "shell-2": shell2Interview,
+  git: gitInterview,
   "html-2": html2Interview,
 };
 

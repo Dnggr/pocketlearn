@@ -26,7 +26,8 @@ export type Widget =
 // A plain string is a paragraph; **double stars** mark a key term and `backticks` mark code.
 export type Block =
   | string
-  | { code: string; lang: Lang; caption?: string }
+  // `plain`: not a program to run on its own (pseudocode, an error message, a piece of one).
+  | { code: string; lang: Lang; caption?: string; plain?: boolean }
   | { tip: string }
   | { real: string }
   | { widget: Widget };

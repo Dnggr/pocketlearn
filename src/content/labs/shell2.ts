@@ -188,6 +188,38 @@ export const shell2Labs: Lab[] = [
       "trap 'rm -f \"$lock\"; echo \"Lock removed\"' EXIT\n\nsaved=0\nfor f in \"$@\"; do\n  if [ -f \"work/$f\" ]; then\n    cp \"work/$f\" work/backup/\n    echo \"saved: $f\"\n    saved=$((saved + 1))\n  else\n    echo \"missing: $f\"\n  fi\ndone\necho \"Saved $saved of $#\"\necho \"Backup:\"\nls work/backup | sort\n",
   },
   {
+    id: "sh2-shop-till",
+    course: "shell-2",
+    title: "Shop till",
+    level: 2,
+    brief: [
+      "A small shop saves its sales as a CSV file: one line of column names, then one line per sale with the **item**, the **quantity** and the **price**. Read it from the input and print a receipt with **awk**:",
+      "1. Skip the first line, whatever it says.",
+      "2. Skip every sale with a quantity of 0.",
+      "3. For each other sale print the item, the quantity and the cost (quantity times price) in columns: `%-10s` for the item, `%3d` for the quantity and `%8.2f` for the cost, with one space between them.",
+      "4. At the end print `Sales: ` and how many sales were printed, then `Total: ` and the sum of the costs with two decimals.",
+      { code: "Input:\nitem,qty,price\nrice,3,55\ngum,0,1.25\neggs,12,9.5\nOutput:\nrice         3   165.00\neggs        12   114.00\nSales: 2\nTotal: 279.00", lang: "shell" },
+      { tip: "With no file name after it, awk reads the input. A `%d` in printf shows 0 for a variable that was never set, where a plain print would show nothing." },
+    ],
+    file: "till.sh",
+    starter: 
+      "# Skip the first line and the sales with quantity 0.\n# Print item, quantity and cost in columns, then the totals.\nawk -F, '\n{\n  print $1, $2, $3\n}\nEND {\n  print \"Sales:\"\n}\n'\n",
+    tests: [
+      { name: "three sales, one of them 0", stdin: "item,qty,price\nrice,3,55\ngum,0,1.25\neggs,12,9.5\n", stdout: "rice         3   165.00\neggs        12   114.00\nSales: 2\nTotal: 279.00" },
+      { name: "an item with a space in its name", stdin: "item,qty,price\nice candy,20,2.5\nsoap,1,38\n", stdout: "ice candy   20    50.00\nsoap         1    38.00\nSales: 2\nTotal: 88.00" },
+      { name: "only the header", stdin: "item,qty,price\n", stdout: "Sales: 0\nTotal: 0.00" },
+      { name: "a header with numbers in it", stdin: "2024,1,1\ntea,4,12.25\n", stdout: "tea          4    49.00\nSales: 1\nTotal: 49.00" },
+      { name: "uses awk", contains: "\\bawk\\s", hint: "Do the work with awk: awk -F, '...'" },
+    ],
+    hints: [
+      "Put a condition in front of the first block. Two conditions go together with &&: the line number must be more than 1, and the quantity must be more than 0.",
+      'Inside the block: cost = $2 * $3, then printf "%-10s %3d %8.2f\\n", $1, $2, cost, then add 1 to a count and add the cost to a total.',
+      'NR > 1 && $2 > 0 { ... } picks the lines. The END block is END { printf "Sales: %d\\nTotal: %.2f\\n", n, total }.',
+    ],
+    solution: 
+      'awk -F, \'\nNR > 1 && $2 > 0 {\n  cost = $2 * $3\n  printf "%-10s %3d %8.2f\\n", $1, $2, cost\n  n++\n  total += cost\n}\nEND {\n  printf "Sales: %d\\nTotal: %.2f\\n", n, total\n}\n\'\n',
+  },
+  {
     id: "sh2-contact-cleaner",
     course: "shell-2",
     title: "Contact cleaner",

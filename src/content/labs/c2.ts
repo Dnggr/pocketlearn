@@ -156,6 +156,72 @@ export const c2Labs: Lab[] = [
     solution: "#include <stdio.h>\n\nint sum_from(int a[], int i, int n);\nvoid print_backwards(int a[], int i, int n);\nint is_mirror(int a[], int lo, int hi);\n\nint main(void) {\n    int n;\n    int nums[100];\n    if (scanf(\"%d\", &n) != 1 || n < 0 || n > 100) {\n        return 1;\n    }\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &nums[i]);\n    }\n    printf(\"Sum: %d\\n\", sum_from(nums, 0, n));\n    printf(\"Backwards:\");\n    print_backwards(nums, 0, n);\n    printf(\"\\n\");\n    if (is_mirror(nums, 0, n - 1)) {\n        printf(\"Mirror: yes\\n\");\n    } else {\n        printf(\"Mirror: no\\n\");\n    }\n    return 0;\n}\n\nint sum_from(int a[], int i, int n) {\n    if (i == n) {\n        return 0;\n    }\n    return a[i] + sum_from(a, i + 1, n);\n}\n\nvoid print_backwards(int a[], int i, int n) {\n    if (i == n) {\n        return;\n    }\n    print_backwards(a, i + 1, n);\n    printf(\" %d\", a[i]);\n}\n\nint is_mirror(int a[], int lo, int hi) {\n    if (lo >= hi) {\n        return 1;\n    }\n    if (a[lo] != a[hi]) {\n        return 0;\n    }\n    return is_mirror(a, lo + 1, hi - 1);\n}\n",
   },
   {
+    id: "c2-lamps",
+    course: "c-2",
+    title: "Lamp panel",
+    level: 2,
+    brief: [
+      "A panel has eight lamps, numbered 0 to 7. Keep them all in **one** `unsigned` number: bit 0 is lamp 0, bit 1 is lamp 1, and so on. At the start every lamp is off.",
+      "Each line of the input is a command and a lamp number. Read them until the input runs out:",
+      "1. `on 3` switches lamp 3 on, `off 3` switches it off, and `flip 3` changes it to the other state. Switching a lamp on twice leaves it on.",
+      "2. After each of these, print the whole number in hex, as `0x` and two digits.",
+      "3. If the lamp number is not from 0 to 7, print `No lamp 9` instead and change nothing.",
+      "4. At the end print `On:` and the number of every lamp that is on, each after a space, from low to high.",
+      { code: "Input:\non 0\non 3\nflip 3\nflip 4\noff 7\non 9\nOutput:\n0x01\n0x09\n0x01\n0x11\n0x11\nNo lamp 9\nOn: 0 4", lang: "c" },
+      { tip: "The mask for lamp n is `1u << n`. Make it only after you have checked n: a shift by a negative number or by too many places is a bug in C. Do not print a prompt." },
+    ],
+    file: "lamps.c",
+    starter: 
+      '#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    unsigned lamps = 0;\n    char command[10];\n    int n;\n    while (scanf("%9s %d", command, &n) == 2) {\n        // 1. is there a lamp n? If not, print No lamp n and go on\n        // 2. make the mask for lamp n\n        // 3. on, off or flip the bit\n        printf("0x%02x\\n", lamps);\n    }\n    printf("On:");\n    // print the number of every lamp that is on\n    printf("\\n");\n    return 0;\n}\n',
+    tests: [
+      { name: "on, off and flip", stdin: "on 0\non 3\nflip 3\nflip 4\noff 7\non 9\n", stdout: "0x01\n0x09\n0x01\n0x11\n0x11\nNo lamp 9\nOn: 0 4" },
+      { name: "on twice stays on, off twice stays off", stdin: "on 2\non 2\noff 2\noff 2\n", stdout: "0x04\n0x04\n0x00\n0x00\nOn:" },
+      { name: "all eight", stdin: "on 7\non 6\non 5\non 4\non 3\non 2\non 1\non 0\noff 4\n", stdout: "0x80\n0xc0\n0xe0\n0xf0\n0xf8\n0xfc\n0xfe\n0xff\n0xef\nOn: 0 1 2 3 5 6 7" },
+      { name: "lamps that do not exist", stdin: "on -1\non 8\nflip 100\non 1\n", stdout: "No lamp -1\nNo lamp 8\nNo lamp 100\n0x02\nOn: 1" },
+      { name: "no input", stdin: "", stdout: "On:" },
+      { name: "a mask made with a shift", contains: "<<", hint: "Make the mask for lamp n by shifting a 1: unsigned mask = 1u << n;" },
+    ],
+    hints: [
+      "Check n first: if (n < 0 || n > 7), print No lamp and use continue to go on with the next command. Then unsigned mask = 1u << n;",
+      'strcmp(command, "on") == 0 tells you which command it is. on is lamps |= mask, off is lamps &= ~mask and flip is lamps ^= mask.',
+      'At the end: for (int i = 0; i < 8; i++) { if (lamps & (1u << i)) { printf(" %d", i); } }',
+    ],
+    solution: 
+      '#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    unsigned lamps = 0;\n    char command[10];\n    int n;\n    while (scanf("%9s %d", command, &n) == 2) {\n        if (n < 0 || n > 7) {\n            printf("No lamp %d\\n", n);\n            continue;\n        }\n        unsigned mask = 1u << n;\n        if (strcmp(command, "on") == 0) {\n            lamps |= mask;\n        } else if (strcmp(command, "off") == 0) {\n            lamps &= ~mask;\n        } else {\n            lamps ^= mask;\n        }\n        printf("0x%02x\\n", lamps);\n    }\n    printf("On:");\n    for (int i = 0; i < 8; i++) {\n        if (lamps & (1u << i)) {\n            printf(" %d", i);\n        }\n    }\n    printf("\\n");\n    return 0;\n}\n',
+  },
+  {
+    id: "c2-sort-players",
+    course: "c-2",
+    title: "Sort it your way",
+    level: 3,
+    brief: [
+      "The first line of the input is a word and a count: `name` or `score`, then how many players follow, from 1 to 50. Each player is a one-word name and a whole-number score. The starter reads all of this and prints the players. Your job is to sort them in between, with **qsort**.",
+      "1. Write `by_name`: names in alphabetical order. No two players have the same name.",
+      "2. Write `by_score`: the **highest** score first. Players with the same score go in alphabetical order.",
+      "3. In main, point the variable `compare` at the right function: `by_score` when the word is `score`, `by_name` otherwise. Then call qsort **once**, with `compare`.",
+      { code: "Input:\nscore 4\nMika 70\nBen 90\nAna 70\nCy -5\nOutput:\nBen 90\nAna 70\nMika 70\nCy -5", lang: "c" },
+      { tip: "Scores can be as big as 2000000000 and as low as -2000000000, so do not subtract them. strcmp already gives back a number below 0, 0 or above 0, just what qsort wants." },
+    ],
+    file: "players.c",
+    starter: 
+      '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct Player {\n    char name[20];\n    int score;\n};\n\n// Compare is the name for: a pointer to a function that compares two items for qsort\ntypedef int (*Compare)(const void *, const void *);\n\n// alphabetical order of name\nint by_name(const void *a, const void *b) {\n    const struct Player *x = a;\n    const struct Player *y = b;\n    (void)x;\n    (void)y;\n    return 0;\n}\n\n// highest score first; the same score: alphabetical order of name\nint by_score(const void *a, const void *b) {\n    (void)a;\n    (void)b;\n    return 0;\n}\n\nint main(void) {\n    char order[10];\n    int n;\n    struct Player players[50];\n    if (scanf("%9s %d", order, &n) != 2 || n < 1 || n > 50) {\n        return 1;\n    }\n    for (int i = 0; i < n; i++) {\n        if (scanf("%19s %d", players[i].name, &players[i].score) != 2) {\n            return 1;\n        }\n    }\n    Compare compare = by_name;\n    // point compare at by_score when the word is score\n    // then sort the players with qsort and compare\n    (void)compare;\n    (void)by_score;\n\n    for (int i = 0; i < n; i++) {\n        printf("%s %d\\n", players[i].name, players[i].score);\n    }\n    return 0;\n}\n',
+    tests: [
+      { name: "by score, with a tie", stdin: "score 4\nMika 70\nBen 90\nAna 70\nCy -5\n", stdout: "Ben 90\nAna 70\nMika 70\nCy -5" },
+      { name: "by name", stdin: "name 4\nMika 70\nBen 90\nAna 70\nCy -5\n", stdout: "Ana 70\nBen 90\nCy -5\nMika 70" },
+      { name: "very big and very small scores", stdin: "score 3\nAna -2000000000\nBen 2000000000\nCy 5\n", stdout: "Ben 2000000000\nCy 5\nAna -2000000000" },
+      { name: "one player", stdin: "score 1\nDina 0\n", stdout: "Dina 0" },
+      { name: "already in order", stdin: "name 3\nAna 1\nAnabel 2\nBen 3\n", stdout: "Ana 1\nAnabel 2\nBen 3" },
+      { name: "qsort is called with compare", contains: "qsort\\s*\\([^;]*,\\s*compare\\s*\\)", hint: "Call qsort(players, n, sizeof players[0], compare); once, after compare points at the right function." },
+    ],
+    hints: [
+      "by_name needs only one line after x and y: return strcmp(x->name, y->name);",
+      "In by_score, look at the scores first. If they differ, return (y->score > x->score) - (y->score < x->score), which puts the higher one first. If not, return what strcmp says about the names.",
+      'In main: if (strcmp(order, "score") == 0) { compare = by_score; } and then qsort(players, n, sizeof players[0], compare); You can delete the two (void) lines.',
+    ],
+    solution: 
+      '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstruct Player {\n    char name[20];\n    int score;\n};\n\n// Compare is the name for: a pointer to a function that compares two items for qsort\ntypedef int (*Compare)(const void *, const void *);\n\nint by_name(const void *a, const void *b) {\n    const struct Player *x = a;\n    const struct Player *y = b;\n    return strcmp(x->name, y->name);\n}\n\nint by_score(const void *a, const void *b) {\n    const struct Player *x = a;\n    const struct Player *y = b;\n    if (x->score != y->score) {\n        return (y->score > x->score) - (y->score < x->score);\n    }\n    return strcmp(x->name, y->name);\n}\n\nint main(void) {\n    char order[10];\n    int n;\n    struct Player players[50];\n    if (scanf("%9s %d", order, &n) != 2 || n < 1 || n > 50) {\n        return 1;\n    }\n    for (int i = 0; i < n; i++) {\n        if (scanf("%19s %d", players[i].name, &players[i].score) != 2) {\n            return 1;\n        }\n    }\n    Compare compare = by_name;\n    if (strcmp(order, "score") == 0) {\n        compare = by_score;\n    }\n    qsort(players, n, sizeof players[0], compare);\n    for (int i = 0; i < n; i++) {\n        printf("%s %d\\n", players[i].name, players[i].score);\n    }\n    return 0;\n}\n',
+  },
+  {
     id: "c2-todo",
     course: "c-2",
     title: "To-do list",

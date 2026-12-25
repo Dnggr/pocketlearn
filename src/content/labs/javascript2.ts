@@ -216,6 +216,78 @@ export const javascript2Labs: Lab[] = [
       '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>To do</title>\n  <style>\n    body { font-family: sans-serif; padding: 0 16px; }\n    li { padding: 4px 0; }\n  </style>\n</head>\n<body>\n  <h1>To do</h1>\n  <label for="task">New task</label>\n  <input type="text" id="task">\n  <button id="add" type="button">Add</button>\n  <ul id="list"></ul>\n  <p id="left">0 to do</p>\n  <script>\n    const box = document.querySelector("#task");\n    const list = document.querySelector("#list");\n    const left = document.querySelector("#left");\n    let count = 0;\n\n    document.querySelector("#add").addEventListener("click", () => {\n      const text = box.value.trim();\n      if (text === "") return;\n      const item = document.createElement("li");\n      item.textContent = text;\n      list.append(item);\n      box.value = "";\n      count++;\n      left.textContent = `${count} to do`;\n    });\n  </script>\n</body>\n</html>\n',
   },
   {
+    id: "js2-delivery-labels",
+    course: "javascript-2",
+    title: "Delivery labels",
+    level: 2,
+    brief: [
+      "A milk tea shop prints a label for every order. Each line of input is one order, written as an object. Blank lines are skipped. The starter already turns the lines into an array of real objects, called `orders`.",
+      "Every order has a `name` and a `drink`. The rest may be missing:",
+      "1. `size` is `medium` when it is missing.",
+      "2. `sugar` is a number from 0 up. It is `2` when it is missing **or `null`**. Careful: 0 is a real answer and must stay 0.",
+      "3. `address` is an object with a `city`. When there is no address, or no city in it, the label says `pick up` in its place.",
+      "For each order print the name, a colon, then the drink, the size, the sugar and the city, separated by a comma and a space, like `Ana: latte, medium, sugar 0, Bohol`.",
+      "Then print a last line with the names: `First: Ana | Then: Ben, Cy`. When there is only one order, the end is `Then: nobody`. When there are no orders at all, print only `No orders`.",
+      { code: 'Input:\n{"name": "Ana", "drink": "latte", "sugar": 0, "address": {"city": "Bohol"}}\n{"name": "Ben", "drink": "taro", "size": "large", "sugar": null}\nOutput:\nAna: latte, medium, sugar 0, Bohol\nBen: taro, large, sugar 2, pick up\nFirst: Ana | Then: Ben', lang: "javascript" },
+      { tip: "Destructure each order with a default for the size. For the sugar and the city, think about which values should count as missing." },
+    ],
+    file: "labels.js",
+    starter:
+      READ +
+      '\n// Turns each line into a real object. You will see how in the lesson on JSON.\nconst orders = lines.filter((line) => line.trim() !== "").map((line) => JSON.parse(line));\n\nfunction label(order) {\n  // take the parts out of the order, with defaults for the ones that may be missing\n  return `${order.name}: ${order.drink}, ${order.size}, sugar ${order.sugar}, ${order.address.city}`;\n}\n\nfor (const order of orders) {\n  console.log(label(order));\n}\n// then the last line: the first name, and all the others\n',
+    tests: [
+      { name: "two orders", stdin: '{"name": "Ana", "drink": "latte", "sugar": 0, "address": {"city": "Bohol"}}\n{"name": "Ben", "drink": "taro", "size": "large", "sugar": null}\n', stdout: "Ana: latte, medium, sugar 0, Bohol\nBen: taro, large, sugar 2, pick up\nFirst: Ana | Then: Ben" },
+      { name: "an address with no city, a blank line", stdin: '{"drink": "matcha", "name": "Cy", "address": {"street": "Rizal"}}\n\n{"name": "Dee", "drink": "tea", "sugar": 1, "address": null}\n{"name": "Eli", "drink": "tea", "size": "small", "sugar": 5, "address": {"city": "Cebu"}}\n', stdout: "Cy: matcha, medium, sugar 2, pick up\nDee: tea, medium, sugar 1, pick up\nEli: tea, small, sugar 5, Cebu\nFirst: Cy | Then: Dee, Eli" },
+      { name: "one order", stdin: '{"name": "Mika", "drink": "latte", "sugar": 0}\n', stdout: "Mika: latte, medium, sugar 0, pick up\nFirst: Mika | Then: nobody" },
+      { name: "no orders", stdin: "", stdout: "No orders" },
+      { name: "uses ?. for the address", contains: "\\?\\.\\s*[A-Za-z_$\\[]", hint: "Read the city with address?.city, which gives undefined when there is no address." },
+      { name: "uses ?? for a default", contains: "\\?\\?", hint: "Use ?? for the sugar: sugar ?? 2 keeps a 0." },
+    ],
+    hints: [
+      "Start the function with const { name, drink, size = \"medium\", sugar, address } = order; so you can use the short names.",
+      "`sugar ?? 2` covers both a missing sugar and null, and keeps 0. `address?.city ?? \"pick up\"` covers a missing address and a missing city.",
+      "For the last line: `const [first, ...others] = orders;` then `others.map((o) => o.name).join(\", \")`. Check `others.length === 0` for nobody, and `orders.length === 0` before all of it.",
+    ],
+    solution:
+      READ +
+      '\nconst orders = lines.filter((line) => line.trim() !== "").map((line) => JSON.parse(line));\n\nfunction label({ name, drink, size = "medium", sugar, address }) {\n  return `${name}: ${drink}, ${size}, sugar ${sugar ?? 2}, ${address?.city ?? "pick up"}`;\n}\n\nif (orders.length === 0) {\n  console.log("No orders");\n} else {\n  for (const order of orders) {\n    console.log(label(order));\n  }\n  const [first, ...others] = orders;\n  const names = others.length === 0 ? "nobody" : others.map((o) => o.name).join(", ");\n  console.log(`First: ${first.name} | Then: ${names}`);\n}\n',
+  },
+  {
+    id: "js2-sales-tally",
+    course: "javascript-2",
+    title: "Sales tally",
+    level: 2,
+    brief: [
+      "A shop's phone app writes one sale per line, as JSON with a `buyer`, an `item` and a `qty` (a whole number). Some lines were damaged on the way.",
+      "Blank lines are skipped, but they still count as lines. When a line is not valid JSON, print `Line n: not JSON`, counting from 1, and carry on. Every line that is valid JSON is a complete sale.",
+      "After the last line, print how many of each item were sold, like `egg: 8`, most first. Items with the same count stay in the order they were first sold.",
+      "Then print `Buyers: `, the number of different buyers, and their names in the order they first bought, like `Buyers: 2 (Ana, Ben)`.",
+      "If there was no good sale, print `No sales` in place of the items and the buyers.",
+      { code: 'Input:\n{"buyer": "Ana", "item": "rice", "qty": 2}\n{"buyer": "Ben", "item": "egg", "qty": 6}\n{"buyer": "Ana", "item": \n{"buyer": "Ana", "item": "egg", "qty": 2}\nOutput:\nLine 3: not JSON\negg: 8\nrice: 2\nBuyers: 2 (Ana, Ben)', lang: "javascript" },
+      { tip: "Add up the items in a Map and keep the buyers in a Set. One test sells an item called `constructor`, which is why a plain object is risky here." },
+    ],
+    file: "tally.js",
+    starter:
+      READ +
+      '\n// make something to add up the items in, and something to keep each buyer once\n\nfor (let i = 0; i < lines.length; i++) {\n  if (lines[i].trim() === "") continue;\n  const sale = JSON.parse(lines[i]);\n  // catch the error when the line is not JSON\n  // otherwise add the sale\n  console.log(sale.item, sale.qty);\n}\n\n// print the items, most first, then the buyers\n',
+    tests: [
+      { name: "four lines, one damaged", stdin: '{"buyer": "Ana", "item": "rice", "qty": 2}\n{"buyer": "Ben", "item": "egg", "qty": 6}\n{"buyer": "Ana", "item": \n{"buyer": "Ana", "item": "egg", "qty": 2}\n', stdout: "Line 3: not JSON\negg: 8\nrice: 2\nBuyers: 2 (Ana, Ben)" },
+      { name: "a tie and a blank line", stdin: '{"buyer": "Cy", "item": "soap", "qty": 3}\n\noops\n{"item": "candle", "qty": 1, "buyer": "Mika"}\n{"buyer": "Cy", "item": "candle", "qty": 2}\n', stdout: "Line 3: not JSON\nsoap: 3\ncandle: 3\nBuyers: 2 (Cy, Mika)" },
+      { name: "strange item names", stdin: '{"buyer": "Dee", "item": "7", "qty": 1}\n{"buyer": "Dee", "item": "constructor", "qty": 1}\n{"buyer": "Dee", "item": "2", "qty": 1}\n', stdout: "7: 1\nconstructor: 1\n2: 1\nBuyers: 1 (Dee)" },
+      { name: "nothing good", stdin: "{'buyer': 'Ana'}\n", stdout: "Line 1: not JSON\nNo sales" },
+      { name: "no lines at all", stdin: "", stdout: "No sales" },
+      { name: "a Map and a Set", contains: "(?=.*new\\s+Map\\s*\\()(?=.*new\\s+Set\\s*\\()", hint: "Before the loop: const sold = new Map(); and const buyers = new Set();" },
+    ],
+    hints: [
+      "Put JSON.parse in a try. In the catch, print the message with i + 1 and then write continue; so the loop goes on to the next line.",
+      "For a good sale: `sold.set(sale.item, (sold.get(sale.item) ?? 0) + sale.qty);` and `buyers.add(sale.buyer);`.",
+      "`[...sold].sort((a, b) => b[1] - a[1])` gives the pairs, most first, and keeps ties in order. `[...buyers].join(\", \")` gives the names, and `sold.size === 0` means no sales.",
+    ],
+    solution:
+      READ +
+      '\nconst sold = new Map();\nconst buyers = new Set();\n\nfor (let i = 0; i < lines.length; i++) {\n  if (lines[i].trim() === "") continue;\n  let sale;\n  try {\n    sale = JSON.parse(lines[i]);\n  } catch (error) {\n    console.log(`Line ${i + 1}: not JSON`);\n    continue;\n  }\n  sold.set(sale.item, (sold.get(sale.item) ?? 0) + sale.qty);\n  buyers.add(sale.buyer);\n}\n\nif (sold.size === 0) {\n  console.log("No sales");\n} else {\n  for (const [item, qty] of [...sold].sort((a, b) => b[1] - a[1])) {\n    console.log(`${item}: ${qty}`);\n  }\n  console.log(`Buyers: ${buyers.size} (${[...buyers].join(", ")})`);\n}\n',
+  },
+  {
     id: "js2-coffee-cart",
     course: "javascript-2",
     title: "Coffee cart",

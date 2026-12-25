@@ -466,7 +466,7 @@ export const sql: Course = {
       title: "Changing rows and joining tables",
       body: [
         "**UPDATE** changes values in rows that already exist, and **DELETE** removes rows. Both take a `WHERE` that picks the rows. Leave the WHERE out and **every** row changes.",
-        { code: "UPDATE pets SET age = 4 WHERE name = 'Rex';\nDELETE FROM pets WHERE age > 4;", lang: "sql", caption: "Rex is now 4, and every pet older than 4 is gone" },
+        { code: "UPDATE pets SET age = 4 WHERE name = 'Rex';\nDELETE FROM pets WHERE age > 4;", lang: "sql", plain: true, caption: "Rex is now 4, and every pet older than 4 is gone" },
         "Real databases split data over several tables and link them by id. A **JOIN** puts matching rows of two tables side by side.",
         {
           code: "CREATE TABLE owners (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE pets (name TEXT, owner_id INTEGER);\nINSERT INTO owners (name) VALUES ('Mika'), ('Juan');\nINSERT INTO pets VALUES ('Rex', 1), ('Tom', 2), ('Luna', 1);\n\nSELECT pets.name, owners.name\nFROM pets\nJOIN owners ON pets.owner_id = owners.id\nORDER BY pets.name;",

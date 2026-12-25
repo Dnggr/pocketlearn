@@ -19,8 +19,8 @@ export const PATHS: Path[] = [
   {
     id: "web",
     goal: "I want to make websites",
-    why: "Every web page is HTML and CSS; JavaScript makes it react. Learn the page first, then the code, then the more advanced half of each.",
-    courses: ["html", "javascript", "html-2", "javascript-2"],
+    why: "Every web page is HTML and CSS; JavaScript makes it react. Learn the page first, then the code, then Git to keep and share your work, then the more advanced half of each.",
+    courses: ["html", "javascript", "git", "html-2", "javascript-2"],
     extra: ["thinking"],
   },
   {
@@ -39,8 +39,8 @@ export const PATHS: Path[] = [
   {
     id: "linux",
     goal: "I want to automate things on Linux",
-    why: "The shell runs every server and every phone running Termux. Script the jobs you do by hand, then make the scripts safe.",
-    courses: ["shell", "shell-2", "python", "thinking"],
+    why: "The shell runs every server and every phone running Termux. Script the jobs you do by hand, keep every version with Git, then make the scripts safe.",
+    courses: ["shell", "git", "shell-2", "python", "thinking"],
   },
 ];
 

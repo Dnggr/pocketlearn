@@ -147,6 +147,99 @@ export const sql2Labs: Lab[] = [
       "PRAGMA foreign_keys = ON;\nDROP TABLE IF EXISTS signups;\nDROP TABLE IF EXISTS clubs;\n\nCREATE TABLE clubs (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);\nINSERT INTO clubs (name) VALUES ('Chess'), ('Drama'), ('Robotics');\n\nCREATE TABLE signups (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  name TEXT NOT NULL,\n  age INTEGER CHECK (age BETWEEN 10 AND 18),\n  club_id INTEGER REFERENCES clubs (id)\n);\n\nCREATE INDEX idx_signups_club ON signups (club_id);\n\nINSERT OR IGNORE INTO signups (email, name, age, club_id) VALUES\n  ('ana@mail.ph', 'Ana', 12, 1),\n  ('ben@mail.ph', 'Ben', 15, 2),\n  ('ana@mail.ph', 'Ana again', 13, 3),\n  ('cy@mail.ph', 'Cy', 9, 1),\n  ('dina@mail.ph', NULL, 14, 3),\n  ('eli@mail.ph', 'Eli', 18, 3),\n  ('fay@mail.ph', 'Fay', 19, 2);\n\nSELECT * FROM signups;\n",
   },
   {
+    id: "sql2-shop-week",
+    course: "sql-2",
+    title: "Shop week",
+    level: 2,
+    brief: [
+      "The starter makes a table `sales` (day, item, qty, price) with one week of a small shop. The money for one row is `qty * price`. Make three views, each one a query **in steps** that starts with **WITH**:",
+      "1. `good_days`: the **day** and its **total** money, only for the days whose total is above the average day. Highest total first.",
+      "2. `day_gap`: one row with three columns, the **best** day's total, the **worst** day's total, and the **gap** between them.",
+      "3. `item_share`: each **item**, its **total** money and its **share** of all the money in percent, as a whole number: `total * 100 / all the money`. Highest total first.",
+      { code: "good_days:     day_gap:          item_share:\nWed | 300      300 | 85 | 215    Eggs | 405 | 42\nMon | 200                        Rice | 385 | 40\n                                 Soap | 160 | 16", lang: "sql" },
+      { tip: "Whole numbers divide to a whole number in SQL: 40500 / 950 gives 42, not 42.6. That is why the shares do not add up to exactly 100." },
+    ],
+    file: "shop_week.sql",
+    starter: 
+      "DROP VIEW IF EXISTS good_days;\nDROP VIEW IF EXISTS day_gap;\nDROP VIEW IF EXISTS item_share;\nDROP TABLE IF EXISTS sales;\n\nCREATE TABLE sales (day TEXT, item TEXT, qty INTEGER, price INTEGER);\nINSERT INTO sales VALUES\n  ('Mon', 'Rice', 2, 55), ('Mon', 'Eggs', 10, 9),\n  ('Tue', 'Soap', 1, 40), ('Tue', 'Eggs', 5, 9),\n  ('Wed', 'Rice', 4, 55), ('Wed', 'Soap', 2, 40),\n  ('Thu', 'Eggs', 20, 9),\n  ('Fri', 'Rice', 1, 55), ('Fri', 'Soap', 1, 40), ('Fri', 'Eggs', 10, 9);\n\n-- 1. View good_days: this one lists every day. Keep only the days above the average day.\nCREATE VIEW good_days AS\nWITH day_totals AS (\n  SELECT day, SUM(qty * price) AS total\n  FROM sales\n  GROUP BY day\n)\nSELECT day, total\nFROM day_totals\nORDER BY total DESC;\n\n-- 2. View day_gap: best, worst and the gap between them.\n\n-- 3. View item_share: item, total and share in percent.\n\nSELECT * FROM good_days;\n",
+    tests: [
+      { name: "good_days: above the average day", query: "SELECT * FROM good_days", rows: [["Wed", 300], ["Mon", 200]] },
+      { name: "day_gap: best, worst and gap", query: "SELECT * FROM day_gap", rows: [[300, 85, 215]] },
+      { name: "item_share: total and percent", query: "SELECT * FROM item_share", rows: [["Eggs", 405, 42], ["Rice", 385, 40], ["Soap", 160, 16]] },
+      { name: "day_gap is built in steps", contains: "VIEW\\s+day_gap\\s+AS\\s+WITH\\b", hint: "Start the view's query with a CTE: CREATE VIEW day_gap AS WITH day_totals AS (...) SELECT ..." },
+      { name: "item_share is built in steps", contains: "VIEW\\s+item_share\\s+AS\\s+WITH\\b", hint: "Start the view's query with a CTE: CREATE VIEW item_share AS WITH item_totals AS (...) SELECT ..." },
+    ],
+    hints: [
+      "All three have the same shape: one step that totals the money per day or per item, then a SELECT that reads that step. A CTE lives only inside its own view, so day_gap needs its own day_totals.",
+      "good_days needs one more line: WHERE total > (SELECT AVG(total) FROM day_totals). day_gap uses MAX(total) and MIN(total) of its day_totals.",
+      "item_share: WITH item_totals AS (SELECT item, SUM(qty * price) AS total FROM sales GROUP BY item) SELECT item, total, total * 100 / (SELECT SUM(total) FROM item_totals) AS share FROM item_totals ORDER BY total DESC;",
+    ],
+    solution: 
+      "DROP VIEW IF EXISTS good_days;\nDROP VIEW IF EXISTS day_gap;\nDROP VIEW IF EXISTS item_share;\nDROP TABLE IF EXISTS sales;\n\nCREATE TABLE sales (day TEXT, item TEXT, qty INTEGER, price INTEGER);\nINSERT INTO sales VALUES\n  ('Mon', 'Rice', 2, 55), ('Mon', 'Eggs', 10, 9),\n  ('Tue', 'Soap', 1, 40), ('Tue', 'Eggs', 5, 9),\n  ('Wed', 'Rice', 4, 55), ('Wed', 'Soap', 2, 40),\n  ('Thu', 'Eggs', 20, 9),\n  ('Fri', 'Rice', 1, 55), ('Fri', 'Soap', 1, 40), ('Fri', 'Eggs', 10, 9);\n\nCREATE VIEW good_days AS\nWITH day_totals AS (\n  SELECT day, SUM(qty * price) AS total\n  FROM sales\n  GROUP BY day\n)\nSELECT day, total\nFROM day_totals\nWHERE total > (SELECT AVG(total) FROM day_totals)\nORDER BY total DESC;\n\nCREATE VIEW day_gap AS\nWITH day_totals AS (\n  SELECT day, SUM(qty * price) AS total\n  FROM sales\n  GROUP BY day\n),\nends AS (\n  SELECT MAX(total) AS best, MIN(total) AS worst\n  FROM day_totals\n)\nSELECT best, worst, best - worst AS gap\nFROM ends;\n\nCREATE VIEW item_share AS\nWITH item_totals AS (\n  SELECT item, SUM(qty * price) AS total\n  FROM sales\n  GROUP BY item\n)\nSELECT item, total,\n  total * 100 / (SELECT SUM(total) FROM item_totals) AS share\nFROM item_totals\nORDER BY total DESC;\n\nSELECT * FROM good_days;\nSELECT * FROM day_gap;\nSELECT * FROM item_share;\n",
+  },
+  {
+    id: "sql2-arcade-board",
+    course: "sql-2",
+    title: "Arcade board",
+    level: 3,
+    brief: [
+      "The starter makes two tables: `plays` (id, player, game, points), where a lower id means an earlier play, and `jar` (day, coins), the coins put into the arcade each day. Make three views with **window functions**:",
+      "1. `board`: **game**, **place**, **player** and **points** of every play. The places start again for each game, most points first, and equal points share a place. Sort by game, then place, then player.",
+      "2. `champions`: the **game**, **player** and **points** of the single best play of each game, sorted by game. When two plays have the same points, the **earlier** one wins.",
+      "3. `jar_total`: **day**, **coins** and the running total **so_far**, sorted by day.",
+      { code: "board:                      champions:           jar_total:\nBlocks | 1 | Ana  | 95      Blocks | Mika | 95   1 | 7  | 7\nBlocks | 1 | Mika | 95      Racer  | Ben  | 450  2 | 10 | 17\nBlocks | 3 | Ben  | 80                           ...\nRacer  | 1 | Ben  | 450\n...", lang: "sql" },
+      { tip: "The days in jar are not in order. The ORDER BY inside OVER decides how the coins add up, and the ORDER BY at the end decides how the rows are shown. You need both." },
+    ],
+    file: "arcade.sql",
+    starter: 
+      "DROP VIEW IF EXISTS board;\nDROP VIEW IF EXISTS champions;\nDROP VIEW IF EXISTS jar_total;\nDROP TABLE IF EXISTS plays;\nDROP TABLE IF EXISTS jar;\n\nCREATE TABLE plays (id INTEGER PRIMARY KEY, player TEXT, game TEXT, points INTEGER);\nINSERT INTO plays (player, game, points) VALUES\n  ('Ana', 'Racer', 300), ('Ben', 'Racer', 450), ('Cy', 'Racer', 300),\n  ('Dina', 'Racer', 120), ('Ben', 'Blocks', 80), ('Mika', 'Blocks', 95),\n  ('Ana', 'Blocks', 95);\n\nCREATE TABLE jar (day INTEGER, coins INTEGER);\nINSERT INTO jar VALUES (3, 12), (1, 7), (4, 5), (2, 10);\n\n-- 1. View board: this one numbers all the plays together. Start again for each game.\nCREATE VIEW board AS\nSELECT game,\n  RANK() OVER (ORDER BY points DESC) AS place,\n  player, points\nFROM plays\nORDER BY game, place, player;\n\n-- 2. View champions: number the plays of each game in a CTE, then keep number 1.\n\n-- 3. View jar_total: the running total of the coins.\n\nSELECT * FROM board;\n",
+    tests: [
+      { name: "board: places for each game", query: "SELECT * FROM board", rows: [["Blocks", 1, "Ana", 95], ["Blocks", 1, "Mika", 95], ["Blocks", 3, "Ben", 80], ["Racer", 1, "Ben", 450], ["Racer", 2, "Ana", 300], ["Racer", 2, "Cy", 300], ["Racer", 4, "Dina", 120]] },
+      { name: "champions: one per game, the earlier play wins a tie", query: "SELECT * FROM champions", rows: [["Blocks", "Mika", 95], ["Racer", "Ben", 450]] },
+      { name: "jar_total: the coins so far", query: "SELECT * FROM jar_total", rows: [[1, 7, 7], [2, 10, 17], [3, 12, 29], [4, 5, 34]] },
+      { name: "champions uses ROW_NUMBER", contains: "ROW_NUMBER\\s*\\(\\s*\\)\\s*OVER", hint: "Number the plays of each game with ROW_NUMBER() OVER (...) in a CTE." },
+    ],
+    hints: [
+      "PARTITION BY game, written before the ORDER BY inside OVER, makes the places start again for each game.",
+      "champions has two steps: a CTE that adds ROW_NUMBER() OVER (PARTITION BY game ORDER BY points DESC, id) AS num to every play, then a SELECT from it with WHERE num = 1. The id settles a tie.",
+      "jar_total: SELECT day, coins, SUM(coins) OVER (ORDER BY day) AS so_far FROM jar ORDER BY day;",
+    ],
+    solution: 
+      "DROP VIEW IF EXISTS board;\nDROP VIEW IF EXISTS champions;\nDROP VIEW IF EXISTS jar_total;\nDROP TABLE IF EXISTS plays;\nDROP TABLE IF EXISTS jar;\n\nCREATE TABLE plays (id INTEGER PRIMARY KEY, player TEXT, game TEXT, points INTEGER);\nINSERT INTO plays (player, game, points) VALUES\n  ('Ana', 'Racer', 300), ('Ben', 'Racer', 450), ('Cy', 'Racer', 300),\n  ('Dina', 'Racer', 120), ('Ben', 'Blocks', 80), ('Mika', 'Blocks', 95),\n  ('Ana', 'Blocks', 95);\n\nCREATE TABLE jar (day INTEGER, coins INTEGER);\nINSERT INTO jar VALUES (3, 12), (1, 7), (4, 5), (2, 10);\n\nCREATE VIEW board AS\nSELECT game,\n  RANK() OVER (PARTITION BY game ORDER BY points DESC) AS place,\n  player, points\nFROM plays\nORDER BY game, place, player;\n\nCREATE VIEW champions AS\nWITH numbered AS (\n  SELECT game, player, points,\n    ROW_NUMBER() OVER (\n      PARTITION BY game ORDER BY points DESC, id\n    ) AS num\n  FROM plays\n)\nSELECT game, player, points\nFROM numbered\nWHERE num = 1\nORDER BY game;\n\nCREATE VIEW jar_total AS\nSELECT day, coins,\n  SUM(coins) OVER (ORDER BY day) AS so_far\nFROM jar\nORDER BY day;\n\nSELECT * FROM board;\nSELECT * FROM champions;\nSELECT * FROM jar_total;\n",
+  },
+  {
+    id: "sql2-coin-bank",
+    course: "sql-2",
+    title: "Coin bank",
+    level: 2,
+    brief: [
+      "Four friends keep their game coins in the table `accounts`, and every payment also gets a line in the table `log`. The starter has both tables, one payment to finish and one accident. Do four things:",
+      "1. Give `coins` a **CHECK** so nobody can ever have fewer than 0 coins.",
+      "2. **Ana pays Ben 40.** The starter takes the coins from Ana. Finish the transaction: give them to Ben, add the row `('Ana', 'Ben', 40)` to log, and save it.",
+      "3. **The accident.** Someone ran a DELETE without a WHERE inside a transaction, and the starter saves it. Change one line so that it is undone.",
+      "4. **Ben pays Cy 25.** Write the whole transaction yourself: take, give, log and save.",
+      { code: "accounts at the end:    log at the end:\nAna  | 60               1 | Ana | Ben | 40\nBen  | 35               2 | Ben | Cy  | 25\nCy   | 30\nDina | 50", lang: "sql" },
+      { tip: "Run the starter first and read the error. SQLite cannot start a transaction inside another one, so each BEGIN needs its own COMMIT or ROLLBACK before the next BEGIN." },
+    ],
+    file: "coin_bank.sql",
+    starter: 
+      "DROP TABLE IF EXISTS log;\nDROP TABLE IF EXISTS accounts;\n\n-- 1. Add the CHECK to coins.\nCREATE TABLE accounts (\n  name TEXT PRIMARY KEY,\n  coins INTEGER NOT NULL\n);\nCREATE TABLE log (\n  id INTEGER PRIMARY KEY,\n  payer TEXT NOT NULL,\n  receiver TEXT NOT NULL,\n  coins INTEGER NOT NULL\n);\nINSERT INTO accounts VALUES ('Ana', 100), ('Ben', 20), ('Cy', 5), ('Dina', 50);\n\n-- 2. Ana pays Ben 40. Finish it.\nBEGIN;\nUPDATE accounts SET coins = coins - 40 WHERE name = 'Ana';\n\n\n-- 3. The accident. Undo it.\nBEGIN;\nDELETE FROM accounts;\nCOMMIT;\n\n-- 4. Ben pays Cy 25.\n\n\nSELECT * FROM accounts ORDER BY name;\nSELECT * FROM log;\n",
+    tests: [
+      { name: "everyone has the right coins", query: "SELECT name, coins FROM accounts ORDER BY name", rows: [["Ana", 60], ["Ben", 35], ["Cy", 30], ["Dina", 50]] },
+      { name: "both payments are in the log", query: "SELECT payer, receiver, coins FROM log ORDER BY id", rows: [["Ana", "Ben", 40], ["Ben", "Cy", 25]] },
+      { name: "no coins were lost or made", query: "SELECT COUNT(*), SUM(coins) FROM accounts", rows: [[4, 175]] },
+      { name: "accounts has a CHECK", query: "SELECT COUNT(*) FROM sqlite_master WHERE name = 'accounts' AND sql LIKE '%CHECK%(%coins%'", rows: [[1]] },
+      { name: "three transactions: saved, undone, saved", contains: "\\bBEGIN[^;]*;.*\\b(COMMIT|END)\\s*;.*\\bBEGIN[^;]*;.*\\bROLLBACK\\s*;.*\\bBEGIN[^;]*;.*\\b(COMMIT|END)\\s*;", hint: "Payment 2 ends with COMMIT; the accident ends with ROLLBACK; and payment 4 has its own BEGIN; and COMMIT;" },
+    ],
+    hints: [
+      "coins INTEGER NOT NULL CHECK (coins >= 0) is the rule. Then look at each BEGIN and ask how its transaction should end: saved or undone?",
+      "Payment 2 still needs an UPDATE that adds 40 to Ben, INSERT INTO log (payer, receiver, coins) VALUES ('Ana', 'Ben', 40); and then COMMIT;. The accident ends with ROLLBACK; instead of COMMIT;.",
+      "Payment 4: BEGIN; UPDATE accounts SET coins = coins - 25 WHERE name = 'Ben'; UPDATE accounts SET coins = coins + 25 WHERE name = 'Cy'; INSERT INTO log (payer, receiver, coins) VALUES ('Ben', 'Cy', 25); COMMIT;",
+    ],
+    solution: 
+      "DROP TABLE IF EXISTS log;\nDROP TABLE IF EXISTS accounts;\n\nCREATE TABLE accounts (\n  name TEXT PRIMARY KEY,\n  coins INTEGER NOT NULL CHECK (coins >= 0)\n);\nCREATE TABLE log (\n  id INTEGER PRIMARY KEY,\n  payer TEXT NOT NULL,\n  receiver TEXT NOT NULL,\n  coins INTEGER NOT NULL\n);\nINSERT INTO accounts VALUES ('Ana', 100), ('Ben', 20), ('Cy', 5), ('Dina', 50);\n\nBEGIN;\nUPDATE accounts SET coins = coins - 40 WHERE name = 'Ana';\nUPDATE accounts SET coins = coins + 40 WHERE name = 'Ben';\nINSERT INTO log (payer, receiver, coins) VALUES ('Ana', 'Ben', 40);\nCOMMIT;\n\nBEGIN;\nDELETE FROM accounts;\nROLLBACK;\n\nBEGIN;\nUPDATE accounts SET coins = coins - 25 WHERE name = 'Ben';\nUPDATE accounts SET coins = coins + 25 WHERE name = 'Cy';\nINSERT INTO log (payer, receiver, coins) VALUES ('Ben', 'Cy', 25);\nCOMMIT;\n\nSELECT * FROM accounts ORDER BY name;\nSELECT * FROM log;\n",
+  },
+  {
     id: "sql2-canteen",
     course: "sql-2",
     title: "School canteen",
