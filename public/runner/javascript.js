@@ -385,7 +385,7 @@ function stack(error, file) {
   // Node names an error after its class: the stack still says "Error" for one of the program's own.
   const made = madeBy(error) || "Error";
   const named = String(error.name);
-  const title = made.includes(named) || !named.endsWith("Error") ? made : made + " [" + named + "]";
+  const title = made === "AssertionError" ? "AssertionError [ERR_ASSERTION]" : made.includes(named) || !named.endsWith("Error") ? made : made + " [" + named + "]";
   const head = title + (error.message ? ": " + error.message : "");
   const first = [named, made, "Error"].map((n) => n + (error.message ? ": " + error.message : "")).find((h) => own.startsWith(h));
   return first ? head + own.slice(first.length) : own ? head + "\n" + own : head;
@@ -603,13 +603,65 @@ class AssertionError extends Error {
     Object.assign(this, { actual, expected, operator });
   }
 }
+// A value with one item to a line, as assert shows it.
+function tall(v, pad = "") {
+  if ((v instanceof Map || v instanceof Set) && v.size) {
+    const items = v instanceof Map ? [...v].map(([k, x]) => tall(k, pad + "  ") + " => " + tall(x, pad + "  ")) : [...v].map((x) => tall(x, pad + "  "));
+    return madeBy(v) + "(" + v.size + ") {\n" + items.map((x) => pad + "  " + x).join(",\n") + "\n" + pad + "}";
+  }
+  const plain = Array.isArray(v) || (v !== null && typeof v === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(v)));
+  if (!plain || !Object.keys(v).length) return inspect(v);
+  const items = Array.isArray(v) ? v.map((x) => tall(x, pad + "  ")) : Object.keys(v).sort().map((k) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : inspect(k)) + ": " + tall(v[k], pad + "  "));
+  const [open, close] = Array.isArray(v) ? "[]" : "{}";
+  return open + "\n" + items.map((x) => pad + "  " + x).join(",\n") + "\n" + pad + close;
+}
+// The lines of both, with + for what only the first has and - for what only the second has.
+function difference(actual, expected) {
+  const a = tall(actual).split("\n");
+  const b = tall(expected).split("\n");
+  if (a.length * b.length > 1e6) return "\n\n" + inspect(actual) + " !== " + inspect(expected) + "\n";
+  const same = (i, j) => a[i].replace(/,$/, "") === b[j].replace(/,$/, "");
+  const most = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0)); // lines in common from (i, j) on
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) most[i][j] = same(i, j) ? most[i + 1][j + 1] + 1 : Math.max(most[i + 1][j], most[i][j + 1]);
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && same(i, j)) (out.push("  " + (a[i].endsWith(",") ? a[i] : b[j])), i++, j++);
+    else if (i < a.length && (j === b.length || most[i + 1][j] >= most[i][j + 1])) out.push("+ " + a[i++]);
+    else out.push("- " + b[j++]);
+  }
+  return "\n+ actual - expected\n\n" + out.join("\n") + "\n";
+}
 function makeAssert() {
   const check = (ok, message, usual, actual, expected, operator) => {
     if (ok) return;
     if (message instanceof Error) throw message;
     throw new AssertionError({ message: message === undefined ? usual : message, actual, expected, operator });
   };
-  const two = (a, b) => "\n\n" + inspect(a) + " !== " + inspect(b) + "\n";
+  const isObject = (v) => v !== null && typeof v === "object";
+  const two = (a, b) => ((isObject(a) && isObject(b)) || (tall(a) + tall(b)).length > 12 || (tall(a) + tall(b)).includes("\n") ? difference(a, b) : "\n\n" + inspect(a) + " !== " + inspect(b) + "\n");
+  const one = (v) => (tall(v).includes("\n") ? "\n\n" + tall(v) + "\n" : (tall(v).length > 5 ? "\n\n" : " ") + tall(v));
+  // Node puts both values under a message of the program's own, too.
+  const unequal = (ok, m, usual, a, b, operator) => {
+    if (ok) return;
+    const twins = operator === "strictEqual" && isObject(a) && isObject(b) && alike(a, b, true);
+    if (typeof m === "string") m += twins ? "\n\n" + tall(a) + "\n" : two(a, b);
+    if (twins) usual = "Values have same structure but are not reference-equal:\n\n" + tall(a) + "\n";
+    else usual = (operator === "strictEqual" && isObject(a) && isObject(b) ? 'Expected "actual" to be reference-equal to "expected":' : usual) + two(a, b);
+    check(false, m, usual, a, b, operator);
+  };
+  const missing = (what, wanted, m) => {
+    const own = typeof wanted === "string" ? wanted : m;
+    const kind = typeof wanted === "function" && wanted.name ? " (" + wanted.name + ")" : "";
+    check(false, own instanceof Error ? own : "Missing expected " + what + kind + (own === undefined ? "." : ": " + own), "", undefined, typeof wanted === "string" ? undefined : wanted, what === "exception" ? "throws" : "rejects");
+  };
+  const unwanted = (what, error, m) => check(false, "Got unwanted " + what + (m === undefined ? "." : ": " + m) + '\nActual message: "' + (error && error.message) + '"', "", error, undefined, what === "exception" ? "doesNotThrow" : "doesNotReject");
+  const notTheOne = (error, wanted) => {
+    if (wanted instanceof RegExp) return "The input did not match the regular expression " + wanted + ". Input:\n\n" + inspect(String(error)) + "\n";
+    if (typeof wanted === "function" && wanted.prototype instanceof Error) return 'The error is expected to be an instance of "' + wanted.name + '". Received "' + madeBy(error) + '"\n\nError message:\n\n' + (error && error.message);
+    return "The error is not the expected one:\n\n" + inspect(error) + "\n";
+  };
   const matches = (error, wanted) => {
     if (wanted === undefined || typeof wanted === "string") return true;
     if (wanted instanceof RegExp) return wanted.test(String(error));
@@ -622,13 +674,15 @@ function makeAssert() {
     ok: (value, message) => assert(value, message),
     equal: (a, b, m) => check(a == b || (a !== a && b !== b), m, inspect(a) + " == " + inspect(b), a, b, "=="),
     notEqual: (a, b, m) => check(a != b, m, inspect(a) + " != " + inspect(b), a, b, "!="),
-    strictEqual: (a, b, m) => check(Object.is(a, b), m, "Expected values to be strictly equal:" + two(a, b), a, b, "strictEqual"),
-    notStrictEqual: (a, b, m) => check(!Object.is(a, b), m, 'Expected "actual" to be strictly unequal to: ' + inspect(b), a, b, "notStrictEqual"),
-    deepEqual: (a, b, m) => check(alike(a, b, false), m, "Expected values to be loosely deep-equal:" + two(a, b), a, b, "deepEqual"),
-    deepStrictEqual: (a, b, m) => check(alike(a, b, true), m, "Expected values to be strictly deep-equal:" + two(a, b), a, b, "deepStrictEqual"),
-    notDeepStrictEqual: (a, b, m) => check(!alike(a, b, true), m, 'Expected "actual" not to be strictly deep-equal to: ' + inspect(b), a, b, "notDeepStrictEqual"),
+    strictEqual: (a, b, m) => unequal(Object.is(a, b), m, "Expected values to be strictly equal:", a, b, "strictEqual"),
+    notStrictEqual: (a, b, m) => check(!Object.is(a, b), m, 'Expected "actual" ' + (isObject(b) ? 'not to be reference-equal to "expected":' : "to be strictly unequal to:") + one(b), a, b, "notStrictEqual"),
+    deepEqual: (a, b, m) => check(alike(a, b, false), m, "Expected values to be loosely deep-equal:\n\n" + tall(a) + "\n\nshould loosely deep-equal\n\n" + tall(b), a, b, "deepEqual"),
+    notDeepEqual: (a, b, m) => check(!alike(a, b, false), m, 'Expected "actual" not to be loosely deep-equal to:' + one(b), a, b, "notDeepEqual"),
+    deepStrictEqual: (a, b, m) => unequal(alike(a, b, true), m, "Expected values to be strictly deep-equal:", a, b, "deepStrictEqual"),
+    notDeepStrictEqual: (a, b, m) => check(!alike(a, b, true), m, 'Expected "actual" not to be strictly deep-equal to:' + one(b), a, b, "notDeepStrictEqual"),
     match: (text, re, m) => check(typeof text === "string" && re.test(text), m, "The input did not match the regular expression " + re + ". Input:\n\n" + inspect(text) + "\n", text, re, "match"),
-    fail: (m = "Failed") => check(false, m),
+    doesNotMatch: (text, re, m) => check(typeof text !== "string" || !re.test(text), m, "The input was expected to not match the regular expression " + re + ". Input:\n\n" + inspect(text) + "\n", text, re, "doesNotMatch"),
+    fail: (m = "Failed") => check(false, m, "", undefined, undefined, "fail"),
     throws(fn, wanted, m) {
       let error;
       let threw = false;
@@ -638,10 +692,23 @@ function makeAssert() {
         error = e;
         threw = true;
       }
-      check(threw, typeof wanted === "string" ? wanted : m, "Missing expected exception.", undefined, wanted, "throws");
-      check(matches(error, wanted), m, "The error is not the expected one:\n\n" + inspect(error) + "\n", error, wanted, "throws");
+      if (!threw) missing("exception", wanted, m);
+      check(matches(error, wanted), m, notTheOne(error, wanted), error, wanted, "throws");
     },
-    doesNotThrow: (fn) => void fn(),
+    doesNotThrow(fn, wanted, m) {
+      try {
+        fn();
+      } catch (e) {
+        unwanted("exception", e, typeof wanted === "string" ? wanted : m);
+      }
+    },
+    async doesNotReject(what, wanted, m) {
+      try {
+        await (typeof what === "function" ? what() : what);
+      } catch (e) {
+        unwanted("rejection", e, typeof wanted === "string" ? wanted : m);
+      }
+    },
     async rejects(what, wanted, m) {
       let error;
       let threw = false;
@@ -651,11 +718,11 @@ function makeAssert() {
         error = e;
         threw = true;
       }
-      check(threw, typeof wanted === "string" ? wanted : m, "Missing expected rejection.", undefined, wanted, "rejects");
-      check(matches(error, wanted), m, "The error is not the expected one:\n\n" + inspect(error) + "\n", error, wanted, "throws");
+      if (!threw) missing("rejection", wanted, m);
+      check(matches(error, wanted), m, notTheOne(error, wanted), error, wanted, "throws");
     },
   });
-  assert.strict = Object.assign((...a) => assert(...a), assert, { equal: assert.strictEqual, notEqual: assert.notStrictEqual, deepEqual: assert.deepStrictEqual });
+  assert.strict = Object.assign((...a) => assert(...a), assert, { equal: assert.strictEqual, notEqual: assert.notStrictEqual, deepEqual: assert.deepStrictEqual, notDeepEqual: assert.notDeepStrictEqual });
   assert.strict.strict = assert.strict;
   return assert;
 }

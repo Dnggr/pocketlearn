@@ -42,6 +42,14 @@ const programs = {
   "errors": "class NotFoundError extends Error{} class E2 extends Error{constructor(m){super(m);this.name='E2'}} class V extends Error{constructor(m){super(m);this.name='ValError';this.field='age'}} for(const e of [new NotFoundError('gone'),new E2('m'),new V('bad'),new Error(''),Object.assign(new TypeError('c'),{code:'X'}),new Error('a\\nb')]){const s=require('util').inspect({e}).split('\\n').filter(l=>!/^ +at /.test(l)).join('|').replace(/ at .*?[)0-9](?= \\{)/g,''); console.log(s)} try{null.x}catch(e){console.log(e.name, e.message, `${e}`)}",
   "a table of some columns": "console.table([{a:1,b:2},{a:3,b:4}],['b'])",
   "exit handlers": "process.on('exit',c=>console.log('exit',c)); console.log('a')",
+  "what assert says": `const a = require('assert/strict'); const loose = require('assert');
+    const say = (f) => { try { f(); console.log('fine'); } catch (e) { console.log(e.message, e.code, e.operator); } };
+    const values = [[1], [2], [1, 2], [], {}, { a: 1 }, { b: 2, a: 1 }, { a: { b: [1, 3] } }, ['x', 'z'], 'a', 1, null, undefined, [1, 5, 7, 9], [1, 3, 5, 7], new Map([['a', 1]]), new Set([2]), 'a long text, over the limit'];
+    for (const x of values) for (const y of values) for (const how of ['equal', 'deepEqual', 'notEqual', 'notDeepEqual']) for (const m of [undefined, 'own']) say(() => a[how](x, y, m));
+    const none = () => {}; const bad = () => { throw new Error('x y'); };
+    for (const more of [[], ['own'], [TypeError], [TypeError, 'own'], [/z/], [/z/, 'own']]) { say(() => a.throws(none, ...more)); say(() => a.throws(bad, ...more)); say(() => a.doesNotThrow(bad, ...more.slice(0, 1).filter((x) => x === 'own'))); }
+    say(() => a.doesNotMatch('abc', /b/)); say(() => a.match('abc', /x/)); say(() => a.fail()); say(() => a.fail('no')); say(() => loose.equal(1, 2)); say(() => loose.equal(1, '1')); say(() => a.equal(1, 2, new Error('own')));
+    (async () => { for (const f of [() => a.rejects(async () => 1), () => a.rejects(async () => 1, Error, 'own'), () => a.doesNotReject(async () => bad()), () => a.doesNotReject(async () => 1)]) try { await f(); console.log('fine'); } catch (e) { console.log(e.message); } })();`,
   "assert": "const assert=require('assert'); assert(1); assert.strictEqual(1,1); assert.deepStrictEqual({a:[1,{b:2}]},{a:[1,{b:2}]}); for(const f of [()=>assert.strictEqual(1,2),()=>assert.deepStrictEqual([1],[2]),()=>assert.equal(1,'1'),()=>assert.throws(()=>{}),()=>assert.throws(()=>{throw new TypeError('x')},RangeError),()=>assert.throws(()=>{throw new TypeError('x')},TypeError),()=>assert.throws(()=>{throw new TypeError('x')},/x/),()=>assert.throws(()=>{throw new TypeError('x')},{message:'x'}),()=>assert(0,'zero')]) try{f();console.log('fine')}catch(e){console.log(e.name,e.code)}; console.log(require('util').isDeepStrictEqual({a:1},{a:'1'}))",
   "count": "console.count(); console.count('x'); console.count(); console.countReset(); console.count()",
 };
