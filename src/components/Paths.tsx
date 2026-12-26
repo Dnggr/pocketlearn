@@ -27,7 +27,7 @@ export const PATHS: Path[] = [
     id: "data",
     goal: "I want to work with data",
     why: "SQL asks questions of a database; Python cleans, counts and reports. Together they are the everyday tools of a data job.",
-    courses: ["python", "sql", "thinking", "sql-2", "python-2"],
+    courses: ["python", "sql", "thinking", "python-2", "data-python", "sql-2"],
   },
   {
     id: "server",
@@ -41,7 +41,7 @@ export const PATHS: Path[] = [
     goal: "I want to know how computers really work",
     why: "C shows you memory, pointers and compiling; C++ builds classes and a big standard library on top. Start with Python if you have never coded.",
     courses: ["c", "c-2", "cpp", "cpp-2"],
-    extra: ["thinking"],
+    extra: ["computers", "thinking"],
   },
   {
     id: "linux",
@@ -84,14 +84,14 @@ export function Paths() {
                   <li key={c.slug}>
                     <Link
                       href={`/learn/${c.slug}`}
-                      className={`flex items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 hover:border-ink ${isNext ? "border-pair-blue" : "border-line"}`}
+                      className={`flex flex-wrap items-center gap-x-3 rounded-lg border-[1.5px] px-3 py-2 hover:border-ink ${isNext ? "border-pair-blue" : "border-line"}`}
                     >
                       <span className="w-5 flex-none text-right font-mono text-muted">{i + 1}</span>
                       <span className="flex w-14 flex-none">
                         <Badge course={c} />
                       </span>
-                      <span className="min-w-0 flex-1 font-display text-xl">{c.title}</span>
-                      <span className="text-right font-mono text-sm whitespace-nowrap">
+                      <span className="min-w-32 flex-1 font-display text-xl">{c.title}</span>
+                      <span className="ml-auto text-right font-mono text-sm whitespace-nowrap">
                         {finished ? (
                           <span className="text-pair-green">done ✓</span>
                         ) : isNext ? (
@@ -112,11 +112,11 @@ export function Paths() {
               .filter((c) => c !== undefined)
               .map((c) => (
                 <p key={c.slug} className="mt-3 text-base">
-                  Also worth it, once you know a little Python:{" "}
+                  Also worth it{c.lang === "python" && !p.courses.includes("python") ? ", once you know a little Python" : ""}:{" "}
                   <Link className="font-bold underline" href={`/learn/${c.slug}`}>
                     {c.title}
                   </Link>{" "}
-                  ({doneIn(c.slug)}/{c.lessons.length}). Its examples are in Python; the planning, debugging and testing work in every language.
+                  ({doneIn(c.slug)}/{c.lessons.length}).{c.slug === "thinking" && !p.courses.includes("python") && " Its examples are in Python; the planning, debugging and testing work in every language."}
                 </p>
               ))}
             {!next && <p className="mt-3 font-bold text-pair-green">You finished this path. Try the interview practice in each course, or pick another path.</p>}

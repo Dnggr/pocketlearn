@@ -18,6 +18,8 @@ import { gitInterview } from "./git";
 import { algorithmsInterview } from "./algorithms";
 import { webApisInterview } from "./webapis";
 import { safeCodeInterview } from "./safecode";
+import { computersInterview } from "./computers";
+import { dataPythonInterview } from "./data";
 
 const all: Record<string, InterviewQuestion[]> = {
   python: pythonInterview,
@@ -39,6 +41,8 @@ const all: Record<string, InterviewQuestion[]> = {
   "html-2": html2Interview,
   "web-apis": webApisInterview,
   "safe-code": safeCodeInterview,
+  "data-python": dataPythonInterview,
+  computers: computersInterview,
 };
 
 export const interviewFor = (course: string) => all[course] ?? [];

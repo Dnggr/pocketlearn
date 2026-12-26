@@ -18,10 +18,12 @@ import { git } from "./courses/git";
 import { algorithms } from "./courses/algorithms";
 import { webApis } from "./courses/webapis";
 import { safeCode } from "./courses/safecode";
+import { computers } from "./courses/computers";
+import { dataPython } from "./courses/data";
 
 // Each Part 2 course follows its first course.
 // A course with no lessons yet is left out, so a half-written one never reaches the site.
-export const courses: Course[] = [python, thinking, python2, algorithms, javascript, javascript2, c, c2, cpp, cpp2, sql, sql2, shell, shell2, git, html, html2, webApis, safeCode].filter((c) => c.lessons.length > 0);
+export const courses: Course[] = [python, thinking, python2, algorithms, javascript, javascript2, c, c2, cpp, cpp2, sql, sql2, shell, shell2, git, html, html2, webApis, safeCode, dataPython, computers].filter((c) => c.lessons.length > 0);
 
 export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
 
