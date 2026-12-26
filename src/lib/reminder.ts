@@ -9,15 +9,14 @@ const TAG = "streak-reminder";
 
 export function saveReminderState(days: string[]) {
   if (!("caches" in window)) return;
-  caches
-    .open(CACHE)
-    .then(async (c) => {
-      // Keep the day the last reminder went out (public/sw.js), so opening the site does not bring a second one.
-      const saved = await c.match("/__reminder");
-      const reminded: unknown = saved && (await saved.json().catch(() => ({}))).reminded;
-      await c.put("/__reminder", new Response(JSON.stringify({ days: days.slice(-60), reminded })));
-    })
-    .catch(() => {});
+  // Asking for `caches` itself can fail where storage is blocked: inside the function, so it is caught.
+  (async () => {
+    const c = await caches.open(CACHE);
+    // Keep the day the last reminder went out (public/sw.js), so opening the site does not bring a second one.
+    const saved = await c.match("/__reminder");
+    const reminded: unknown = saved && (await saved.json().catch(() => ({}))).reminded;
+    await c.put("/__reminder", new Response(JSON.stringify({ days: days.slice(-60), reminded })));
+  })().catch(() => {});
 }
 
 type Registration = ServiceWorkerRegistration & { periodicSync?: { register(tag: string, o: { minInterval: number }): Promise<void>; unregister(tag: string): Promise<void> } };

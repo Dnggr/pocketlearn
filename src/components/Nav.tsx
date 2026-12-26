@@ -41,13 +41,14 @@ export function Nav() {
   return (
     <>
       <ClassSync />
-      <header className="site-header top-0 z-20 border-b-2 border-ink bg-surface sm:sticky">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 sm:px-5 sm:py-2.5">
+      <header className="site-header top-0 z-20 border-b-2 border-ink bg-surface lg:sticky">
+        {/* On a tablet, or a phone held sideways, the links do not fit next to the rest: they get a row of their own. */}
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:gap-x-3 sm:px-5 lg:py-2.5">
           <Link href="/" className="mr-auto flex items-center gap-2 font-display text-xl font-bold whitespace-nowrap">
             <Logo />
-            <span className="max-[359px]:sr-only">PocketLearn</span>
+            <span className={`${days.current}${due}`.length > 3 ? "max-[399px]:sr-only" : "max-[359px]:sr-only"}>PocketLearn</span>
           </Link>
-          <nav className="hidden items-center gap-1 text-base font-bold whitespace-nowrap sm:flex">
+          <nav className="order-last -ml-3 hidden w-full items-center gap-1 text-base font-bold whitespace-nowrap sm:flex lg:order-none lg:ml-0 lg:w-auto">
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -62,7 +63,7 @@ export function Nav() {
           {days.current > 0 && (
             <Link
               href="/progress"
-              className={`flex items-center gap-1 font-mono text-base font-bold ${days.doneToday ? "text-pair-orange" : "text-muted"}`}
+              className={`flex items-center gap-1 font-mono text-base font-bold whitespace-nowrap ${days.doneToday ? "text-pair-orange" : "text-muted"}`}
               title={days.doneToday ? `${days.current}-day streak` : `${days.current}-day streak: learn something today to keep it`}
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
@@ -75,7 +76,7 @@ export function Nav() {
           {due > 0 && (
             <Link
               href="/review"
-              className="flex items-center gap-1 font-mono text-base font-bold text-pair-blue"
+              className="flex items-center gap-1 font-mono text-base font-bold whitespace-nowrap text-pair-blue"
               title={`${due} ${due === 1 ? "question" : "questions"} to review`}
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -111,7 +112,7 @@ export function Nav() {
               </button>
             ))}
           </div>
-          <AccountButton />
+          <AccountButton short={days.current > 0 && due > 0} />
         </div>
         <div className="h-1.5 bg-panel" role="img" aria-label={`${done} of ${lessonIds.length} lessons done`}>
           <div className="h-full bg-pair-green transition-[width] duration-700" style={{ width: `${lessonIds.length ? (done / lessonIds.length) * 100 : 0}%` }} />

@@ -144,6 +144,26 @@ test("the course search works without signal once it was used, and holds no lab 
   await expect(page.getByRole("heading", { name: /^Pocket Labs \(/ })).toBeVisible();
 });
 
+for (const count of [1, 12, 120]) test(`the top bar fits every screen, with ${count} streak days and ${count} questions to review`, async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate((count) => {
+    const ago = (n: number) => new Date(Date.now() - n * 86_400_000);
+    const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const each = Array.from({ length: count }, (_, i) => i);
+    const review = each.map((i) => ({ key: `python~quiz~a${i}`, box: 1, seen: ago(5).getTime() }));
+    localStorage.setItem("pocketlearn-progress", JSON.stringify({ done: ["python/variables"], quiz: {}, days: each.map((i) => day(ago(i))), review }));
+  }, count);
+  for (const width of [280, 320, 360, 393, 412, 430, 479, 480, 640, 768, 1023, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/path");
+    await expect(page.locator("header a[href='/review']")).toBeVisible();
+    const box = await page.locator("header").evaluate((h) => ({ over: h.scrollWidth - h.clientWidth, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, high: h.getBoundingClientRect().height }));
+    expect(box.over, `${width} px: header`).toBeLessThanOrEqual(0);
+    expect(box.page, `${width} px: page`).toBeLessThanOrEqual(0);
+    expect(box.high, `${width} px: height`).toBeLessThan(width >= 640 && width < 1024 ? 110 : 70); // one row, or two on a tablet
+  }
+});
+
 test("progress can be saved to a file and brought back", async ({ page }) => {
   await page.goto("/labs/py-greeting?result=pass");
   await expect(page.getByText("Solved in PocketCode")).toBeVisible();

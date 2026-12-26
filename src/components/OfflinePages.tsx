@@ -14,16 +14,15 @@ export function OfflinePages() {
   }, []);
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("caches" in window) || !navigator.onLine) return;
-    caches
-      .open("pocketlearn-pages")
-      .then(async (c) => {
-        const page = await fetch(path);
-        if (!page.ok) return; // a page that does not exist is not worth keeping
-        await c.put(path, page); // saving a page again moves it to the end, as the newest
-        const keys = await c.keys();
-        await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PAGES)).map((k) => c.delete(k)));
-      })
-      .catch(() => {});
+    // Asking for `caches` itself can fail where storage is blocked: inside the function, so it is caught.
+    (async () => {
+      const c = await caches.open("pocketlearn-pages");
+      const page = await fetch(path);
+      if (!page.ok) return; // a page that does not exist is not worth keeping
+      await c.put(path, page); // saving a page again moves it to the end, as the newest
+      const keys = await c.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PAGES)).map((k) => c.delete(k)));
+    })().catch(() => {});
   }, [path]);
   return null;
 }

@@ -23,7 +23,9 @@ export function SignInButton({ label = "Sign in with Google", className = "" }: 
 }
 
 // Top bar: a sign-in button, or the signed-in person's picture linking to their progress.
-export function AccountButton() {
+// `short`: the bar is full, so a phone shows the picture without the words.
+export function AccountButton({ short = false }: { short?: boolean }) {
+  const words = short ? "max-[479px]:sr-only" : "max-[399px]:sr-only";
   const account = useAccount();
   if (account.state === "off") return null;
   if (account.state === "loading") return <span className="h-8 w-8 animate-pulse rounded-full bg-panel" aria-hidden />;
@@ -32,7 +34,7 @@ export function AccountButton() {
       <>
         <button className="flex cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] border-ink px-2 py-1 text-base font-bold whitespace-nowrap hover:bg-surface" onClick={() => signIn()}>
           <GoogleMark />
-          <span className="max-[399px]:sr-only">Sign in</span>
+          <span className={words}>Sign in</span>
         </button>
         {account.error && (
           <p role="alert" className="pop fixed inset-x-4 bottom-20 z-40 mx-auto sm:bottom-4 max-w-md rounded-md bg-ink px-4 py-3 text-on-ink">
@@ -49,7 +51,7 @@ export function AccountButton() {
       ) : (
         <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-on-ink">{account.name[0]}</span>
       )}
-      <span className="max-w-[8rem] truncate max-[399px]:sr-only">{account.name.split(" ")[0]}</span>
+      <span className={`max-w-[8rem] truncate ${words}`}>{account.name.split(" ")[0]}</span>
     </Link>
   );
 }

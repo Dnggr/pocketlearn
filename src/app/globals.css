@@ -147,7 +147,8 @@ kbd,
 @layer components {
   .btn {
     display: inline-block;
-    white-space: nowrap;
+    max-width: 100%;
+    text-align: center;
     border-radius: 0.375rem;
     border: 1.5px solid var(--color-pair-blue);
     background: var(--color-pair-blue);

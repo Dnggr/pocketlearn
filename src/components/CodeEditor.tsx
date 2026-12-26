@@ -131,6 +131,7 @@ export function CodeEditor({ ref, id, lang, value, onChange, onRun, readOnly = f
         lang={lang}
         disabled={readOnly}
         onKey={(what) => {
+          if (readOnly) return;
           box.current?.focus();
           if (what === "in" || what === "out") shiftLines(what === "out");
           else insert(what);
@@ -153,7 +154,7 @@ function SymbolKeys({ lang, disabled, onKey }: { lang: RunLang; disabled: boolea
           tabIndex={-1}
           aria-label={k === "in" ? "Indent" : k === "out" ? "Unindent" : undefined}
           className="h-10 min-w-10 flex-none cursor-pointer rounded border border-white/15 px-2 font-mono text-base hover:bg-white/10"
-          disabled={disabled}
+          aria-disabled={disabled} // not `disabled`: a row that scrolls needs something in it that can take the focus
           // The text box keeps the focus, so the phone's keyboard stays open.
           onPointerDown={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
