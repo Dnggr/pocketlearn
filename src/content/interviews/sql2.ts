@@ -563,4 +563,60 @@ export const sql2Interview: InterviewQuestion[] = [
     trap: "Reading REPLACE as *replace the value*. It replaces the whole row.",
     followUp: { q: "When is `INSERT OR REPLACE` fine?", answer: "When I always give every column, and no other table points to the row. A simple table of settings with a name and a value is an example." },
   },
+  {
+    id: "union-or-union-all",
+    level: 2,
+    lesson: "set-operations",
+    q: "The total for the week is too low. The query runs without an error. What is wrong?",
+    code: {
+      code: "SELECT SUM(pesos) FROM (\n  SELECT day, pesos FROM shop_a\n  UNION\n  SELECT day, pesos FROM shop_b\n);",
+      lang: "sql",
+    },
+    listen: [
+      "UNION drops rows that are the same",
+      "Two shops with the same amount on the same day become one row",
+      "UNION ALL keeps every row",
+      "It is also faster, because nothing has to be compared",
+    ],
+    answer: [
+      "It is the word UNION. It drops doubles, and it compares whole rows. If both shops took 500 pesos on Monday, those two rows look exactly the same, and only one of them is left. So 500 pesos are missing.",
+      "With **UNION ALL** every row stays:",
+      {
+        code: "SELECT SUM(pesos) FROM (\n  SELECT day, pesos FROM shop_a\n  UNION ALL\n  SELECT day, pesos FROM shop_b\n);",
+        lang: "sql",
+      },
+      "I use UNION ALL by default, because it is also faster: the database does not have to look for doubles. I write UNION only when I want them gone, for example for a list of names from two clubs.",
+    ],
+    trap: "Looking for the mistake in the data. The rows are all there. It is the query that throws some of them away, and it does so only in weeks when two amounts happen to be equal.",
+    followUp: {
+      q: "How would you find the days that are in shop_a but not in shop_b?",
+      answer: "With `SELECT day FROM shop_a EXCEPT SELECT day FROM shop_b`. A LEFT JOIN with `WHERE shop_b.day IS NULL` works as well, and is the better choice when I want to show more columns of shop_a.",
+    },
+  },
+  {
+    id: "tree-in-a-table",
+    level: 3,
+    lesson: "recursive-cte",
+    q: "Comments on a page can have replies, and those can have replies too, as deep as people like. How do you store that, and how do you read one whole thread?",
+    listen: [
+      "One table, with a `parent_id` that refers to the same table",
+      "WITH RECURSIVE: a start row, and a step that joins the children",
+      "It ends when a step finds no more children",
+      "A limit for the depth, against rings and very long threads",
+    ],
+    answer: [
+      "In one table. Each comment has an id and a `parent_id`, the id of the comment that it answers. A comment at the top has NULL there. That works for any depth.",
+      "To read a thread I use a recursive CTE. It starts with the first comment, and the step finds the replies to whatever was found last:",
+      {
+        code: "WITH RECURSIVE thread AS (\n  SELECT id, text, 0 AS depth\n  FROM comments WHERE id = 7\n  UNION ALL\n  SELECT c.id, c.text, thread.depth + 1\n  FROM thread\n  JOIN comments AS c ON c.parent_id = thread.id\n  WHERE thread.depth < 50\n)\nSELECT depth, text FROM thread;",
+        lang: "sql",
+      },
+      "It stops when the last replies have no replies themselves. The limit on the depth is there in case the data has a ring in it. I would also put an index on parent_id, because every step searches by that column.",
+    ],
+    trap: "Loading the replies in a loop from the program, with one query for each comment. For a thread with 500 comments that is 500 trips to the database, where one query is enough.",
+    followUp: {
+      q: "How do you put each reply right below the comment that it answers?",
+      answer: "I carry a path along, for example `thread.path || '/' || c.id`, and sort by it. The ids need leading zeros for that, as in 0007, because the path is sorted as text.",
+    },
+  },
 ];

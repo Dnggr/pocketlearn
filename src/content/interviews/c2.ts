@@ -392,4 +392,61 @@ export const c2Interview: InterviewQuestion[] = [
       answer: "The base. 10 is for ordinary numbers and 16 reads hex. With 0, strtol looks at the text itself: `0x1F` is read as hex, and `010` as octal, which surprises people.",
     },
   },
+  {
+    id: "grow-an-array",
+    level: 2,
+    lesson: "dynamic-arrays",
+    q: "A program reads numbers until the input ends and has to keep them all. How do you store them in C?",
+    listen: [
+      "malloc a small block, keep a size and a capacity",
+      "When it is full, realloc to twice the capacity",
+      "Store the answer of realloc in a second pointer, and check for NULL",
+      "One free at the end",
+    ],
+    answer: [
+      "In an array that grows. I keep three things together: the pointer, the **size**, which is how many boxes are used, and the **capacity**, which is how many there are. When the two are equal and one more number comes, I double the capacity:",
+      {
+        code: "if (size == capacity) {\n    int *bigger = realloc(nums, 2 * capacity * sizeof(int));\n    if (bigger == NULL) {\n        free(nums);\n        return 1;\n    }\n    nums = bigger;\n    capacity *= 2;\n}\nnums[size] = n;\nsize++;",
+        lang: "c",
+      },
+      "The second pointer is important. If realloc fails, it gives NULL, but the old block is still mine and has to be freed. I double and do not add one box at a time, because every realloc may copy the whole array.",
+      "A linked list would work too. But an array is simpler, uses less memory for each number, and I can jump to any item.",
+    ],
+    trap: "Writing `nums = realloc(nums, ...)`. It works in every test, and when the memory does run out, the old block is lost and the program crashes on the NULL.",
+    followUp: {
+      q: "Somebody kept a pointer to the first item from before the array grew. Is it still good?",
+      answer: "No, I must not count on it. realloc may have moved the array and freed the old block. I keep indexes and not pointers as long as the array can still grow.",
+    },
+  },
+  {
+    id: "works-on-my-machine",
+    level: 3,
+    lesson: "undefined-behaviour",
+    q: "This function is meant to say whether adding 1 would overflow. It works in a test build and not in the release. Why?",
+    code: {
+      code: "int is_full(int x) {\n    return x + 1 < x;\n}",
+      lang: "c",
+    },
+    listen: [
+      "Overflow of a signed int is undefined behaviour",
+      "The compiler may assume that it never happens, so the test is always false",
+      "With `-O2` the check is thrown away",
+      "Compare with INT_MAX before the sum; find such bugs with `-fsanitize=undefined`",
+    ],
+    answer: [
+      "The check does the very thing that it wants to prevent. When x is the biggest int, `x + 1` overflows, and for a signed int that is **undefined behaviour**.",
+      "In a build without optimization the number may really jump to the lowest int, and then the comparison happens to be true. That is what clang does. With `-O2` the compiler reasons like this: an overflow never happens in a correct program, so `x + 1 < x` is always false. It puts `return 0;` there.",
+      "The right check asks **before** the sum:",
+      {
+        code: "#include <limits.h>\n\nint is_full(int x) {\n    return x == INT_MAX;\n}",
+        lang: "c",
+      },
+      "To find such places I build with `-fsanitize=undefined` and run my tests. It then prints the line with *signed integer overflow*.",
+    ],
+    trap: "Calling it a bug in the compiler. The compiler keeps to the rules of C. It is the program that breaks them.",
+    followUp: {
+      q: "Would it work with `unsigned`?",
+      answer: "Yes. An unsigned number starts again at 0 after the biggest one, and C promises that. So `x + 1 < x` is true exactly when x is UINT_MAX.",
+    },
+  },
 ];

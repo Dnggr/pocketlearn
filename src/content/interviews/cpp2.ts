@@ -448,4 +448,60 @@ export const cpp2Interview: InterviewQuestion[] = [
       answer: "As `const std::vector<int>&`. A parameter by value would really be copied, unless the caller moves something into it.",
     },
   },
+  {
+    id: "copy-or-reference-capture",
+    level: 2,
+    lesson: "lambdas",
+    q: "What does this print, and what is the difference between the two captures?",
+    code: {
+      code: 'int rate = 2;\nauto a = [rate](int n) { return n * rate; };\nauto b = [&rate](int n) { return n * rate; };\nrate = 10;\nstd::cout << a(3) << " " << b(3) << "\\n";',
+      lang: "cpp",
+    },
+    listen: [
+      "It prints `6 30`",
+      "`[rate]` copies the value when the lambda is made",
+      "`[&rate]` uses the variable each time the lambda runs",
+      "A reference is dangerous when the lambda lives longer than the variable",
+    ],
+    answer: [
+      "It prints `6 30`. Lambda a copied rate when it was made, and at that moment it was 2. Lambda b holds a reference, so it sees the 10.",
+      "I choose by asking how long the lambda lives. If I hand it to std::sort or count_if and it is used right away, a reference is fine, and I need one if it should change something outside. If the lambda is stored or returned, I capture by copy. Otherwise it could refer to a local variable that is gone by then, and that is undefined behaviour.",
+      {
+        code: "std::function<int()> make_counter() {\n    int count = 0;\n    // [&count] would refer to a dead variable\n    return [count]() mutable { return ++count; };\n}",
+        lang: "cpp",
+      },
+      "Here `mutable` is needed, because a captured copy is read-only by default.",
+    ],
+    trap: "Writing `[&]` everywhere because it always compiles. It hides what the lambda uses, and it breaks as soon as the lambda is kept for later.",
+    followUp: {
+      q: "Why is the return type std::function and not auto?",
+      answer: "auto would work here too, and it is even a little faster. std::function is needed when different lambdas have to fit in the same place, such as a map of commands or a member of a class.",
+    },
+  },
+  {
+    id: "optional-or-minus-one",
+    level: 2,
+    lesson: "optional-pairs",
+    q: "`int find_age(const std::string& name)` returns -1 when the name is not in the list. What would you improve?",
+    listen: [
+      "-1 looks like a normal int, and the caller can forget to check",
+      "`std::optional<int>` says in the type that there may be no answer",
+      "Use `if (age)`, `*age` or `value_or`",
+      "An exception when a missing name is a real failure",
+    ],
+    answer: [
+      "The -1 is a secret between the function and the caller. If the caller forgets it, a person of -1 years goes into the average, and nothing complains. I would return a **std::optional<int>**:",
+      {
+        code: "std::optional<int> find_age(const std::map<std::string, int>& ages, const std::string& name) {\n    auto it = ages.find(name);\n    if (it == ages.end()) {\n        return std::nullopt;\n    }\n    return it->second;\n}",
+        lang: "cpp",
+      },
+      'Now the type itself says that there may be no age. The caller writes `if (auto age = find_age(ages, "Ana"))` and uses `*age` inside, or takes `value_or(0)` if a default makes sense.',
+      "If the name **must** be there, and the program cannot go on without it, I would throw an exception. An optional is for a missing answer that is quite normal.",
+    ],
+    trap: "Using the star without a check, because the name was there in the test. On an empty optional that is undefined behaviour. `value()` at least throws.",
+    followUp: {
+      q: "And if the function should give back the age and the city?",
+      answer: "Then I return a small struct with both, or an optional of that struct. A pair works too, but `person.city` is easier to read than `result.second`. The caller can take it apart with `auto [age, city] = person;`.",
+    },
+  },
 ];

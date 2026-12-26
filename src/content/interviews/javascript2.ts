@@ -362,4 +362,60 @@ export const javascript2Interview: InterviewQuestion[] = [
     trap: "Calling the variable `_balance` on a normal object. The underscore is only a polite request: any code can still change it.",
     followUp: { q: "How do two accounts keep their money apart?", answer: "Each call of `makeAccount` runs the body again and makes a new `balance`. The functions of one account only know their own." },
   },
+  {
+    id: "generator-or-array",
+    level: 2,
+    lesson: "iterators-generators",
+    q: "What is a generator function, and when would you use one and not simply return an array?",
+    listen: [
+      "`function*` with `yield`: hands out one value and pauses",
+      "Nothing runs until a value is asked for",
+      "Good for endless or very long rows, and for stopping early",
+      "A generator object can be used only once",
+    ],
+    answer: [
+      "A generator is a function that can pause. Each `yield` hands out one value, and the function waits there until somebody asks for the next one, with `next()` or a `for...of` loop:",
+      {
+        code: "function* ids() {\n  let n = 1;\n  while (true) yield n++;\n}\n\nfor (const id of ids()) {\n  if (id > 3) break;\n  console.log(id);\n}",
+        lang: "javascript",
+      },
+      "That prints 1, 2, 3, although the generator itself has no end. An array could not do that.",
+      "I return an array when there are few values and the caller needs all of them: an array has a length, and you can go through it twice. I use a generator when the row is endless or too big for the memory, or when the caller will often stop early, so that work would be wasted.",
+    ],
+    trap: "Saying that a generator is faster. Asking for each value costs a little extra. What it saves is memory, and the work for values that nobody needs.",
+    followUp: {
+      q: "How do you make an object of your own work in a for...of loop?",
+      answer: "I give its class a method called `[Symbol.iterator]`. The easiest way is a generator method, `*[Symbol.iterator]() { ... }`, that yields the items. The three dots work on the object then, too.",
+    },
+  },
+  {
+    id: "what-to-test",
+    level: 2,
+    lesson: "modules-testing",
+    q: "You get this function to test. Which tests do you write, and what do you find?",
+    code: {
+      code: "function average(list) {\n  let sum = 0;\n  for (const n of list) sum += n;\n  return sum / list.length;\n}",
+      lang: "javascript",
+    },
+    listen: [
+      "A normal case with an answer worked out by hand",
+      "Edges: one item, an empty list",
+      "The empty list gives NaN, so ask what it should give",
+      "The test stays in the project after the bug is mended",
+    ],
+    answer: [
+      "First one normal case with an answer I know: 4 and 6 give 5. Then the edges. One number gives that number back. A list with negative numbers is worth a line too. And then the empty list:",
+      {
+        code: 'const assert = require("node:assert/strict");\n\nassert.equal(average([4, 6]), 5);\nassert.equal(average([7]), 7);\nassert.equal(average([-2, 2]), 0);\nassert.equal(average([]), 0);',
+        lang: "javascript",
+      },
+      "The last one fails: 0 divided by 0 is `NaN`. Before I change anything, I ask what the right answer is. It may be 0, or `null`, or an error. That is a question about the program, not about JavaScript. Then I write the answer down as a test and mend the function.",
+      "The tests stay. The next person who changes this function will know at once if something breaks.",
+    ],
+    trap: "Testing only the cases that you thought of when you wrote the function: `[1, 2, 3]`, `[4, 5, 6]`, `[7, 8, 9]`. Three tests, and all of them ask the same question.",
+    followUp: {
+      q: "Why not simply print the results and look at them?",
+      answer: "That works once. Tomorrow somebody changes the function and nobody looks again. A test compares by itself, every time, and says something only when the answer is wrong.",
+    },
+  },
 ];
