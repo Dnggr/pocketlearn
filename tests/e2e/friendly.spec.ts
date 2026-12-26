@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { python } from "../../src/content/courses/python";
 import { shell } from "../../src/content/courses/shell";
-import { answer, watchErrors } from "./helpers";
+import { QUIZ_LENGTH } from "../../src/lib/draw";
+import { answer, answerShown, watchErrors } from "./helpers";
 
 const editor = (page: Page) => page.getByRole("textbox", { name: /Your code/ });
 
@@ -141,20 +142,56 @@ test("the progress page opens with the browser's storage blocked", async ({ page
 });
 
 test("a quiz goes on where it was after the phone reloads the page", async ({ page }) => {
+  const all = Math.min(QUIZ_LENGTH, python.quiz.length);
+  const asked: string[] = [];
   await page.goto("/learn/python/quiz");
-  for (const n of [0, 1, 2]) {
-    await answer(page, python.quiz[n]);
-    if (n < 2) await page.getByRole("button", { name: "Next question" }).click();
+  for (const n of [1, 2, 3]) {
+    asked.push(await answerShown(page, `Question ${n} of ${all}`, python.quiz));
+    if (n < 3) await page.getByRole("button", { name: "Next question" }).click();
   }
   await page.reload();
-  await expect(page.getByText(`Question 4 of ${python.quiz.length}`)).toBeVisible();
-  for (let n = 3; n < python.quiz.length; n++) {
-    await answer(page, python.quiz[n]);
-    await page.getByRole("button", { name: n === python.quiz.length - 1 ? "See my score" : "Next question" }).click();
+  for (let n = 4; n <= all; n++) {
+    asked.push(await answerShown(page, `Question ${n} of ${all}`, python.quiz));
+    await page.getByRole("button", { name: n === all ? "See my score" : "Next question" }).click();
   }
-  await expect(page.getByText(`${python.quiz.length} of ${python.quiz.length}`)).toBeVisible(); // the first three still count
+  await expect(page.getByText(`${all} of ${all}`)).toBeVisible(); // the first three still count
+  expect(new Set(asked).size).toBe(all); // no question twice
+  // Again: the questions that were left out come first in line.
+  await page.getByRole("button", { name: /Take it again|Take the quiz again/ }).click();
+  const second: string[] = [];
+  for (let n = 1; n <= all; n++) {
+    second.push(await answerShown(page, `Question ${n} of ${all}`, python.quiz));
+    await page.getByRole("button", { name: n === all ? "See my score" : "Next question" }).click();
+  }
+  for (const q of python.quiz.map((x) => x.q).filter((x) => !asked.includes(x)).slice(0, all)) expect(second).toContain(q);
+});
+
+test("a mixed quiz asks about the lessons you finished, goes on after a reload and sends mistakes to the review page", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(() => localStorage.getItem("pocketlearn-progress") ?? localStorage.setItem("pocketlearn-progress", JSON.stringify({ done: ["python/loops", "shell/loops"], quiz: {}, days: [], reset: 0 })));
+  await page.goto("/quiz");
+  await expect(page.getByRole("checkbox", { name: "Python", exact: true })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "SQL", exact: true })).not.toBeChecked();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  const bank = [python, shell].flatMap((c) => c.lessons.find((l) => l.slug === "loops")!.practice!.quiz);
+  const all = Math.min(10, bank.length);
+  await answerShown(page, `Question 1 of ${all}`, bank);
   await page.reload();
-  await expect(page.getByText(`Question 1 of ${python.quiz.length}`)).toBeVisible();
+  for (let n = 2; n < all; n++) {
+    await answerShown(page, `Question ${n} of ${all}`, bank);
+    await page.getByRole("button", { name: "Next question" }).click();
+  }
+  await answerShown(page, `Question ${all} of ${all}`, bank, false);
+  await page.getByRole("button", { name: "See my score" }).click();
+  await expect(page.getByText(`${all - 1} of ${all}`)).toBeVisible();
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("pocketlearn-progress")!));
+  expect(kept.review).toHaveLength(1);
+  expect(kept.days).toHaveLength(1); // a quiz counts for the streak
+  await page.getByRole("button", { name: "Choose other courses" }).click();
+  await page.getByRole("button", { name: "Pick none" }).click();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(page.getByText("Pick at least one course.")).toBeVisible();
+  errors.check();
 });
 
 test("a Python program that crashes Python itself does not break the next run", async ({ page }) => {

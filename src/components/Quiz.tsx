@@ -1,36 +1,16 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Question } from "@/content/types";
+import { draw, keepAsked, QUIZ_LENGTH, readAsked } from "@/lib/draw";
 import { saveQuiz } from "@/lib/progress";
 import { reviewKey } from "@/lib/review";
 import { Burst } from "./Burst";
-import { QuestionCard } from "./QuestionCard";
+import { type Asked, fitting, keepRun, keptRun, QuizRun } from "./QuizRun";
 import { Review } from "./Review";
 
 const PASS = 70;
-
-// Answers so far, for this tab: a phone short of memory reloads the page when you switch apps, and
-// question 18 must not become question 1. Dropped when the quiz itself has changed since.
-const KEY = (slug: string) => `pocketlearn-quiz:${slug}`;
-const stamp = (questions: Question[]) => questions.map((q) => reviewKey("", "", q.q)).join();
-function keep(slug: string, questions: Question[], given: number[]) {
-  try {
-    if (given.length) sessionStorage.setItem(KEY(slug), JSON.stringify({ of: stamp(questions), given }));
-    else sessionStorage.removeItem(KEY(slug));
-  } catch {
-    // storage blocked: the quiz still works, it just starts over after a reload
-  }
-}
-function kept(slug: string, questions: Question[]): number[] {
-  try {
-    const { of, given } = JSON.parse(sessionStorage.getItem(KEY(slug)) ?? "null") ?? {};
-    const fits = of === stamp(questions) && Array.isArray(given) && given.length < questions.length && given.every((g, i) => Number.isInteger(g) && g >= 0 && g < questions[i].options.length);
-    return fits ? given : [];
-  } catch {
-    return [];
-  }
-}
+type Run = { asked: Asked[]; given: number[]; finished: boolean };
 
 export function Quiz({
   slug,
@@ -38,52 +18,46 @@ export function Quiz({
   interview,
 }: {
   slug: string;
-  questions: Question[];
+  questions: Question[]; // the whole bank; QUIZ_LENGTH of them are asked
   interview: boolean; // the course has interview questions to go on to
 }) {
-  const [index, setIndex] = useState(0);
-  const [given, setGiven] = useState<number[]>([]);
-  const score = questions.filter((q, i) => given[i] === q.answer).length;
-  const [answered, setAnswered] = useState(false);
+  const bank = useMemo(() => new Map(questions.map((question) => [reviewKey(slug, "quiz", question.q), question])), [slug, questions]);
+  const [run, setRun] = useState<Run | null>(null);
+
+  const start = (keys: string[], given: number[] = []) => setRun({ asked: keys.map((key) => ({ key, question: bank.get(key)! })), given, finished: false });
+  const begin = () => start(draw([...bank.keys()], QUIZ_LENGTH, readAsked()));
 
   useEffect(() => {
-    // After the first paint, so the page matches what the server sent.
+    // The draw is random and the answers so far are in this browser: neither exists on the server.
     const soon = requestAnimationFrame(() => {
-      const before = kept(slug, questions);
-      if (!before.length) return;
-      setGiven(before);
-      setIndex(before.length);
+      const before = keptRun(slug) as { keys?: unknown; given?: unknown } | null;
+      const keys = Array.isArray(before?.keys) && before.keys.length > 0 && before.keys.every((k) => bank.has(k)) ? (before.keys as string[]) : null;
+      const given = keys && fitting(keys.map((key) => ({ key, question: bank.get(key)! })), before!.given);
+      if (keys && given) start(keys, given);
+      else begin();
     });
     return () => cancelAnimationFrame(soon);
-  }, [slug, questions]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per course
+  }, [slug, bank]);
 
-  if (index === questions.length) {
-    const percent = Math.round((score / questions.length) * 100);
+  if (!run) return <p className="text-muted">Picking your questions...</p>;
+
+  const { asked, given, finished } = run;
+  const score = asked.filter(({ question }, i) => given[i] === question.answer).length;
+  const percent = Math.round((score / asked.length) * 100);
+
+  if (finished)
     return (
       <div role="status">
         <p className="pop relative inline-block font-display text-6xl font-bold">
-          {score} of {questions.length}
+          {score} of {asked.length}
           {percent >= PASS && <Burst />}
         </p>
-        <p className="mt-3">
-          {percent >= PASS
-            ? "You passed this course quiz."
-            : `You need ${PASS}% to pass. Read the corrections below and have another go.`}
-        </p>
-        <Review
-          missed={questions
-            .map((question, i) => ({ question, given: given[i] }))
-            .filter((m) => m.given !== m.question.answer)}
-        />
+        <p className="mt-3">{percent >= PASS ? "You passed this course quiz." : `You need ${PASS}% to pass. Read the corrections below and have another go.`}</p>
+        <Review missed={asked.map(({ question }, i) => ({ question, given: given[i] })).filter((m) => m.given !== m.question.answer)} />
         <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            className="btn btn-quiet"
-            onClick={() => {
-              setIndex(0);
-              setGiven([]);
-            }}
-          >
-            Take the quiz again
+          <button className="btn btn-quiet" onClick={begin}>
+            {bank.size > asked.length ? "Take it again, with other questions" : "Take the quiz again"}
           </button>
           {percent >= PASS && interview ? (
             <Link className="btn" href={`/learn/${slug}/interview`}>
@@ -97,47 +71,21 @@ export function Quiz({
         </div>
       </div>
     );
-  }
 
-  const last = index === questions.length - 1;
   return (
-    <div>
-      <p className="text-base text-muted">
-        Question {index + 1} of {questions.length}
-      </p>
-      <div className="mt-1 h-2 rounded-full bg-line" aria-hidden>
-        <div
-          className="h-2 rounded-full bg-ink transition-[width] duration-500"
-          style={{ width: `${(index / questions.length) * 100}%` }}
-        />
-      </div>
-      <div key={index} className="pop mt-4">
-        <QuestionCard
-          key={index}
-          question={questions[index]}
-          reviewKey={reviewKey(slug, "quiz", questions[index].q)}
-          onAnswer={(_, picked) => {
-            const now = [...given, picked];
-            setGiven(now);
-            keep(slug, questions, now.length < questions.length ? now : given);
-            setAnswered(true);
-          }}
-        />
-      </div>
-      <button
-        className="btn mt-5"
-        disabled={!answered}
-        onClick={() => {
-          if (last) {
-            saveQuiz(slug, Math.round((score / questions.length) * 100));
-            keep(slug, questions, []);
-          }
-          setIndex(index + 1);
-          setAnswered(false);
-        }}
-      >
-        {last ? "See my score" : "Next question"}
-      </button>
-    </div>
+    <QuizRun
+      asked={asked}
+      given={given}
+      onGiven={(now) => {
+        setRun({ ...run, given: now });
+        keepRun(slug, { keys: asked.map((a) => a.key), given: now });
+      }}
+      onDone={() => {
+        saveQuiz(slug, percent);
+        keepAsked(asked.map((a) => a.key));
+        keepRun(slug, null);
+        setRun({ ...run, finished: true });
+      }}
+    />
   );
 }

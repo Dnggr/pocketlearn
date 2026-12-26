@@ -122,6 +122,11 @@ export function saveQuiz(slug: string, percent: number) {
   record({ ...p, quiz: { ...p.quiz, [slug]: Math.max(percent, p.quiz[slug] ?? 0) } });
 }
 
+// A mixed quiz finished: nothing to tick or score, but a day on which something was learned.
+export function practised() {
+  record({ ...read() });
+}
+
 // Badges just earned, written down (src/lib/badges.ts). Not a streak day, and not announced.
 export function keepBadges(ids: string[]) {
   const p = read();

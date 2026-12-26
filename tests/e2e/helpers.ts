@@ -9,6 +9,20 @@ export async function answer(page: Page, question: Question, scope = page.locato
   await scope.getByRole("button", { name: right, exact: true }).first().click();
 }
 
+// A quiz picks its questions at random: waits for the counter ("Question 3 of 20"), finds which
+// question is on the page and answers it, right or wrong. Gives the question's text.
+export async function answerShown(page: Page, counter: string, bank: Question[], right = true) {
+  await expect(page.getByText(counter, { exact: true })).toBeVisible();
+  const options = await page.locator("main .grid > button").allInnerTexts();
+  const key = (texts: string[]) => texts.map((t) => plain(t).replace(/\s+/g, " ").trim()).sort().join("|");
+  const found = bank.filter((q) => key(q.options) === key(options));
+  const heading = plain(await page.locator("main .font-bold").allInnerTexts().then((t) => t.join("\n"))).replace(/\s+/g, " ");
+  const question = found.length > 1 ? found.find((q) => heading.includes(plain(q.q).replace(/\s+/g, " ").trim())) : found[0];
+  expect(question, `no such question: ${options.join(" | ")}`).toBeDefined();
+  await answer(page, { ...question!, answer: right ? question!.answer : (question!.answer + 1) % question!.options.length });
+  return question!.q;
+}
+
 // Fails the test on any script error or console error the page reports.
 export function watchErrors(page: Page) {
   const errors: string[] = [];

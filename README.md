@@ -91,6 +91,11 @@ hand with another PocketCode branch from the Actions tab).
   The page fetches question text per course from `GET /api/review/<course>`, only for the courses
   in the queue. The queue is part of progress: synced (per key, the entry seen last wins), cleared
   by *Clear my progress* and on sign-out, at most 300 entries.
+- **Quizzes**: a course quiz asks 20 questions (`QUIZ_LENGTH`) picked from the course's `quiz`, the ones
+  not asked yet first, then those asked longest ago (`src/lib/draw.ts`; the list is in this browser only,
+  `pocketlearn-asked`). So a question must stand on its own and never follow on from another. The mixed
+  quiz (`/quiz`) takes practice and quiz questions from the courses you pick, through the same
+  `GET /api/review/<course>`; its score is not kept, wrong answers go into the review queue.
 - **Class mode** (`/teach`, `/join?code=...`): a signed-in teacher makes a class and shares an
   8-character code. A learner who joins shares only the name they type and, per started course,
   lessons done, labs solved and best quiz score (`classes/{code}/members/{uid}`, written only by

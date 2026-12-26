@@ -7,6 +7,7 @@ import { courses } from "@/content";
 import { interviewFor } from "@/content/interviews";
 import { labs } from "@/content/labs";
 import { STAGES } from "@/lib/primm";
+import { QUIZ_LENGTH } from "@/lib/draw";
 import { SITE } from "@/lib/site";
 import { WidgetView } from "@/widgets";
 import { HelloEditor } from "@/components/HelloEditor";
@@ -41,10 +42,14 @@ function MiniEditor({ lines, output }: { lines: string; output: boolean }) {
   );
 }
 
+// "20 questions", or "20 questions, picked from 28".
+const bank = courses[0].quiz.length;
+const asks = bank > QUIZ_LENGTH ? `${QUIZ_LENGTH} questions on the whole course, picked from ${bank} so each try is different` : `${bank} questions on the whole course`;
+
 const JOURNEY = [
   ["The lessons", `${courses[0].lessons.length} short lessons that take you from reading code to writing it.`],
   ["The Pocket Labs", "One per lesson: a real program you write yourself, checked by tests."],
-  ["The course quiz", `${courses[0].quiz.length} questions on the whole course, with every wrong answer explained.`],
+  ["The course quiz", `${asks}, with every wrong answer explained.`],
   ["Interview practice", `${interviewFor(courses[0].slug).length} questions a junior developer is asked in interviews, each with a strong answer to compare yours with.`],
 ];
 

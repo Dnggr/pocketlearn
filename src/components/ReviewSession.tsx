@@ -107,9 +107,14 @@ export function ReviewSession() {
             : "No questions are waiting. Get one wrong in a lesson, a practice round or a quiz and it comes back here."}{" "}
           {mastered > 0 && `${mastered} mastered.`}
         </p>
-        <Link className="btn btn-quiet" href="/courses">
-          Back to the courses
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link className="btn btn-quiet" href="/quiz">
+            Take a mixed quiz
+          </Link>
+          <Link className="btn btn-quiet" href="/courses">
+            Back to the courses
+          </Link>
+        </div>
       </div>
     );
   }

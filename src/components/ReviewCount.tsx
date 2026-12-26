@@ -46,9 +46,14 @@ export function ReviewSummary() {
       <p className="mt-3 text-xl">
         <strong className="text-3xl">{due}</strong> to review today, {waiting - due} waiting, {mastered} mastered.
       </p>
-      <Link href="/review" className={`btn mt-3 ${due > 0 ? "" : "btn-quiet"}`}>
-        {due > 0 ? "Review them now" : "Open the review page"}
-      </Link>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <Link href="/review" className={`btn ${due > 0 ? "" : "btn-quiet"}`}>
+          {due > 0 ? "Review them now" : "Open the review page"}
+        </Link>
+        <Link href="/quiz" className="btn btn-quiet">
+          Take a mixed quiz
+        </Link>
+      </div>
     </section>
   );
 }
