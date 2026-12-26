@@ -354,3 +354,26 @@ test("the next question starts on the screen and has the focus, however long the
     await atStart(`Quick question ${n} of`);
   }
 });
+
+test("Clear in the playground can be undone", async ({ page }) => {
+  await page.goto("/play");
+  await expect(editor(page)).toBeEditable();
+  await editor(page).fill("print('mine')\n");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(editor(page)).toHaveValue("");
+  await page.getByRole("button", { name: "Undo clear" }).click();
+  await expect(editor(page)).toHaveValue("print('mine')\n");
+});
+
+test("the list of courses is short on a phone, and an open course leads to its page", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 727 });
+  await page.goto("/courses");
+  const python = page.locator("details", { hasText: "Python Part 2" });
+  const summary = python.getByText(getCourse("python-2")!.summary);
+  const lines = () => summary.evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+  expect(await lines()).toBe(2);
+  await python.getByText("Python Part 2", { exact: true }).click();
+  expect(await lines()).toBeGreaterThan(4); // the whole text
+  await python.getByRole("link", { name: "Labs, quiz and interview practice of Python Part 2" }).click();
+  await expect(page).toHaveURL(/\/learn\/python-2$/);
+});

@@ -38,8 +38,18 @@ export function CourseList({ compact = false }: { compact?: boolean }) {
                   )}
                 </span>
                 {/* A line of its own, the full width: beside the counts a phone leaves it one word wide. */}
-                {!compact && <span className="basis-full text-base text-muted sm:pl-[6.5rem]">{c.summary}</span>}
+                {/* Two lines of it until the course is opened: whole, all of them together are ten screens on a phone. */}
+                {!compact && (
+                  <span className="basis-full text-base text-muted sm:pl-[6.5rem]">
+                    <span className="line-clamp-2 group-open:line-clamp-none">{c.summary}</span>
+                  </span>
+                )}
               </summary>
+              <p className="pr-3 pb-1 pl-6 text-base sm:pl-16">
+                <Link href={`/learn/${c.slug}`} className="inline-block py-1 font-bold underline underline-offset-4">
+                  Labs, quiz and interview practice<span className="sr-only"> of {c.title}</span>
+                </Link>
+              </p>
               <ol className="pr-3 pb-3 pl-6 text-base sm:pl-16">
                 {c.lessons.map((l, i) => {
                   const isDone = done.includes(`${c.slug}/${l.slug}`);

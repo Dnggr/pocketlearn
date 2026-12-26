@@ -95,6 +95,7 @@ export function Playground() {
 function Bench({ lang, file, start, code, ready, onChange }: { lang: RunLang; file: string; start: string; code: string; ready: boolean; onChange: (code: string) => void }) {
   const runner = useRunner(lang);
   const [stdin, setStdin] = useState("");
+  const [cleared, setCleared] = useState(""); // the program "Clear" took away, to undo a slip of the thumb
   const reads = lang === "python" ? /\binput\s*\(|sys\.stdin/.test(code) : lang === "javascript" ? /readFileSync\(\s*(0|["']\/dev\/stdin)|readline|process\.stdin/.test(code) : false;
   const run = () => {
     if (runner.busy) return;
@@ -107,15 +108,22 @@ function Bench({ lang, file, start, code, ready, onChange }: { lang: RunLang; fi
           <label htmlFor="play-code" className="font-bold">
             Your code: <span className="font-mono">{file}</span>
           </label>
-          <button type="button" className="cursor-pointer text-base font-bold underline disabled:opacity-40" disabled={code === ""} onClick={() => onChange("")}>
+          <button type="button" className="cursor-pointer text-base font-bold underline disabled:opacity-40" disabled={code === ""} onClick={() => (setCleared(code), onChange(""))}>
             Clear
           </button>
         </div>
         <CodeEditor id="play-code" lang={lang} value={code} onChange={onChange} onRun={run} readOnly={!ready} />
         {code === "" && (
-          <button type="button" className="mt-2 cursor-pointer text-base font-bold underline" onClick={() => onChange(start)}>
-            Put the first example back
-          </button>
+          <p className="mt-2 flex flex-wrap gap-x-5">
+            {cleared && (
+              <button type="button" className="cursor-pointer py-1 text-base font-bold underline" onClick={() => onChange(cleared)}>
+                Undo clear
+              </button>
+            )}
+            <button type="button" className="cursor-pointer py-1 text-base font-bold underline" onClick={() => onChange(start)}>
+              Put the first example back
+            </button>
+          </p>
         )}
       </div>
       {lang !== "sql" && (
