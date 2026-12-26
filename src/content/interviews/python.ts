@@ -56,6 +56,42 @@ export const pythonInterview: InterviewQuestion[] = [
     trap: "Saying a dictionary is just a list with names. The real difference is how you find things, and how fast that is.",
     followUp: { q: "What happens if you look up a key that is not there?", answer: "`menu[\"tea\"]` raises a `KeyError`. `menu.get(\"tea\")` returns `None` instead, or a default you give it: `menu.get(\"tea\", 0)`." },
   },
+  {
+    id: "nested-loop-count",
+    level: 1,
+    lesson: "nested-loops",
+    q: "How many times does this print `Hi`? And what if both numbers were 100?",
+    code: { code: 'for a in range(3):\n    for b in range(4):\n        print("Hi")', lang: "python" },
+    listen: [
+      "The inner loop runs in full for every round of the outer loop",
+      "3 times 4 is 12",
+      "100 times 100 is 10,000: the work grows fast",
+    ],
+    answer: [
+      "It prints `Hi` **12** times. For each of the 3 rounds of the outer loop, the inner loop runs all its 4 rounds, so I multiply: 3 * 4.",
+      "With 100 and 100 it would be 10,000 prints. That is worth knowing: a loop inside a loop over the same list of 1,000 items is already a million rounds, so it is the first place I look when a program is slow.",
+    ],
+    trap: "Adding the two numbers and saying 7. The loops do not run one after the other: the whole inner loop belongs to each round of the outer one.",
+    followUp: { q: "What if the inner loop were `range(a)` instead of `range(4)`?", answer: "Then it runs 0, 1 and 2 times as a goes through 0, 1 and 2, so `Hi` is printed 3 times in all." },
+  },
+  {
+    id: "break-vs-continue",
+    level: 1,
+    lesson: "asking-again",
+    q: "What do `break` and `continue` do, and when would you use each one?",
+    listen: [
+      "`break` leaves the loop straight away",
+      "`continue` skips the rest of this round only",
+      "An example of each",
+      "They act on the innermost loop",
+    ],
+    answer: [
+      "`break` ends the loop at once and the program goes on after it. I use it when I have found what I was looking for, or when the user gives a good answer. `continue` skips the rest of the current round and starts the next one. I use it to pass over items I do not want, such as empty lines.",
+      { code: 'for word in ["apple", "", "stop", "pear"]:\n    if word == "":\n        continue\n    if word == "stop":\n        break\n    print(word)', lang: "python" },
+      "This prints only `apple`: the empty word is skipped, and `stop` ends the loop before `pear`. In nested loops, both act on the loop they are written in.",
+    ],
+    trap: "Saying `break` ends the program or the `if`. It ends the loop, and the code after the loop still runs.",
+  },
 
   // Level 2: core
   {
@@ -131,6 +167,25 @@ export const pythonInterview: InterviewQuestion[] = [
     trap: "Writing `counts[word] = counts[word] + 1` with no check. The first new word stops the program with a `KeyError`, because that key is not in the dictionary yet.",
     followUp: { q: "How would you make `The` and `the` count as the same word?", answer: "Call `lower()` on the text before splitting it, so every word is in lower case." },
   },
+  {
+    id: "validate-input",
+    level: 2,
+    lesson: "asking-again",
+    q: "How would you keep asking the user until they type a whole number from 1 to 10?",
+    listen: [
+      "A loop that ends only on a good answer",
+      "Check that the text is digits before calling `int()`",
+      "Check the range too",
+      "Tell the user what was wrong",
+    ],
+    answer: [
+      "I use a loop that only ends when the answer is good. First I check that the text is made of digits, because `int()` would crash on anything else, and then I check the range.",
+      { code: 'while True:\n    text = input().strip()\n    if text.isdigit() and int(text) >= 1 and int(text) <= 10:\n        break\n    print("A whole number from 1 to 10, please.")\nnumber = int(text)', lang: "python" },
+      "`and` stops at the first False, so `int(text)` never sees bad text. I also print a message, so the user knows why the program is asking again.",
+    ],
+    trap: "Writing `number = int(input())` first and checking the range afterwards. Typing `ten` stops the program before the check is ever reached.",
+    followUp: { q: "What if negative numbers were allowed?", answer: '`"-5".isdigit()` is False, so I would need another test. The usual way is to try `int(text)` and catch the `ValueError`, which Python Part 2 shows.' },
+  },
 
   // Level 3: stretch
   {
@@ -175,5 +230,23 @@ export const pythonInterview: InterviewQuestion[] = [
     ],
     trap: "Putting the `% 3` test first. Then 15 matches it, prints `Fizz`, and the `FizzBuzz` branch is never reached.",
     followUp: { q: "Why not `range(1, 15)`?", answer: "`range` stops before its second number, so `range(1, 15)` ends at 14 and misses 15." },
+  },
+  {
+    id: "print-a-pyramid",
+    level: 3,
+    lesson: "nested-loops",
+    q: "How would you print a pyramid of stars, n rows tall, like this?",
+    code: { code: "  *\n ***\n*****", lang: "python" },
+    listen: [
+      "Row by row: some spaces, then some stars",
+      "Row r (from 1) has `n - r` spaces and `2 * r - 1` stars",
+      "Repeating a string saves the inner loops",
+    ],
+    answer: [
+      "I look for the pattern in one row first. Counting rows from 1, row r has `n - r` spaces and then `2 * r - 1` stars: 1, 3, 5. After that it is one loop.",
+      { code: 'n = 3\nfor r in range(1, n + 1):\n    print(" " * (n - r) + "*" * (2 * r - 1))', lang: "python" },
+      'I could also use two inner loops, one for the spaces and one for the stars, with `end=""`. Repeating a string does the same job in one line. I do not need spaces after the stars, because nobody sees them.',
+    ],
+    trap: "Starting to type loops straight away and guessing the numbers. Write down the spaces and stars for rows 1, 2 and 3 first: the formula is right there.",
   },
 ];

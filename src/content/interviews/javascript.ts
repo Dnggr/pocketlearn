@@ -58,6 +58,23 @@ export const javascriptInterview: InterviewQuestion[] = [
     followUp: { q: "What does `Number(\"hi\")` give?", answer: "`NaN`, which means \"not a number\". Oddly, `typeof NaN` is `\"number\"`, and any maths with `NaN` gives `NaN` again, so it is worth checking for." },
   },
   {
+    id: "loop-over-object",
+    level: 1,
+    lesson: "objects-deeper",
+    q: "How do you go through every key and value of an object? What goes wrong with `for (const x of prices)`?",
+    listen: [
+      "`Object.entries` with `for...of`, taking each pair apart",
+      "`Object.keys` or `Object.values` when only one of the two is needed",
+      "A plain object does not work with `for...of` directly",
+    ],
+    answer: [
+      "I turn the object into an array of pairs with `Object.entries` and loop over that. `[item, price]` takes each pair apart.",
+      { code: "const prices = { egg: 9, rice: 52 };\nfor (const [item, price] of Object.entries(prices)) {\n  console.log(item, price);\n}", lang: "javascript" },
+      "If I need only the names I use `Object.keys`, and for only the numbers `Object.values`. A `for...of` straight over the object stops with `TypeError: prices is not iterable`, because `for...of` wants a list such as an array, and a plain object is not one.",
+    ],
+    trap: "Using `prices.key` inside a loop over the keys. That looks for a key literally called key. With the name in a variable it has to be `prices[key]`.",
+  },
+  {
     id: "else-if-order",
     level: 2,
     lesson: "decisions",
@@ -130,6 +147,42 @@ export const javascriptInterview: InterviewQuestion[] = [
     followUp: { q: "How would you keep only the even numbers?", answer: "`filter`: `nums.filter((n) => n % 2 === 0)` returns a new array of the items for which the function returns `true`." },
   },
   {
+    id: "point-one-plus-point-two",
+    level: 2,
+    lesson: "numbers",
+    q: "Why is `0.1 + 0.2 === 0.3` false in JavaScript, and what do you do about it when you work with money?",
+    listen: [
+      "Decimals such as 0.1 cannot be stored exactly in binary",
+      "It is not only JavaScript",
+      "Count money in whole centavos",
+      "Round only when showing the result",
+    ],
+    answer: [
+      "Numbers are stored in binary with a fixed number of digits, and 0.1 and 0.2 do not fit exactly, the way 1/3 does not fit in decimals. The sum comes out as 0.30000000000000004. Python, Java and C do the same.",
+      "For money I do not use decimals at all: I keep the amount as a whole number of centavos, because whole numbers are exact. ₱19.99 is 1999. I divide by 100 and use `toFixed(2)` only when I show it.",
+      "For other decimals, I round before I compare, or I check that the difference is very small.",
+    ],
+    trap: "Calling it a bug in JavaScript, or fixing it by rounding after every sum. Small errors can still add up; whole centavos have none.",
+  },
+  {
+    id: "nan-comparison",
+    level: 2,
+    lesson: "numbers",
+    q: "The user types `ten`. This should print `Not a number`, but it prints `Next year: NaN`. What is wrong?",
+    code: { code: 'const age = Number("ten");\nif (age === NaN) {\n  console.log("Not a number");\n} else {\n  console.log("Next year:", age + 1);\n}', lang: "javascript" },
+    listen: [
+      "NaN is not equal to anything, not even to itself",
+      "Use `Number.isNaN(age)`",
+      "NaN spreads through sums",
+    ],
+    answer: [
+      '`Number("ten")` does give NaN, but `age === NaN` is always false, because NaN is not equal to anything, itself included. So the else block runs, and NaN + 1 is NaN.',
+      "The fix is the test: `if (Number.isNaN(age))`. I check as soon as I have turned the text into a number, because after a few more sums NaN turns up far from where it started.",
+    ],
+    trap: "Changing it to `age == NaN`. The loose version is false too.",
+    followUp: { q: "What does `typeof NaN` give?", answer: '`"number"`. NaN is a special value of the number type, so `typeof` cannot be used to find it.' },
+  },
+  {
     id: "arrays-shared",
     level: 3,
     lesson: "functions-arrays-objects",
@@ -172,5 +225,25 @@ export const javascriptInterview: InterviewQuestion[] = [
     ],
     trap: "Saying it prints `3` for `i`, the value it stopped at. `i` is never 3 inside the loop, and outside the loop it doesn't exist at all.",
     followUp: { q: "What if the loop used `var i` instead?", answer: "Then it prints `3` and `3`. `var` ignores the block and lives on after the loop, holding 3, the value that made `i < 3` false. That leak is one reason new code uses `let`." },
+  },
+  {
+    id: "shallow-copy",
+    level: 3,
+    lesson: "objects-deeper",
+    q: "What does this print, and why do the two values behave differently?",
+    code: { code: 'const a = { name: "Ana", home: { city: "Cebu" } };\nconst b = { ...a };\nb.name = "Ben";\nb.home.city = "Davao";\nconsole.log(a.name, a.home.city);', lang: "javascript" },
+    listen: [
+      "It prints `Ana Davao`",
+      "The spread copies one level: a **shallow copy**",
+      "`home` holds a link, and both objects got the same link",
+      "How to copy the inner object too",
+    ],
+    answer: [
+      "It prints `Ana Davao`. `{ ...a }` makes a new object and copies each value of `a` into it. The name is a string, so b has its own. But `home` holds a link to another object, and the copy got the same link, so both a and b lead to one `home`. That is a **shallow copy**.",
+      "To keep them apart, I copy the inner object as well, or I ask for a full copy:",
+      { code: 'const a = { name: "Ana", home: { city: "Cebu" } };\nconst b = { ...a, home: { ...a.home } };\nconst c = structuredClone(a);\nb.home.city = "Davao";\nc.home.city = "Iloilo";\nconsole.log(a.home.city);   // Cebu', lang: "javascript" },
+    ],
+    trap: "Saying the spread copies everything, so it prints `Ana Cebu`. It copies the outer level only.",
+    followUp: { q: "What would it print with `const b = a;` instead?", answer: "`Ben Davao`. There would be only one object, with two names." },
   },
 ];
