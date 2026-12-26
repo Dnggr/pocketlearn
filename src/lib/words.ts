@@ -1,4 +1,9 @@
+import type { Lang } from "@/content/types";
+
 // The words someone types in the course search, as patterns to look for.
+
+// Other names people type for a language.
+export const ALSO: Partial<Record<Lang, string>> = { python: "py", javascript: "js node", cpp: "cpp c++", shell: "bash sh terminal linux", html: "css web website", sql: "database sqlite" };
 
 // "classes" must find "class", "dictionaries" "dictionary" and "loops" "loop", and "dictionary" "dictionaries".
 function endings(w: string) {

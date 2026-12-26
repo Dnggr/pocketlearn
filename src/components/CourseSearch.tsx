@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import type { Entry } from "@/lib/searchIndex";
-import { finder, wordPattern, wordsOf } from "@/lib/words";
+import { ALSO, finder, wordPattern, wordsOf } from "@/lib/words";
 import { Badge } from "./Badge";
+import { useCatalog } from "./CatalogProvider";
 import { CourseList } from "./CourseList";
 
 // The words around the first match, so you can see why a result came up.
@@ -24,14 +25,23 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 export function CourseSearch() {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const catalog = useCatalog();
   const [index, setIndex] = useState<Entry[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const load = () => {
-    if (!index)
-      import("@/lib/searchIndex").then(
-        (m) => (setIndex(m.INDEX), setFailed(false)),
-        () => setFailed(true),
-      );
+  const loading = useRef(false);
+  // Fetched when a search starts, so nobody downloads it who does not search.
+  const load = async () => {
+    if (index || loading.current) return;
+    loading.current = true;
+    try {
+      const res = await fetch("/api/search");
+      if (!res.ok) throw new Error(String(res.status));
+      setIndex(await res.json());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+    loading.current = false;
   };
   const deferred = useDeferredValue(query);
   const words = useMemo(() => wordsOf(deferred), [deferred]);
@@ -39,15 +49,20 @@ export function CourseSearch() {
   const results = useMemo(() => {
     if (words.length === 0) return [];
     const found = words.map(finder);
+    const course = new Map(catalog.map((c) => [c.slug, c]));
     return (index ?? [])
+      .flatMap((e) => {
+        const c = course.get(e.course); // missing when a new version went online since the page was opened
+        return c ? [{ ...e, course: c }] : [];
+      })
       .filter((e) => {
-        const hay = `${e.title} ${e.course.title} ${e.also} ${e.text}`;
+        const hay = `${e.title} ${e.course.title} ${ALSO[e.course.lang] ?? ""} ${e.text}`;
         return found.every((re) => re.test(hay));
       })
       .map((e) => ({ e, score: found.filter((re) => re.test(e.title)).length * 2 + words.filter((w) => e.course.title.toLowerCase() === w).length }))
       .sort((a, b) => b.score - a.score)
       .map(({ e }) => e);
-  }, [words, index]);
+  }, [words, index, catalog]);
 
   const kinds = ["Lesson", "Pocket Lab", "Interview question"] as const;
   return (

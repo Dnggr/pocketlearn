@@ -5,8 +5,8 @@
 //          page you open, including ones reached by in-app links.
 //   /_next/static, /runtimes: these addresses change with their content, so a saved copy is never
 //          stale. /runtimes (Python, about 12 MB, and SQLite) is saved the first time it is used.
-//   /runner, /api/labs, /api/review: network first, the saved copy without signal, so a lab you
-//          have opened can be run and checked offline.
+//   /runner, /api/labs, /api/review, /api/search: network first, the saved copy without signal, so
+//          a lab you have opened can be run and checked offline, and the search works.
 
 const PAGES = "pocketlearn-pages";
 const MAX_PAGES = 150; // about 150 lessons and labs, a few MB; the oldest go first (OfflinePages.tsx uses the same number)
@@ -105,7 +105,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") event.respondWith(page(request));
   else if (url.pathname.startsWith("/_next/static/")) event.respondWith(asset(request));
   else if (url.pathname.startsWith("/runtimes/")) event.respondWith(runtime(request));
-  else if (/^\/(runner|api\/labs|api\/review)\//.test(url.pathname)) event.respondWith(data(request));
+  else if (/^\/((runner|api\/labs|api\/review)\/|api\/search$)/.test(url.pathname)) event.respondWith(data(request));
 });
 
 const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

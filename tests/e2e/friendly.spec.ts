@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getCourse } from "../../src/content";
+import { labs } from "../../src/content/labs";
 import { python } from "../../src/content/courses/python";
 import { shell } from "../../src/content/courses/shell";
 import { QUIZ_LENGTH } from "../../src/lib/draw";
@@ -124,6 +125,23 @@ test("the course search finds singular and plural, and a language by its short n
   await expect(page.getByText('Nothing matches "zzzz"')).toBeVisible();
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(box).toHaveValue("");
+});
+
+test("the course search works without signal once it was used, and holds no lab solution", async ({ page, context }) => {
+  await page.goto("/courses");
+  await page.waitForFunction(() => navigator.serviceWorker?.controller);
+  const box = page.getByRole("searchbox", { name: /Search lessons/ });
+  const index = page.waitForResponse("**/api/search");
+  await box.fill("greeting");
+  const text = await (await index).text();
+  expect(text).toContain("/labs/py-greeting");
+  for (const lab of labs) expect(text.includes(JSON.stringify(lab.solution).slice(1, -1)), lab.id).toBe(false);
+  await expect(page.getByRole("heading", { name: /^Pocket Labs \(/ })).toBeVisible();
+  await page.waitForFunction(async () => (await caches.match("/api/search")) && (await caches.match("/courses")));
+  await context.setOffline(true);
+  await page.reload();
+  await box.fill("greeting");
+  await expect(page.getByRole("heading", { name: /^Pocket Labs \(/ })).toBeVisible();
 });
 
 test("progress can be saved to a file and brought back", async ({ page }) => {
