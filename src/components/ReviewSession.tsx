@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MOVE_ON, moveOn } from "@/lib/moveOn";
 import { readProgress, retireQuestions, reviewQuestion, useProgress } from "@/lib/progress";
 import { courseOfKey, dueDay, dueOn, MASTERED } from "@/lib/review";
 import type { ReviewItem } from "@/lib/reviewItems";
@@ -28,6 +29,7 @@ export function ReviewSession() {
   const [answered, setAnswered] = useState(false);
   const [shown, setShown] = useState(false);
   const [right, setRight] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
 
   // Load again when questions become due outside a session in progress, for example when the
   // account's queue arrives after the page opened.
@@ -130,10 +132,12 @@ export function ReviewSession() {
     setIndex(index + 1);
     setAnswered(false);
     setShown(false);
+    if (index < session.length - 1) moveOn(box.current);
+    else window.scrollTo(0, 0);
   };
 
   return (
-    <div>
+    <div ref={box} tabIndex={-1} className={MOVE_ON}>
       <p className="text-base text-muted">
         Question {index + 1} of {session.length}, from{" "}
         <Link className="underline underline-offset-4" href={item.href}>

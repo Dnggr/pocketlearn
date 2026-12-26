@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Question } from "@/content/types";
+import { MOVE_ON, moveOn } from "@/lib/moveOn";
 import { QuestionCard } from "./QuestionCard";
 
 export type Asked = { key: string; question: Question; from?: string }; // key: the question's review key (src/lib/review.ts). from: shown above it, in a quiz on several courses
@@ -9,11 +10,12 @@ export type Asked = { key: string; question: Question; from?: string }; // key: 
 // far; the parent keeps it, so a page that reloads can go on where it was.
 export function QuizRun({ asked, given, onGiven, onDone }: { asked: Asked[]; given: number[]; onGiven: (given: number[]) => void; onDone: () => void }) {
   const [index, setIndex] = useState(given.length);
+  const box = useRef<HTMLDivElement>(null);
   const answered = given.length > index;
   const last = index === asked.length - 1;
   const { key, question, from } = asked[index];
   return (
-    <div>
+    <div ref={box} tabIndex={-1} className={MOVE_ON}>
       <p className="text-base text-muted">
         Question {index + 1} of {asked.length}
       </p>
@@ -24,7 +26,7 @@ export function QuizRun({ asked, given, onGiven, onDone }: { asked: Asked[]; giv
         {from && <p className="mb-1 text-base text-muted">{from}</p>}
         <QuestionCard key={key} question={question} reviewKey={key} onAnswer={(_, picked) => onGiven([...given, picked])} />
       </div>
-      <button className="btn mt-5" disabled={!answered} onClick={() => (last ? onDone() : setIndex(index + 1))}>
+      <button className="btn mt-5" disabled={!answered} onClick={() => (last ? onDone() : (setIndex(index + 1), moveOn(box.current)))}>
         {last ? "See my score" : "Next question"}
       </button>
     </div>

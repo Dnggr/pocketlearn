@@ -9,18 +9,21 @@ import { SignedIn } from "./SignedIn";
 const joinLink = (code: string) => `${typeof window === "undefined" ? "" : window.location.origin}/join?code=${code}`;
 
 function Copy({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [said, setSaid] = useState("");
   return (
     <button
       className="btn btn-quiet"
       onClick={() =>
-        navigator.clipboard.writeText(text).then(
-          () => setCopied(true),
-          () => setCopied(false),
-        )
+        // Some browsers inside other apps have no clipboard, or refuse it.
+        Promise.resolve()
+          .then(() => navigator.clipboard.writeText(text))
+          .then(
+            () => setSaid("Copied"),
+            () => setSaid("Copying is blocked: hold it to copy"),
+          )
       }
     >
-      {copied ? "Copied" : label}
+      <span aria-live="polite">{said || label}</span>
     </button>
   );
 }
@@ -228,7 +231,7 @@ function ClassView({ code }: { code: string }) {
                         {n ? (
                           <>
                             {n.lessons}/{c.lessons.length}
-                            <span className="text-muted"> · {n.labs} labs · {n.quiz === null ? "no quiz" : `quiz ${n.quiz}%`}</span>
+                            <span className="text-muted"> · {n.labs} {n.labs === 1 ? "lab" : "labs"} · {n.quiz === null ? "no quiz" : `quiz ${n.quiz}%`}</span>
                           </>
                         ) : (
                           <span className="text-muted">-</span>

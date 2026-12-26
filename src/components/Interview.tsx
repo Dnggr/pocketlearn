@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { interviewId } from "@/content/ids";
 import type { InterviewQuestion } from "@/content/types";
+import { MOVE_ON, moveOn } from "@/lib/moveOn";
 import { markDone, missQuestion, useProgress } from "@/lib/progress";
 import { interviewKey } from "@/lib/review";
 import { Blocks } from "./Blocks";
@@ -50,6 +51,7 @@ export function Interview({
   const [pos, setPos] = useState(0);
   const [shown, setShown] = useState(false);
   const [draft, setDraft] = useState("");
+  const box = useRef<HTMLDivElement>(null);
   const [marks, setMarks] = useState<Record<string, boolean>>({});
 
   // After the first draw: the server's page always starts at question 1.
@@ -81,6 +83,7 @@ export function Interview({
     setShown(false);
     setDraft("");
     setMarks({});
+    window.scrollTo(0, 0);
   };
 
   if (pos === order.length) {
@@ -143,10 +146,12 @@ export function Interview({
     setPos(pos + 1);
     setShown(false);
     setDraft("");
+    if (pos < order.length - 1) moveOn(box.current);
+    else window.scrollTo(0, 0);
   };
 
   return (
-    <div>
+    <div ref={box} tabIndex={-1} className={MOVE_ON}>
       <p className="text-base text-muted">
         Question {pos + 1} of {order.length}, {LEVELS[q.level].toLowerCase()}
         {done.includes(interviewId(slug, q.id)) && <span className="text-pair-green"> (you got this one before)</span>}

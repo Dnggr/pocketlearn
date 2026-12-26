@@ -325,3 +325,32 @@ test("a lab that could not be loaded can be tried again on the page", async ({ b
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(editor(page)).toBeEditable();
 });
+
+test("the next question starts on the screen and has the focus, however long the last answer was", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 600 }); // a phone with the browser's bars showing
+  // At the start of the new question: not above the screen, and the next Tab goes into it.
+  const atStart = async (text: string) => {
+    const start = page.getByText(text);
+    await expect(start).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("[tabindex='-1']:focus", { has: start })).toHaveCount(1);
+  };
+  await page.goto("/learn/c-2/interview");
+  for (const n of [2, 3, 4]) {
+    await page.getByRole("button", { name: "Show a strong answer" }).click();
+    await page.getByRole("button", { name: "Yes, I got it" }).click();
+    await atStart(`Question ${n} of`);
+  }
+  await page.goto("/learn/data-python/quiz");
+  for (let n = 2; n <= 5; n++) {
+    await page.locator(".grid > button").first().click();
+    await page.getByRole("button", { name: "Next question" }).click();
+    await atStart(`Question ${n} of`);
+  }
+  await page.goto("/learn/c/variables");
+  for (const n of [2, 3]) {
+    const card = page.locator(".card", { hasText: /Quick question \d/ });
+    await card.locator(".grid > button").first().click();
+    await card.getByRole("button", { name: "Next question" }).click();
+    await atStart(`Quick question ${n} of`);
+  }
+});

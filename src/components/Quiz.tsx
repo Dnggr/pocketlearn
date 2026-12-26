@@ -85,6 +85,7 @@ export function Quiz({
         keepAsked(asked.map((a) => a.key));
         keepRun(slug, null);
         setRun({ ...run, finished: true });
+        window.scrollTo(0, 0);
       }}
     />
   );
