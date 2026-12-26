@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { getCourse } from "../../src/content";
 import { python } from "../../src/content/courses/python";
 import { shell } from "../../src/content/courses/shell";
 import { QUIZ_LENGTH } from "../../src/lib/draw";
@@ -93,6 +94,36 @@ test("a course page carries on where you were, and a finished lesson says so", a
   await page.goto("/learn/python");
   await page.getByRole("link", { name: `Continue: ${python.lessons[1].title}` }).click();
   await expect(page.getByRole("link", { name: `Back: ${python.lessons[0].title}` })).toBeVisible();
+});
+
+test("the home page goes on with the course worked on last, and with another one after a finished course", async ({ page }) => {
+  const doing = (done: string[]) => page.evaluate((d) => localStorage.setItem("pocketlearn-progress", JSON.stringify({ done: d, quiz: {}, days: [] })), done);
+  const sql = getCourse("sql")!;
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Start with Python" })).toBeVisible();
+  await doing(["python/" + python.lessons[0].slug, "sql/" + sql.lessons[0].slug]);
+  await page.reload();
+  await expect(page.getByRole("link", { name: `Continue: ${sql.title}, ${sql.lessons[1].title}` })).toBeVisible();
+  await doing(python.lessons.map((l) => `python/${l.slug}`));
+  await page.reload();
+  await page.getByRole("link", { name: "Next course: " + getCourse("python-2")!.title }).click();
+  await expect(page).toHaveURL(/\/learn\/python-2\//);
+});
+
+test("the course search finds singular and plural, and a language by its short name", async ({ page }) => {
+  await page.goto("/courses");
+  const box = page.getByRole("searchbox", { name: /Search lessons/ });
+  const results = page.getByRole("heading", { name: /^Lessons \(/ });
+  await box.fill("dictionaries");
+  await expect(results).toBeVisible();
+  await expect(page.getByRole("link", { name: /Dictionaries/ }).first()).toBeVisible();
+  await expect(page.locator("mark").first()).toHaveText(/^dictionar(y|ies)$/i);
+  await box.fill("js loops");
+  await expect(page.locator("main a[href^='/learn/javascript/']").first()).toBeVisible();
+  await box.fill("zzzz");
+  await expect(page.getByText('Nothing matches "zzzz"')).toBeVisible();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(box).toHaveValue("");
 });
 
 test("progress can be saved to a file and brought back", async ({ page }) => {

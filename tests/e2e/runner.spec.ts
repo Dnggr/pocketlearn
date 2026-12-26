@@ -124,6 +124,16 @@ test.describe("running and stopping", () => {
     await expect(runner(page).getByText("Not run: the test before it ran too long.")).toBeVisible();
   });
 
+  test("SQL that never ends is stopped once, and says what to look for", async ({ page }) => {
+    test.setTimeout(90_000);
+    await open(page, "sql-first-table");
+    await editor(page).fill("CREATE VIEW endless AS WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT i FROM n;\nCREATE TABLE stuck AS SELECT count(*) FROM endless;\n");
+    const result = await check(page);
+    expect(result.passed).toBe(0);
+    await expect(runner(page).getByText("Does a WITH RECURSIVE have a WHERE that ends it?")).toBeVisible();
+    await expect(runner(page).getByText("Not run: the test before it ran too long.").first()).toBeVisible();
+  });
+
   test("output past 1 MB stops the program", async ({ page }) => {
     await open(page, "py-greeting");
     await editor(page).fill('while True:\n    print("x" * 1000)\n');

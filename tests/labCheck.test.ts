@@ -59,6 +59,7 @@ test("SQL rows compare like Python lists of cell_text values", () => {
   assert.equal(judgeRows([[2]], rows([[2.0]])).got, "2.0");
   assert.equal(cellText(BigInt("9007199254740993")), "9007199254740993");
   assert.equal(cellText(new Uint8Array(3)), "<3 bytes>");
+  assert.match(judgeRows([], { kind: "timeout" }).note, /Still running after 10 seconds.*WITH RECURSIVE/);
   assert.deepEqual(judgeRows([], { kind: "sqlerror", message: "no such table: t" }), { pass: false, got: "", note: "SQLite error: no such table: t" });
 });
 

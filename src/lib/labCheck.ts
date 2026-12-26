@@ -62,6 +62,7 @@ export type ProgramOutcome =
   | { kind: "error"; message: string };
 
 export const TIMEOUT_NOTE = `Still running after ${LAB_SECONDS} seconds. Is there a loop that never ends, or an input() too many?`;
+export const SQL_TIMEOUT_NOTE = `Still running after ${LAB_SECONDS} seconds. Does a WITH RECURSIVE have a WHERE that ends it? Does every JOIN have its ON?`;
 export const OVERFLOW_NOTE = "The program printed far more than expected. Is there a loop that never ends?";
 export const SKIP_TIMEOUT = "Not run: the test before it ran too long.";
 export const SKIP_STOPPED = "Not run: the check was stopped.";
@@ -252,7 +253,7 @@ export function judgeRows(expectedRows: Cell[][], outcome: SqlOutcome) {
   if (outcome.kind === "sqlerror") return { pass: false, got: "", note: `SQLite error: ${outcome.message}` };
   // The server's progress handler interrupts a statement that runs too long.
   if (outcome.kind === "error") return { pass: false, got: "", note: outcome.message };
-  if (outcome.kind !== "rows") return { pass: false, got: "", note: outcome.kind === "timeout" ? "SQLite error: interrupted" : "Stopped." };
+  if (outcome.kind !== "rows") return { pass: false, got: "", note: outcome.kind === "timeout" ? SQL_TIMEOUT_NOTE : "Stopped." };
   const rows = outcome.rows.map((row) => row.map(cellText));
   const expected = expectedRows.map((row) => row.map((c) => cellText(c)));
   return { pass: rowsEqual(rows, expected), got: showRows(outcome.rows), note: "" };

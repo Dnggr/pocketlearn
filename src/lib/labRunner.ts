@@ -158,6 +158,7 @@ export async function checkLab(lang: RunLang, lab: { file: string; tests: LabTes
       result = containsTest(test.contains, code, test.hint);
     } else if ("query" in test) {
       const outcome = await sqlTest(code, test.query, hooks);
+      if (outcome.kind === "timeout") skip = SKIP_TIMEOUT;
       if (outcome.kind === "stopped") skip = SKIP_STOPPED;
       result = judgeRows(test.rows, outcome);
     } else if (lang === "sql") {
