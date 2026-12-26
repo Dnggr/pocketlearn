@@ -16,6 +16,8 @@ import { shell2Interview } from "./shell2";
 import { html2Interview } from "./html2";
 import { gitInterview } from "./git";
 import { algorithmsInterview } from "./algorithms";
+import { webApisInterview } from "./webapis";
+import { safeCodeInterview } from "./safecode";
 
 const all: Record<string, InterviewQuestion[]> = {
   python: pythonInterview,
@@ -35,6 +37,8 @@ const all: Record<string, InterviewQuestion[]> = {
   "shell-2": shell2Interview,
   git: gitInterview,
   "html-2": html2Interview,
+  "web-apis": webApisInterview,
+  "safe-code": safeCodeInterview,
 };
 
 export const interviewFor = (course: string) => all[course] ?? [];

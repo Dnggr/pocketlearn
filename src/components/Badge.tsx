@@ -1,8 +1,8 @@
 import type { Course } from "@/content/types";
 import { inkOn, LANGS } from "@/lib/langs";
 
-// Courses about something other than their language: Git's lessons are shell scripts, the algorithms are in Python.
-const OWN: Record<string, string> = { git: ".git", algorithms: "O(n)" };
+// Courses about something other than their language: Git's lessons are shell scripts, three courses on ideas are in Python.
+const OWN: Record<string, string> = { git: ".git", algorithms: "O(n)", "web-apis": "API", "safe-code": "***" };
 
 // The language's file extension in its colour, as a file icon in an editor.
 export function Badge({ course, size = "md" }: { course: Pick<Course, "lang"> & { slug?: string }; size?: "md" | "lg" }) {

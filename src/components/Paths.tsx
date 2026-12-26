@@ -30,6 +30,13 @@ export const PATHS: Path[] = [
     courses: ["python", "sql", "thinking", "sql-2", "python-2"],
   },
   {
+    id: "server",
+    goal: "I want to build the part of an app you do not see",
+    why: "Behind every app is a server that answers requests, keeps data in a database and decides who may do what. Learn Python, then the database, then how apps and servers talk, and how to keep all of it safe.",
+    courses: ["python", "sql", "python-2", "web-apis", "safe-code", "git"],
+    extra: ["thinking", "sql-2"],
+  },
+  {
     id: "machine",
     goal: "I want to know how computers really work",
     why: "C shows you memory, pointers and compiling; C++ builds classes and a big standard library on top. Start with Python if you have never coded.",
@@ -47,6 +54,7 @@ export const PATHS: Path[] = [
     goal: "I am getting ready for a job interview",
     why: "Most interviews start with a small problem to solve while you talk. Get sure of your Python first, then learn the patterns that keep coming back, and add SQL and Git, which junior jobs ask for almost everywhere. Every course has its own interview practice.",
     courses: ["python", "thinking", "python-2", "algorithms", "sql", "git"],
+    extra: ["web-apis", "safe-code"],
   },
 ];
 
