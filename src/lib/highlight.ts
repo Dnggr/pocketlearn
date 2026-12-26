@@ -45,9 +45,20 @@ const RULES: Record<Lang, Rules> = {
   html: { comment: "<!--[\\s\\S]*?-->|/\\*[\\s\\S]*?\\*/", string: '(?<==)"[^"\\n]*"', number: "(?<![\\w#&-])\\d+(?:\\.\\d+)?(?:px|rem|em|%|fr|s|ms|vh|vw)?\\b", keyword: "</?[a-zA-Z][\\w-]*|(?<=[\\w\"'/ ])/?>|<!doctype" },
 };
 
-const compiled = Object.fromEntries(
-  Object.entries(RULES).map(([lang, r]) => [lang, new RegExp(`(?<comment>${r.comment})|(?<string>${r.string})|(?<number>${r.number ?? NUMBER})|(?<keyword>${r.keyword})`, `g${r.flags ?? ""}`)]),
-) as Record<Lang, RegExp>;
+// Made when first needed. An iPhone from before iOS 16.4 cannot read (?<=...) and throws: there the
+// code of that language stays plain, rather than the whole page failing to load.
+const compiled: Partial<Record<Lang, RegExp | null>> = {};
+function pattern(lang: Lang) {
+  if (compiled[lang] === undefined) {
+    const r = RULES[lang];
+    try {
+      compiled[lang] = new RegExp(`(?<comment>${r.comment})|(?<string>${r.string})|(?<number>${r.number ?? NUMBER})|(?<keyword>${r.keyword})`, `g${r.flags ?? ""}`);
+    } catch {
+      compiled[lang] = null;
+    }
+  }
+  return compiled[lang];
+}
 
 // The code line by line, each line in coloured pieces.
 export function highlight(code: string, lang: Lang): Token[][] {
@@ -58,7 +69,8 @@ export function highlight(code: string, lang: Lang): Token[][] {
       if (part) lines[lines.length - 1].push({ text: part, kind });
     });
   let at = 0;
-  for (const m of code.matchAll(compiled[lang])) {
+  const re = pattern(lang);
+  for (const m of re ? code.matchAll(re) : []) {
     add(code.slice(at, m.index));
     const kind = (["comment", "string", "number", "keyword"] as const).find((k) => m.groups?.[k] !== undefined);
     add(m[0], kind);

@@ -2,27 +2,22 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import type { Entry } from "@/lib/searchIndex";
+import { finder, wordPattern, wordsOf } from "@/lib/words";
 import { Badge } from "./Badge";
 import { CourseList } from "./CourseList";
 
 // The words around the first match, so you can see why a result came up.
 function snippet(text: string, word: string) {
-  const at = word ? text.search(new RegExp(pattern(word), "i")) : -1;
+  const at = word ? text.search(finder(word)) : -1;
   if (at < 0) return text.slice(0, 110) + (text.length > 110 ? "..." : "");
   const back = Math.max(0, at - 45);
   const start = back === 0 ? 0 : text.indexOf(" ", back) + 1 || back; // begin on a whole word
   return (start > 0 ? "..." : "") + text.slice(start, at + 75).trim() + (at + 75 < text.length ? "..." : "");
 }
 
-// A short word ("c", "if", "js") must be a word of its own: every text has a letter c somewhere.
-const pattern = (w: string) => {
-  const safe = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return w.length > 2 || !/^\w/.test(w) ? safe : `\\b${safe}(?![a-z0-9+#])`; // no lookbehind: older iPhones cannot read it
-};
-
 function Marked({ text, words }: { text: string; words: string[] }) {
   if (words.length === 0) return text;
-  const re = new RegExp(`(${words.map(pattern).join("|")})`, "gi");
+  const re = new RegExp(`(${words.map(wordPattern).join("|")})`, "gi");
   return text.split(re).map((part, i) => (i % 2 ? <mark key={i} className="rounded-sm bg-pair-orange/25 text-inherit">{part}</mark> : part));
 }
 
@@ -39,23 +34,14 @@ export function CourseSearch() {
       );
   };
   const deferred = useDeferredValue(query);
-  // "loops" should find "loop" too: a plural s is dropped (the shorter word still matches "loops").
-  const words = useMemo(
-    () =>
-      deferred
-        .toLowerCase()
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)),
-    [deferred],
-  );
+  const words = useMemo(() => wordsOf(deferred), [deferred]);
 
   const results = useMemo(() => {
     if (words.length === 0) return [];
-    const found = words.map((w) => new RegExp(pattern(w), "i"));
+    const found = words.map(finder);
     return (index ?? [])
       .filter((e) => {
-        const hay = `${e.title} ${e.course.title} ${e.text}`;
+        const hay = `${e.title} ${e.course.title} ${e.also} ${e.text}`;
         return found.every((re) => re.test(hay));
       })
       .map((e) => ({ e, score: found.filter((re) => re.test(e.title)).length * 2 + words.filter((w) => e.course.title.toLowerCase() === w).length }))
@@ -125,7 +111,7 @@ export function CourseSearch() {
                           </span>
                           <span className="block text-base break-words text-muted">
                             <Marked
-                              text={snippet(r.text, words.find((w) => !r.title.toLowerCase().includes(w) && r.text.toLowerCase().includes(w)) ?? "")}
+                              text={snippet(r.text, words.find((w) => !finder(w).test(r.title) && finder(w).test(r.text)) ?? "")}
                               words={words}
                             />
                           </span>

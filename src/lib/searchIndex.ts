@@ -5,7 +5,10 @@ import type { Block, Lang } from "@/content/types";
 
 // Everything the course search looks through. Loaded only when someone starts a search
 // (see CourseSearch), so other pages never download the lesson text.
-export type Entry = { kind: "Lesson" | "Pocket Lab" | "Interview question"; course: { slug: string; title: string; lang: Lang }; title: string; href: string; text: string };
+export type Entry = { kind: "Lesson" | "Pocket Lab" | "Interview question"; course: { slug: string; title: string; lang: Lang }; title: string; href: string; text: string; also: string };
+
+// Other names people type for a language.
+const ALSO: Partial<Record<Lang, string>> = { python: "py", javascript: "js node", cpp: "cpp c++", shell: "bash sh terminal linux", html: "css web website", sql: "database sqlite" };
 
 // Markup out, so "**loops**" matches "loops" and snippets read as plain text.
 const plain = (s: string) => s.replaceAll("**", "").replaceAll("`", "").replace(/\s+/g, " ");
@@ -14,7 +17,7 @@ const blocksText = (blocks: Block[]) =>
     .map((b) => (typeof b === "string" ? b : "code" in b ? b.code : "tip" in b ? b.tip : "real" in b ? b.real : ""))
     .join(" ");
 
-function buildIndex(): Entry[] {
+function buildIndex(): Omit<Entry, "also">[] {
   const course = (slug: string) => courses.find((c) => c.slug === slug)!;
   return [
     ...courses.flatMap((c) =>
@@ -39,5 +42,5 @@ function buildIndex(): Entry[] {
   ];
 }
 
-export const INDEX = buildIndex(); // the content is fixed, so once is enough
+export const INDEX: Entry[] = buildIndex().map((e) => ({ ...e, also: ALSO[e.course.lang] ?? "" })); // the content is fixed, so once is enough
 
