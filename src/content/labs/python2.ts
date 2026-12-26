@@ -413,4 +413,38 @@ export const python2Labs: Lab[] = [
     solution:
       "import math\n\n\nclass Item:\n    def __init__(self, name, quantity, price):\n        self.name = name\n        self.quantity = quantity\n        self.price = price\n\n    def value(self):\n        return self.quantity * self.price\n\n    def __str__(self):\n        return f\"{self.name}: {self.quantity} x {self.price:.2f} = {self.value():.2f}\"\n\n\ndef parse_line(text):\n    parts = text.split(\",\")\n    if len(parts) != 3:\n        raise ValueError(\"a line needs three parts\")\n    quantity = int(parts[1])\n    price = float(parts[2])\n    if quantity < 0 or price < 0:\n        raise ValueError(\"below zero\")\n    return Item(parts[0].strip().lower(), quantity, price)\n\n\nitems = []\nnumber = 0\nline = input()\nwhile line.strip() != \"END\":\n    number = number + 1\n    try:\n        items.append(parse_line(line))\n    except ValueError:\n        print(f\"Skipped line {number}: {line.strip()}\")\n    line = input()\n\nif len(items) == 0:\n    report = [\"No items\"]\nelse:\n    ranked = sorted(items, key=lambda it: it.name)\n    ranked = sorted(ranked, key=lambda it: it.value(), reverse=True)\n    report = [str(it) for it in ranked]\n    low = [it.name for it in ranked if it.quantity < 5]\n    if len(low) == 0:\n        report.append(\"Low stock: none\")\n    else:\n        report.append(\"Low stock: \" + \", \".join(low))\n    boxes = math.ceil(sum(it.quantity for it in items) / 10)\n    report.append(f\"Boxes needed: {boxes}\")\n    total = sum(it.value() for it in items)\n    report.append(f\"Total value: {total:.2f}\")\n\nwith open(\"report.txt\", \"w\") as f:\n    for text in report:\n        f.write(text + \"\\n\")\n\nwith open(\"report.txt\") as f:\n    for text in f:\n        print(text.strip())\n",
   },
+  {
+    id: "py2-parcel-desk",
+    course: "python-2",
+    title: "Parcel desk",
+    level: 2,
+    brief: [
+      "A small shop sends parcels. Each parcel has a name, a weight in whole kilos and a state: **new**, then **packed**, then **sent**. Read one command per line until a line that says `END`:",
+      "`add Ana 3` takes a new parcel in, for Ana, with 3 kg. Each name is added only once.",
+      "`move Ana` moves it to the next state and prints the name and the new state: `Ana: packed`. If it is sent already, print `Ana: already sent`. If nobody has added that name, print `No parcel for Ana`.",
+      "Make `State` an **Enum** with three choices and `Parcel` a **dataclass** with a state that is new at first. A parcel costs 50 pesos, and 10 more for every kilo.",
+      "At the end, print every parcel in the order they came in, then how many there are in each state, then the total.",
+      {
+        code: "Input:\nadd Ana 3\nadd Ben 1\nmove Ana\nmove Cy\nEND\nOutput:\nAna: packed\nNo parcel for Cy\nAna, 3 kg, packed: 80 pesos\nBen, 1 kg, new: 60 pesos\nnew: 1\npacked: 1\nsent: 0\nTotal: 140 pesos",
+        lang: "python",
+      },
+      { tip: "`for state in State:` goes through the choices in the order in which you wrote them. That is just right for the counts at the end." },
+    ],
+    file: "parcels.py",
+    starter: 'from dataclasses import dataclass\nfrom enum import Enum\n\n\nclass State(Enum):\n    NEW = "new"\n    # add PACKED and SENT\n\n\n# make this a dataclass: a name, a weight in kg, and a state that is NEW at first\nclass Parcel:\n    name: str\n\n\ndef fee(parcel: Parcel) -> int:\n    return 0\n\n\ndef next_state(state: State) -> State:\n    return state\n\n\nparcels: dict[str, Parcel] = {}\nline = input()\nwhile line != "END":\n    parts = line.split()\n    # "add NAME KG" and "move NAME"\n    line = input()\n\n# print every parcel, how many there are in each state, and the total\n',
+    tests: [
+      { name: "the example", stdin: "add Ana 3\nadd Ben 1\nmove Ana\nmove Cy\nEND\n", stdout: "Ana: packed\nNo parcel for Cy\nAna, 3 kg, packed: 80 pesos\nBen, 1 kg, new: 60 pesos\nnew: 1\npacked: 1\nsent: 0\nTotal: 140 pesos" },
+      { name: "all the way to sent", stdin: "add Mika 10\nmove Mika\nmove Mika\nmove Mika\nEND\n", stdout: "Mika: packed\nMika: sent\nMika: already sent\nMika, 10 kg, sent: 150 pesos\nnew: 0\npacked: 0\nsent: 1\nTotal: 150 pesos" },
+      { name: "no parcels", stdin: "END\n", stdout: "new: 0\npacked: 0\nsent: 0\nTotal: 0 pesos" },
+      { name: "three parcels", stdin: "add Cy 2\nadd Ana 1\nmove Ana\nadd Ben 7\nmove Cy\nmove Ana\nEND\n", stdout: "Ana: packed\nCy: packed\nAna: sent\nCy, 2 kg, packed: 70 pesos\nAna, 1 kg, sent: 60 pesos\nBen, 7 kg, new: 120 pesos\nnew: 1\npacked: 1\nsent: 1\nTotal: 250 pesos" },
+      { name: "Parcel is a dataclass", contains: "(^|\\n)@(dataclasses\\.)?dataclass\\b[^\\n]*\\n(#[^\\n]*\\n|\\s*\\n)*class\\s+Parcel\\b", hint: "Write @dataclass on the line above class Parcel." },
+      { name: "State is an Enum", contains: "class\\s+State\\s*\\(\\s*(enum\\.)?(Str)?Enum\\s*\\)", hint: "Keep class State(Enum): and give it NEW, PACKED and SENT." },
+    ],
+    hints: [
+      'The enum gets two more lines: `PACKED = "packed"` and `SENT = "sent"`. The dataclass has the fields `name: str`, `kg: int` and `state: State = State.NEW`.',
+      "`next_state` gives back `State.PACKED` when the state is `State.NEW`, and otherwise `State.SENT`. In the loop, `parts[0]` is the command and `parts[1]` the name. For move, check first `if name not in parcels`, then whether the state is `State.SENT`.",
+      "To move: `parcels[name].state = next_state(parcels[name].state)`, then print `parcels[name].state.value`. For the counts: `len([p for p in parcels.values() if p.state == state])` inside `for state in State:`.",
+    ],
+    solution: 'from dataclasses import dataclass\nfrom enum import Enum\n\n\nclass State(Enum):\n    NEW = "new"\n    PACKED = "packed"\n    SENT = "sent"\n\n\n@dataclass\nclass Parcel:\n    name: str\n    kg: int\n    state: State = State.NEW\n\n\ndef fee(parcel: Parcel) -> int:\n    return 50 + 10 * parcel.kg\n\n\ndef next_state(state: State) -> State:\n    if state == State.NEW:\n        return State.PACKED\n    return State.SENT\n\n\nparcels: dict[str, Parcel] = {}\nline = input()\nwhile line != "END":\n    parts = line.split()\n    name = parts[1]\n    if parts[0] == "add":\n        parcels[name] = Parcel(name, int(parts[2]))\n    elif name not in parcels:\n        print(f"No parcel for {name}")\n    elif parcels[name].state == State.SENT:\n        print(f"{name}: already sent")\n    else:\n        parcels[name].state = next_state(parcels[name].state)\n        print(f"{name}: {parcels[name].state.value}")\n    line = input()\n\nfor parcel in parcels.values():\n    print(f"{parcel.name}, {parcel.kg} kg, {parcel.state.value}: {fee(parcel)} pesos")\nfor state in State:\n    count = len([p for p in parcels.values() if p.state == state])\n    print(f"{state.value}: {count}")\nprint(f"Total: {sum(fee(p) for p in parcels.values())} pesos")\n',
+  },
 ];

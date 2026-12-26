@@ -6,7 +6,7 @@ export const shell2: Course = {
   lang: "shell",
   title: "Shell Part 2",
   badge: "SH2",
-  summary: "Scripts you can trust: find files and lines with find and grep, change text with sed, keep lists in arrays, cut strings apart, read options with getopts, and stop on errors with set -euo pipefail and trap. Then pull columns and totals out of any text with awk, build top-ten reports with sort and uniq, and run several jobs at the same time.",
+  summary: "Scripts you can trust: find files and lines with find and grep, change text with sed, keep lists in arrays, cut strings apart, read options with getopts, and stop on errors with set -euo pipefail and trap. Then pull columns and totals out of any text with awk, build top-ten reports with sort and uniq, run several jobs at the same time, and use one command on many files with find -exec and xargs.",
   lessons: [
     {
       slug: "find-grep",
@@ -89,6 +89,12 @@ export const shell2: Course = {
             options: ["Lines that are exactly three digits, like 042", "Lines with three digits anywhere, like a123b", "Lines that start with 0, 9 or 3", "Lines with at least three digits"],
             answer: 0,
             why: "`[0-9]{3}` is exactly three digits, and `^` and `$` pin it to the start and the end, so nothing else may be on the line.",
+          },
+          {
+            q: "What does `find . -type d -name 'old*'` list?",
+            options: ["Folders whose name starts with old", "Files whose name starts with old", "Files inside a folder called old", "Everything that is older than a day"],
+            answer: 0,
+            why: "`-type d` keeps folders (directories), and `-type f` keeps files. The star stands for any text, also none, so a folder called just old is listed too.",
           },
         ],
         bug: {
@@ -187,6 +193,12 @@ export const shell2: Course = {
             options: ["05.01.2024", "2024.01.05", "\\3.\\2.\\1", "01.05.2024"],
             answer: 0,
             why: "The three brackets remember 2024, 01 and 05. The new text puts them back as the third, the second and the first: 05.01.2024.",
+          },
+          {
+            q: "What does `sed '/^$/d' story.txt` do?",
+            options: ["It prints the story without its empty lines", "It prints only the empty lines of the story", "It deletes the first and the last line", "It takes every $ out of the text"],
+            answer: 0,
+            why: "`^` is the start of a line and `$` the end. With nothing between them, the pattern fits only empty lines, and `d` deletes those. A line with a space in it is not empty and stays.",
           },
         ],
         bug: {
@@ -291,6 +303,12 @@ export const shell2: Course = {
             answer: 0,
             why: "Without quotes, bash splits the items again at every space, so Jo Ann would become two rounds of the loop. With quotes, each item is one round.",
           },
+          {
+            q: "What does this print?\n`IFS=',' read -ra parts <<< \"rice,brown sugar,egg\"\necho \"${#parts[@]}\"`",
+            options: ["3", "4", "1", "20"],
+            answer: 0,
+            why: "With `IFS=','` the line is cut only at the commas, so brown sugar stays one item. (`<<<` hands a text to a command as its input.)",
+          },
         ],
         bug: {
           kind: "bug",
@@ -391,6 +409,12 @@ export const shell2: Course = {
             options: ["opt is ? and OPTARG is x", "opt is x and OPTARG is empty", "opt is : and OPTARG is x", "getopts stops the script with an error"],
             answer: 0,
             why: "x is not in the list, so opt is `?`. The leading `:` makes getopts quiet and puts the unknown letter in OPTARG, so your own message can name it.",
+          },
+          {
+            q: "greet.sh reads `-u` with getopts. Somebody starts it as `bash greet.sh Ana -u`. What happens to the `-u`?",
+            options: ["It is not read as an option, because Ana comes first", "It is read as an option, as always", "It becomes the value of Ana, in OPTARG", "getopts stops the script with an error"],
+            answer: 0,
+            why: "getopts stops at the first argument that is not an option. Here that is Ana, so the loop ends at once, and `-u` is just the second argument.",
           },
         ],
         bug: {
@@ -495,6 +519,12 @@ export const shell2: Course = {
             answer: 0,
             why: "grep exits with 1 when nothing matches, even with -c printing 0. Under -e that stops the script. `|| true` after the grep lets it go on.",
           },
+          {
+            q: "A script has `set -e`. old.txt may be there or not, and both are fine. Which line does not stop the script when the file is missing?",
+            options: ["rm old.txt || true", "rm -r old.txt", "rm old.txt; true", 'rm "old.txt"'],
+            answer: 0,
+            why: "After `||` comes what to do when the command fails, and `true` does nothing and always works. With `;` the script has already stopped before it gets to true.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -594,6 +624,12 @@ export const shell2: Course = {
             answer: 0,
             why: "7.5 times 2 is 15, and `%.2f` always shows two decimals. A plain `print $1 * 2` would show 15.",
           },
+          {
+            q: "What does `awk '/rice/ { n++ } END { print n + 0 }' orders.txt` print?",
+            options: ["How many lines have rice in them", "Every line that has rice in it", "The number of the last line with rice", "The sum of the numbers behind rice"],
+            answer: 0,
+            why: "The pattern between the slashes picks the lines, and `n++` adds 1 for each. END prints the count once. This is what `grep -c rice` does too.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -689,6 +725,12 @@ export const shell2: Course = {
             options: ["So items with the same count are in alphabetical order", "So every item is counted twice, to be sure", "So sort reads both columns as numbers", "So the counts are removed from the report"],
             answer: 0,
             why: "The first key is the count, biggest first. When two counts are equal, the second key, the name, decides.",
+          },
+          {
+            q: "What does `echo \"0917-555-0123\" | tr -d '-'` print?",
+            options: ["09175550123", "0917 555 0123", "0917", "---"],
+            answer: 0,
+            why: "`-d` deletes the characters you name, wherever they are. With two sets, as in `tr '-' ' '`, each dash would become a space.",
           },
         ],
         bug: {
@@ -788,6 +830,12 @@ export const shell2: Course = {
             answer: 0,
             why: "TERM is a request that a program can react to. KILL, number 9, ends it on the spot, with whatever it was doing half finished.",
           },
+          {
+            q: "Three jobs run in the background, and each one prints a few lines. On the screen the lines are mixed up. What is the best cure?",
+            options: ["Each job writes to its own file, printed after `wait`", "Start every job with `kill -9` first", "Put `echo $!` after each of the jobs", "Give every job a longer `sleep` at its start"],
+            answer: 0,
+            why: "Jobs that run at the same time finish and print in any order. Files keep the output of each job together, and after the wait you decide in which order to show them.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -804,6 +852,137 @@ export const shell2: Course = {
         lab: "sh2-all-at-once",
       },
       tricks: ["`timeout 5 command` stops the command if it is still running after 5 seconds. Its exit code is then 124.", "In a terminal, Ctrl+C stops the program in front of you, `jobs` lists what runs in the background, and `kill %1` stops job number 1.", "Do not start a hundred jobs at once on a phone. A few at a time is usually fastest, and `wait` between the groups is enough."],
+    },
+    {
+      slug: "xargs-exec",
+      title: "One command for many files: -exec and xargs",
+      body: [
+        "`find` gives you a list of files. Now you want to **do** something with each of them: copy it, search it, delete it. The first idea of nearly everybody is a for loop over the output of find. It works until the first file name with a space in it:",
+        {
+          code: 'rm -rf box\nmkdir -p box\necho "buy rice" > "box/my notes.txt"\necho "call Ana" > box/plan.txt\nfor f in $(find box -name \'*.txt\'); do\n  echo "file: $f"\ndone | sort',
+          lang: "shell",
+          caption: "Two files, but three lines: file: box/my, then file: box/plan.txt, then file: notes.txt",
+        },
+        'Bash cuts the output of `$( )` at every space, so `my notes.txt` falls into two pieces. Quotes do not help: with `"$(find ...)"` you get one single piece with all the names in it. So let find run the command itself, with **-exec**.',
+        "After `-exec` comes your command. **`{}`** stands for the name of the file, and find always hands it over in one piece. You also have to say where the command ends. **`\\;`** ends it and runs it once for **each** file. (The backslash is there because bash would take a plain `;` for itself.) **`+`** ends it too, but gives as many names as possible to **one** run, which is much faster:",
+        {
+          code: "# the box folder from above\nfind box -name '*.txt' -exec echo \"one:\" {} \\;\nfind box -name '*.txt' -exec echo \"all:\" {} +",
+          lang: "shell",
+          caption: "Two lines that begin with one:, then a single line that begins with all: and has both names. Which file comes first is not fixed",
+        },
+        "**xargs** is the other way. It reads words from a pipe and puts them behind a command as arguments. `-n 1` takes one at a time, `-n 2` two. With **`-I {}`** it takes one whole **line** at a time, and you choose the place for it:",
+        {
+          code: "printf 'ana\\nben\\ncy\\n' | xargs echo \"Hi\"\nprintf 'ana\\nben\\ncy\\n' | xargs -n 2 echo \"Hi\"\nprintf 'ana\\nben\\n' | xargs -I {} echo \"{} is here\"",
+          lang: "shell",
+          caption: "Prints Hi ana ben cy, then Hi ana ben and Hi cy, then ana is here and ben is here",
+        },
+        "But xargs cuts its input at spaces too, and it also stumbles over quotes in a name like `Ana's list.txt`. There is one character that can never be part of a file name: the zero character. **`-print0`** makes find put it after each name, and **`-0`** makes xargs cut only there. The two always go together:",
+        {
+          code: "# the box folder from above\nfind box -name '*.txt' -print0 | xargs -0 grep -l 'rice'\n\nfind box -name '*.txt' -print0 | while IFS= read -r -d '' f; do\n  echo \"${f##*/} has $(wc -w < \"$f\") words\"\ndone | sort",
+          lang: "shell",
+          caption: "Prints box/my notes.txt, then my notes.txt has 2 words and plan.txt has 2 words",
+        },
+        "The second one is for when one command is not enough. `read -d ''` reads up to the next zero character, so each round of the loop gets one whole name in `$f`. Then you can do as much with it as you like.",
+        { tip: "Look before you delete. Put `echo` in front of the command, as in `-exec echo rm {} +`, and read what it would do. When the list is right, take the echo away." },
+      ],
+      predict: {
+        kind: "predict",
+        lang: "shell",
+        code: "printf 'red blue\\ngreen pink\\n' | xargs -n 3 echo \"got:\"\nprintf 'red blue\\ngreen pink\\n' | xargs -I {} echo \"[{}]\"",
+        options: ["got: red blue green\ngot: pink\n[red blue]\n[green pink]", "got: red blue\ngot: green pink\n[red blue]\n[green pink]", "got: red blue green\ngot: pink\n[red]\n[blue]\n[green]\n[pink]", "got: red blue green pink\n[red blue green pink]"],
+        answer: 0,
+        why: "With `-n 3`, xargs counts **words** and does not care about lines: three in the first run, and what is left in the second. With `-I {}` it takes whole lines, so each pair of colours stays together.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "shell",
+        code: "rm -rf trip\nmkdir -p trip\necho \"sea\" > \"trip/day 1.txt\"\necho \"hill\" > trip/day2.txt\nfind trip -name '*.txt' -print0 > names\nxargs -0 -n 1 echo \"found\" < names | sort\nxargs -0 -I {} cp {} {}.bak < names\nls trip | wc -l\nfind trip -name '*.bak' -exec rm {} +\nls trip | wc -l\nrm names",
+        steps: [
+          { line: 2, vars: { trip: "empty" }, note: "A fresh folder on every run." },
+          { line: 4, vars: { trip: "day 1.txt, day2.txt" }, note: "One of the two names has a space in it." },
+          { line: 5, vars: { names: "trip/day 1.txt | trip/day2.txt |", trip: "day 1.txt, day2.txt" }, note: "The | stands for the zero character. Which name comes first is not fixed." },
+          { line: 6, vars: { names: "trip/day 1.txt | trip/day2.txt |" }, out: "found trip/day 1.txt\nfound trip/day2.txt", note: "-0 cuts only at the zero character, so there are two runs and not three. sort fixes the order." },
+          { line: 7, vars: { trip: "day 1.txt, day 1.txt.bak, day2.txt, day2.txt.bak" }, note: "{} is used twice: copy the file to the same name with .bak behind it." },
+          { line: 8, vars: { trip: "day 1.txt, day 1.txt.bak, day2.txt, day2.txt.bak" }, out: "4" },
+          { line: 9, vars: { trip: "day 1.txt, day2.txt" }, note: "One single rm gets both names, and the space does no harm." },
+          { line: 10, vars: { trip: "day 1.txt, day2.txt" }, out: "2" },
+        ],
+      },
+      check: {
+        q: "What is the difference between `-exec wc -l {} \\;` and `-exec wc -l {} +`?",
+        options: ["`\\;` runs wc once per file, `+` gives many files to one wc", "`\\;` runs wc in the background, `+` waits until it has ended", "`\\;` is for files, `+` is for files and folders", "`\\;` stops at the first error, `+` goes on after it"],
+        answer: 0,
+        why: "For a thousand files, `\\;` starts wc a thousand times and `+` only once or a few times. With `+`, wc also sees all the files together, so it can print a total.",
+      },
+      modify: {
+        kind: "fill",
+        lang: "shell",
+        prompt: "Complete the script. It should count the lines with error in all .log files under logs, also in files with a space in their name, and then delete all .tmp files.",
+        code: "find logs -name '*.log' [[0]] | xargs [[1]] grep -h 'error' | wc -l\nfind logs -name '*.tmp' -exec rm [[2]] +",
+        answers: [[
+          "-print0",
+        ], [
+          "-0",
+          "--null",
+        ], [
+          "{}",
+          "'{}'",
+          '"{}"',
+        ]],
+        why: "`-print0` and `-0` belong together: names are split only at the zero character. With `-exec`, `{}` is the place for the names, and the `+` hands them all to one rm.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "`for f in $(find docs -name '*.txt')` goes wrong for the file `my list.txt`. Why?",
+            options: ["bash cuts the output of find at every space", "find does not list names that have a space", "the star is replaced before find starts", "a for loop can only read one file"],
+            answer: 0,
+            why: "The loop gets docs/my and list.txt, two files that do not exist. Use `-exec`, or `-print0` with a `while read` loop.",
+          },
+          {
+            q: "What does `printf 'a\\nb\\nc\\nd\\n' | xargs -n 2 echo | wc -l` print?",
+            options: ["2", "4", "1", "8"],
+            answer: 0,
+            why: "xargs runs echo twice, with a b and with c d. Each echo prints one line, and wc counts them.",
+          },
+          {
+            q: "Which character does `find -print0` put after each name, and why?",
+            options: ["The zero character, because no name can contain it", "A new line, because every name has its own line", "A space, because xargs cuts at spaces", "A 0, so that the names can be counted"],
+            answer: 0,
+            why: "Spaces, quotes and even new lines are allowed in a file name. The zero character is not, so cutting there is always right.",
+          },
+          {
+            q: "You are about to run `find . -name '*.old' -exec rm {} +` for the first time. What is the safest first step?",
+            options: ["Run it with echo in front of rm", "Run it with `\\;` in place of the `+`", "Run it with sudo in front of find", "Run it twice, to be sure"],
+            answer: 0,
+            why: "`-exec echo rm {} +` only prints the command, with all the names in it. What rm deletes is gone: there is no bin to take it back from.",
+          },
+          {
+            q: "Each file needs three steps: print its name, copy it, and count its words. What fits best?",
+            options: ["find -print0 with a while read loop", "find with three -exec rm behind it", "xargs -n 3 with one echo", "find -name with a pipe to sort"],
+            answer: 0,
+            why: "xargs and -exec run **one** command. In a loop, `$f` holds the whole name, and you can write as many lines as you need.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "shell",
+          prompt: "This should delete both photos and print 0. It prints 1, and rm complains that `photos/my` does not exist. Tap the wrong line.",
+          code: "rm -rf photos\nmkdir photos\ntouch \"photos/my cat.jpg\" photos/dog.jpg\nfind photos -name '*.jpg' | xargs rm\nfind photos -name '*.jpg' | wc -l",
+          line: 4,
+          fix: "find photos -name '*.jpg' -print0 | xargs -0 rm",
+          why: "Without `-0`, xargs cuts at the space and gives rm the names photos/my and cat.jpg. `-print0` and `-0` keep every name whole.",
+        },
+      },
+      make: {
+        task: "Do the Pocket Lab **Tidy inbox**: search, copy, delete and count files in a folder where nearly every name has a space in it.",
+        lab: "sh2-tidy-inbox",
+      },
+      tricks: [
+        "`find . -name '*.tmp' -delete` deletes without any rm. Put it at the very end: find works from left to right, and `-delete` in front would delete everything.",
+        "A loop behind a pipe runs in a shell of its own, so a counter in it is lost afterwards. `while IFS= read -r -d '' f; do ...; done < <(find . -print0)` keeps it.",
+        "`xargs -P 4 -n 1` runs up to four commands at the same time. That is a quick way to resize a hundred photos.",
+      ],
     },
   ],
   quiz: [
@@ -828,6 +1007,17 @@ export const shell2: Course = {
     { q: "What does `sort -t';' -k2,2n f.txt` sort by?", options: ["The second field as a number, with fields cut at semicolons", "The first two characters of each line, as numbers", "The first field, but only for the first two lines", "The number of semicolons in each line"], answer: 0, why: "`-t` names the character between the fields and `-k2,2n` picks field 2 and compares it as a number." },
     { q: "What does `wait` without a PID do?", options: ["Waits until all background jobs have ended", "Waits for one second", "Waits until the user presses a key", "Waits for the first job that ends"], answer: 0, why: "A plain wait holds the script until every background job is done. With a PID it waits for that job and gives you its exit code." },
     { q: 'After `kill "$pid"` and `wait "$pid"`, `$?` is 143. What does that number tell you?', options: ["The process was stopped by the signal TERM", "The process had 143 lines of output", "kill did not find the process", "The process ran for 143 seconds"], answer: 0, why: "A process that ends because of a signal gives 128 plus the number of the signal. TERM is 15, and 128 + 15 is 143." },
+    { q: "`grep -n 'error' app.log` prints `3:disk error`. What is the 3?", options: ["The number of the line in the file", "How many lines have the word error", "How often error is in that line", "The exit code of grep"], answer: 0, why: "`-n` puts the line number in front, so you can go straight to the place in your editor. The number of matching lines comes from `-c`." },
+    { q: "words.txt holds cat, hat, that and at. Which lines does `grep '^.at$' words.txt` keep?", options: ["cat and hat", "cat, hat and that", "cat, hat, that and at", "Only at"], answer: 0, why: "The dot is exactly one character, and `^` and `$` pin the pattern to both ends of the line. that has one letter too many, and at has one too few." },
+    { q: "What does `echo \"Ana Cruz\" | sed -E 's/(.*) (.*)/\\2, \\1/'` print?", options: ["Cruz, Ana", "Ana, Cruz", "\\2, \\1", "Ana Cruz, Ana"], answer: 0, why: "The brackets remember what they matched. `\\1` is Ana and `\\2` is Cruz, and in the new text you may put them back in any order." },
+    { q: 'After `path="photos/trip/cat.jpg"`, what does `echo "${path##*/}"` print?', options: ["cat.jpg", "photos", "trip/cat.jpg", "photos/trip"], answer: 0, why: "`##` cuts as much as it can off the **start**, here everything up to the last slash. That leaves the file name. With one `#` only photos/ would go." },
+    { q: 'After `word="mango"`, what does `echo "${word:1:2} ${#word}"` print?', options: ["an 5", "ma 5", "an 2", "ma 2"], answer: 0, why: "`${word:1:2}` takes 2 characters from position 1, and counting starts at 0, so the m is left out. `${#word}` is the length of the whole word." },
+    { q: "In `trap 'rm -rf \"$work\"' EXIT`, why is the command in single quotes?", options: ["So that $work is read when the script ends", "So that rm accepts names with spaces", "So that the trap runs only once", "So that rm prints no error message"], answer: 0, why: "In double quotes bash would put in the value at once, on the line with the trap. If work is set or changed later, the wrong folder would be removed, or none." },
+    { q: "`limit=100` is a bash variable. Which line uses it inside awk?", options: ["awk -v max=\"$limit\" '$2 > max' sales.txt", "awk '$2 > limit' sales.txt", "awk '$2 > \"$limit\"' sales.txt", "awk max=\"$limit\" '$2 > max' < sales.txt"], answer: 0, why: "awk does not know the variables of bash, and in single quotes bash does not put them in. `-v` makes an awk variable with that value. Inside awk it is written without a $." },
+    { q: "What does `printf '4\\n8\\n' | awk '{ s += $1 } END { print s / NR }'` print?", options: ["6", "12", "2", "4"], answer: 0, why: "In the END block NR is the number of lines that were read, here 2. So the sum 12 divided by 2 gives the average." },
+    { q: "names.txt has one name per line. Which command shows only the names that are there more than once?", options: ["sort names.txt | uniq -d", "sort names.txt | uniq", "uniq -c names.txt | sort", "sort -u names.txt"], answer: 0, why: "`uniq -d` prints one line for each group of equal lines, and sort puts equal names next to each other first. `uniq` alone and `sort -u` print every name once, also the single ones." },
+    { q: "What does `\\;` at the end of `find . -name '*.txt' -exec wc -l {} \\;` do?", options: ["It ends the command that -exec runs for each file", "It joins the two lines of a long command", "It runs the command in the background", "It hides the error messages of wc"], answer: 0, why: "find has to know where your command stops. The backslash keeps bash from taking the `;` for itself. With `+` in its place, find gives many names to one wc." },
+    { q: "`find photos -name '*.jpg' | xargs rm` fails for the file `my cat.jpg`. Which line is safe?", options: ["find photos -name '*.jpg' -print0 | xargs -0 rm", "find photos -name '*.jpg' | xargs \"rm\"", 'find photos -name "*.jpg" | xargs rm -f', "find photos -name '*.jpg' | sort | xargs rm"], answer: 0, why: "xargs cuts its input at spaces, so rm gets my and cat.jpg. `-print0` puts a zero character after each name and `-0` cuts only there. `rm -f` would just hide the error." },
   ],
   tips: [
     "Start every script that changes files with `set -euo pipefail`, and quote every variable: `\"$name\"`, `\"${list[@]}\"`.",
@@ -837,5 +1027,6 @@ export const shell2: Course = {
     'Put an awk program in single quotes, and give it bash variables with `-v name="$value"`.',
     "When you compare numbers with sort, always write `-n`. For a top ten, `sort | uniq -c | sort -rn | head` is worth knowing by heart.",
     "Save `$!` right after every `&`, and wait for each PID when you need to know whether the job worked.",
+    "File names have spaces in them sooner or later. Use `find ... -exec ... {} +`, or `-print0` together with `xargs -0`, and never `for f in $(find ...)`.",
   ],
 };

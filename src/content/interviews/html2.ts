@@ -353,4 +353,56 @@ export const html2Interview: InterviewQuestion[] = [
       answer: 'Not just *Delete* for all of them, but `aria-label="Delete buy milk"`, with the name of the task. Somebody who jumps from button to button then knows which one it is.',
     },
   },
+  {
+    id: "popover-or-dialog",
+    level: 2,
+    lesson: "details-popover-dialog",
+    q: "When do you use a popover, and when a dialog opened with `showModal()`?",
+    listen: [
+      "Popover: small, on top, may be ignored, closes with a tap beside it",
+      "Modal dialog: a question that must be answered first",
+      "A modal blocks the page behind it, also for the keyboard",
+      "Both close with Esc and need no z-index",
+    ],
+    answer: [
+      "I ask what should happen to the rest of the page. For a menu or a short note, the page stays usable, and a tap beside it should close it. That is a **popover**, and it needs no script:",
+      {
+        code: '<button type="button" popovertarget="menu">Menu</button>\n<div id="menu" popover>...</div>',
+        lang: "html",
+      },
+      "For *Delete this photo?* the person has to decide first. That is a **dialog** with `showModal()`. The page behind it cannot be tapped or reached with Tab, and `::backdrop` makes it darker.",
+      "Both lie in a layer above the page, so I never have to fight with `z-index`, and both close with Esc.",
+    ],
+    trap: "Opening a dialog with the attribute `open` or with `show()` and calling it modal. Then the page behind it still works.",
+    followUp: {
+      q: "How do you close the dialog again without a script?",
+      answer: 'With a button in a `<form method="dialog">`. It closes the dialog and sends nothing. The Esc key works as well.',
+    },
+  },
+  {
+    id: "details-for-faq",
+    level: 1,
+    lesson: "details-popover-dialog",
+    q: "You build a page with twenty questions and answers, for phones. How do you keep it short, and what do you have to look after?",
+    listen: [
+      "`<details>` with the question in `<summary>`",
+      "Keyboard and screen reader work by themselves",
+      "The same `name` closes the others",
+      "Important things stay visible",
+    ],
+    answer: [
+      "I use one `<details>` for each question. The question is the `<summary>`, and the answer stays hidden until somebody taps:",
+      {
+        code: '<details name="faq">\n  <summary>Can I pay by phone?</summary>\n  <p>Yes, with GCash or Maya.</p>\n</details>',
+        lang: "html",
+      },
+      "It works without JavaScript, with the keyboard, and with a screen reader, which also says if it is open. With the same `name` on all of them, only one is open at a time.",
+      "I write the summary as a real question, so people can scan the list. And what everybody needs, like the opening hours, stays on the page in plain sight.",
+    ],
+    trap: "Building it from `<div>` elements with a click listener. It looks the same, but the Tab key cannot reach it, and a screen reader does not know that it opens.",
+    followUp: {
+      q: "How do you give an open question another colour?",
+      answer: "With `details[open] { background: #fef3c7; }`. The browser sets the attribute `open`, and the rule follows it.",
+    },
+  },
 ];

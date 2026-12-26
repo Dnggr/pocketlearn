@@ -6,7 +6,7 @@ export const python2: Course = {
   lang: "python",
   title: "Python Part 2",
   badge: "PY2",
-  summary: "The next step after Python: keep data in tuples, sets and grids, catch errors instead of crashing, save data in files, build your own classes, borrow from the standard library, filter and sort lists in one line, write functions that call themselves, swap data as JSON, and find patterns in text with regular expressions. Then give functions flexible arguments, make values one at a time with generators, and let the computer test your code.",
+  summary: "The next step after Python: keep data in tuples, sets and grids, catch errors instead of crashing, save data in files, build your own classes, borrow from the standard library, filter and sort lists in one line, write functions that call themselves, swap data as JSON, and find patterns in text with regular expressions. Then give functions flexible arguments, make values one at a time with generators, let the computer test your code, and describe your data with dataclasses, enums and type hints.",
   lessons: [
     {
       slug: "collections",
@@ -100,6 +100,12 @@ export const python2: Course = {
             options: ["One tuple, (1, 2)", "Only 1: return stops at the comma", "Only 2", "An error: a function returns one value"],
             answer: 0,
             why: "The comma makes a tuple, so the function still returns one value. The caller can unpack it: a, b = f().",
+          },
+          {
+            q: 'What does this print?\n`row = [".", "."]\ngrid = [row, row]\ngrid[0][0] = "X"\nprint(grid[1][0])`',
+            options: ["X", ".", "['X', '.']", "An IndexError"],
+            answer: 0,
+            why: 'Both rows of the grid are **the same list**, so a change in one shows in the other. Make a new list for every row, for example with `grid.append(["."] * 2)` in a loop.',
           },
         ],
         bug: {
@@ -200,6 +206,12 @@ export const python2: Course = {
             answer: 0,
             why: "a is printed before the error. 1 / 0 raises, so print(\"b\") is skipped and the except block prints c. After that the program carries on and prints d.",
           },
+          {
+            q: 'What happens when this runs?\n`try:\n    print([4, 7][5])\nexcept ValueError:\n    print("Oops")`',
+            options: ["The program stops with an IndexError", "It prints Oops", "It prints 7, the last item", "It prints nothing and goes on"],
+            answer: 0,
+            why: "An except block catches only the kind it names. A list position that does not exist is an **IndexError**, so `except ValueError` lets it through, and the program stops with a traceback.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -293,6 +305,12 @@ export const python2: Course = {
             options: ["Raises a FileNotFoundError", "Creates an empty file", "Gives an empty string", "Waits until the file appears"],
             answer: 0,
             why: "Reading needs a file that is there. Catch FileNotFoundError if the file may be missing; open with \"w\" or \"a\" if you want it created.",
+          },
+          {
+            q: "score is the number 7. Which line saves it in the open file `f`, on a line of its own?",
+            options: ['f.write(str(score) + "\\n")', 'f.write(score + "\\n")', 'f.write(score, "\\n")', 'f.write("score\\n")'],
+            answer: 0,
+            why: '`write` takes exactly one text. A number has to become text first, with `str` or an f-string, and `"\\n"` ends the line. `score + "\\n"` is a TypeError: a number and a text cannot be added.',
           },
         ],
         bug: {
@@ -390,6 +408,12 @@ export const python2: Course = {
             answer: 0,
             why: "Attributes belong to one object. b keeps its own score.",
           },
+          {
+            q: "`mug = Cup(3)` works, but `print(mug.size)` stops with *AttributeError: 'Cup' object has no attribute 'size'*. What is wrong?\n`class Cup:\n    def __init__(self, size):\n        size = size`",
+            options: ["It must say `self.size = size`", "`__init__` needs a `return size`", "The class needs a `__str__` method", "size must be written as `Cup.size` in the print"],
+            answer: 0,
+            why: "`size = size` only changes the parameter, which is gone when `__init__` ends. What the object should remember has to be stored **in the object**, through `self.`.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -484,6 +508,12 @@ export const python2: Course = {
             options: ["Python imports your file instead of the real math module, so math.sqrt is missing", "Nothing: Python always finds the real module", "The file cannot be saved with that name", "Python asks which one you meant"],
             answer: 0,
             why: "Python looks in your program's own folder first. Name your files after what they do, not after modules.",
+          },
+          {
+            q: "What does `print((date(2026, 3, 1) - date(2026, 2, 26)).days)` show, after `from datetime import date`?",
+            options: ["3", "4", "5", "-3"],
+            answer: 0,
+            why: "February 2026 has 28 days, so it is 27, 28, 1: three days later. The module knows how long every month is, and you do not have to.",
           },
         ],
         bug: {
@@ -583,6 +613,12 @@ export const python2: Course = {
             options: ["The score, the second item of each tuple", "The name", "The position of each tuple in the list", "The second tuple in the list"],
             answer: 0,
             why: "The lambda is called on each tuple and gives back s[1], the score. Positions count from 0, so s[0] would be the name.",
+          },
+          {
+            q: 'What does this print?\n`team = [("Cy", 9), ("Ana", 9), ("Ben", 5)]\nteam = sorted(team, key=lambda p: p[1])\nprint([p[0] for p in team])`',
+            options: ["['Ben', 'Cy', 'Ana']", "['Ben', 'Ana', 'Cy']", "['Ana', 'Ben', 'Cy']", "['Cy', 'Ana', 'Ben']"],
+            answer: 0,
+            why: "It sorts by the number only: Ben with 5 comes first. Cy and Ana tie, and a tie keeps the old order, so Cy stays in front. To get ties in A to Z order, sort by name first.",
           },
         ],
         bug: {
@@ -685,6 +721,12 @@ export const python2: Course = {
             answer: 0,
             why: "A loop is simpler for a plain count. Recursion handles one level of a nested thing, then calls itself for the levels inside it.",
           },
+          {
+            q: 'What does this print?\n`def turn(text):\n    if text == "":\n        return ""\n    return turn(text[1:]) + text[0]\nprint(turn("abc"))`',
+            options: ["cba", "abc", "c", "aaa"],
+            answer: 0,
+            why: 'Each call puts its first letter **behind** the answer for the rest. The empty text is the base case, then come "c", "cb" and "cba".',
+          },
         ],
         bug: {
           kind: "bug",
@@ -781,6 +823,12 @@ export const python2: Course = {
             options: ["Raises a JSONDecodeError", "Gives [1, 2]", "Gives None", "Gives the text [1, 2"],
             answer: 0,
             why: "The closing bracket is missing, so the text is not valid JSON. Catch the error when the text comes from outside your program.",
+          },
+          {
+            q: '`seats = {7: "Ana"}` is saved with `json.dumps` and read back with `back = json.loads(text)`. How do you get Ana?',
+            options: ['back["7"]', "back[7]", 'back["Ana"]', "back[0]"],
+            answer: 0,
+            why: 'In JSON every key is text, so the number 7 became `"7"` on the way. `back[7]` is a KeyError. If you need numbers again, use `int(key)` when you read the keys.',
           },
         ],
         bug: {
@@ -882,6 +930,12 @@ export const python2: Course = {
             options: ['line.startswith("ERROR")', 're.findall(r"ERROR", line)', 're.sub(r"ERROR", "", line)', 're.search(r"E.*R", line)'],
             answer: 0,
             why: "The text is fixed, so a string method says exactly what you mean. A regex is for text you only know the shape of.",
+          },
+          {
+            q: 'What does `print(re.search(r"(\\d+)-(\\d+)", "Room 12-34").group(2))` show?',
+            options: ["34", "12", "12-34", "2"],
+            answer: 0,
+            why: "Each pair of round brackets is a group, counted from 1. `group(2)` is what the second pair found. `group()` without a number gives the whole match, 12-34.",
           },
         ],
         bug: {
@@ -986,6 +1040,12 @@ export const python2: Course = {
             answer: 0,
             why: "Two values after return make one tuple. With a single name on the left, that name gets the whole tuple.",
           },
+          {
+            q: "`def box(width, height=1):` Which call stops with a TypeError?",
+            options: ["box(height=2)", "box(3)", "box(height=2, width=3)", "box(3, 2)"],
+            answer: 0,
+            why: "width has no default, so every call must give it. With names, the order does not matter: `box(height=2, width=3)` is fine.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1086,6 +1146,12 @@ export const python2: Course = {
             options: ["10", "15", "4", "[1, 2, 3, 4]"],
             answer: 0,
             why: "range(1, 5) stops before 5, so the generator hands out 1, 2, 3 and 4, and sum adds them up.",
+          },
+          {
+            q: "A generator has handed out all of its values, and you call `next(gen)` once more. What happens?",
+            options: ["It raises a StopIteration error", "It starts again with the first value", "It gives the last value again", "It gives 0"],
+            answer: 0,
+            why: 'A used-up generator stays empty. `next(gen, "done")` gives your second value in place of the error, and a `for` loop simply ends.',
           },
         ],
         bug: {
@@ -1188,6 +1254,12 @@ export const python2: Course = {
             answer: 0,
             why: "unittest runs the methods whose names start with test. One with any other name is quietly left out.",
           },
+          {
+            q: 'age is -1. What does Python show at `assert age >= 0, "age is below 0"`?',
+            options: ["AssertionError: age is below 0", "ValueError: age is below 0", "AssertionError: age >= 0", "Nothing, the program goes on"],
+            answer: 0,
+            why: "The condition is false, so the program stops with an AssertionError, and the text after the comma is its message. When the condition is true, the message is never used.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1207,6 +1279,131 @@ export const python2: Course = {
         "Do not test numbers with a decimal point with `==`: `0.1 + 0.2 == 0.3` is False. Write `assert round(total, 2) == 0.3`, or use `self.assertAlmostEqual`.",
         'Never write `assert (x == 5, "message")` with brackets around both. That is a tuple, which always counts as true, so the test can never fail.',
         "asserts are for finding your own mistakes. To refuse bad input from a user, use `if` and `raise ValueError`: Python skips every assert when it is started with `-O`.",
+      ],
+    },
+    {
+      slug: "dataclasses-enums",
+      title: "Dataclasses, enums and type hints",
+      body: [
+        "Many classes do little more than keep a few values together: a product with a name and a price, a point with x and y. You write each name three times in `__init__`, and print still shows `<__main__.Item object at 0x7f3a...>`. A **dataclass** writes these boring parts for you.",
+        {
+          code: 'from dataclasses import dataclass\n\n@dataclass\nclass Item:\n    name: str\n    price: int\n    qty: int = 1\n\n    def cost(self):\n        return self.price * self.qty\n\negg = Item("egg", 9, 12)\nsoap = Item("soap", 38)\nprint(egg)\nprint(soap.cost(), egg == Item("egg", 9, 12))',
+          lang: "python",
+          caption: "Prints Item(name='egg', price=9, qty=12), then 38 True",
+        },
+        "The line that starts with **@** changes the class under it. `@dataclass` reads the list of names, called **fields**, and adds three things: an `__init__` that takes them in this order, a print that shows every value, and an `==` that compares the values. Two objects of a normal class are only `==` when they are the same object. You can still write methods of your own, like `cost`.",
+        '`qty: int = 1` has a default, so `Item("soap", 38)` may leave it out. As in a function, fields with a default come after the ones without. A list as a default is refused with an error, because all the objects would share it. Write `tags: list = field(default_factory=list)`, with `field` from the same module: then every object gets a new list.',
+        "`name: str` is a **type hint**. It says what kind of value belongs there: `str`, `int`, `float` or `bool`, `list[int]` for a list of whole numbers, `dict[str, int]` for a dictionary with text as keys and numbers as values. Functions can have hints too. The one after `->` is what comes back, and `int | None` means *an int, or None*:",
+        {
+          code: 'def total(prices: list[int], discount: int = 0) -> int:\n    return sum(prices) - discount\n\ndef find_price(name: str, menu: dict[str, int]) -> int | None:\n    return menu.get(name)\n\nprint(total([20, 35], 5))\nprint(find_price("tea", {"tea": 25}))\nprint(find_price("cake", {"tea": 25}))',
+          lang: "python",
+          caption: "Prints 50, then 25, then None",
+        },
+        'Python itself does **not** check hints. `Item("egg", "nine")` works without a word, and the trouble starts later, when you calculate with the price. Hints are for people, and for tools: an editor can suggest the right methods, and a program such as `mypy` reads your files and lists the places where the types do not fit.',
+        'Now a different problem. An order is new, paid or sent. If you keep that as a string, one typing mistake such as `"payed"` goes in without an error, and the order is never found again. An **enum** is a fixed list of choices, each with a name and a value:',
+        {
+          code: 'from enum import Enum\n\nclass Status(Enum):\n    NEW = "new"\n    PAID = "paid"\n    SENT = "sent"\n\norder = Status.PAID\nprint(order.name, order.value)\nprint(order == Status.PAID, order == "paid")\nprint(Status("sent").name)\nfor s in Status:\n    print(s.value, end=" ")',
+          lang: "python",
+          caption: "Prints PAID paid, then True False, then SENT, then new paid sent",
+        },
+        '`Status.PAYED` stops at once with an `AttributeError`, right on the line with the mistake. `Status("sent")` turns a value from a file or from the user into the choice, and raises a `ValueError` when there is no such choice. Note the `False` in the output: `Status.PAID` is not the same as the text `"paid"`. Compare a choice with a choice.',
+        { tip: "Use a dataclass for things that mostly **hold** values. Write a normal class when it has rules to guard, like a bank account that must never go below 0." },
+      ],
+      predict: {
+        kind: "predict",
+        lang: "python",
+        code: "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int = 0\n\na = Point(3)\nb = Point(3, 0)\nb.y = b.y + 2\nprint(a)\nprint(a == b, b.y)",
+        options: ["Point(x=3, y=0)\nFalse 2", "Point(x=3, y=2)\nTrue 2", "Point(x=3, y=0)\nTrue 2", "Point(3, 0)\nFalse 2"],
+        answer: 0,
+        why: "a gets the default 0 for y. a and b are two objects, so only b changes. Before that line `a == b` was True, because a dataclass compares the values. Now they differ.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "python",
+        code: 'from dataclasses import dataclass\nfrom enum import Enum\n\nclass Light(Enum):\n    OFF = "off"\n    ON = "on"\n\n@dataclass\nclass Lamp:\n    room: str\n    light: Light = Light.OFF\n\nlamp = Lamp("kitchen")\nprint(lamp.light.value)\nlamp.light = Light("on")\nif lamp.light == Light.ON:\n    print(f"{lamp.room}: {lamp.light.name}")\nprint(lamp == Lamp("kitchen"))',
+        steps: [
+          { line: 4, vars: { Light: "OFF, ON" }, note: 'An enum with two choices. Light.OFF has the value "off".' },
+          { line: 8, vars: { Light: "OFF, ON", Lamp: "room, light" }, note: "A dataclass with two fields. One of them has a default: a choice from the enum." },
+          { line: 13, vars: { lamp: "room 'kitchen', light Light.OFF" }, note: "`__init__` was written by @dataclass. The light was left out, so it is OFF." },
+          { line: 14, vars: { lamp: "room 'kitchen', light Light.OFF" }, out: "off" },
+          { line: 15, vars: { lamp: "room 'kitchen', light Light.ON" }, note: 'Light("on") finds the choice with that value. Light("onn") would raise a ValueError here.' },
+          { line: 16, vars: { lamp: "room 'kitchen', light Light.ON" }, note: "A choice is compared with a choice, so this is True." },
+          { line: 17, vars: { lamp: "room 'kitchen', light Light.ON" }, out: "kitchen: ON", note: "`.name` is the word on the left in the enum, `.value` the text on the right." },
+          { line: 18, vars: { lamp: "room 'kitchen', light Light.ON" }, out: "False", note: "The new lamp is OFF and this one is ON. All fields must be equal." },
+        ],
+      },
+      check: {
+        q: 'A dataclass has the field `price: int`. What does Python do with `Item("egg", "nine")`?',
+        options: ["It makes the object, with the text as price", "It stops with a TypeError on that line", "It turns the text into the number 9", "It makes the object, with None as price"],
+        answer: 0,
+        why: "A hint is not a check. The mistake shows up later, for example when you add prices. If the value comes from outside, turn it into a number yourself with `int`, and catch the ValueError.",
+      },
+      modify: {
+        kind: "fill",
+        lang: "python",
+        prompt: "Complete the program so that it prints `Book(title='Dune', pages=412, read=True)`.",
+        code: 'from dataclasses import [[0]]\n\n[[1]]\nclass Book:\n    title: str\n    pages: [[2]]\n    read: bool = False\n\nbook = Book("Dune", 412)\nbook.read = True\nprint(book)',
+        answers: [[
+          "dataclass",
+        ], [
+          "@dataclass",
+          "@dataclass()",
+        ], [
+          "int",
+        ]],
+        why: "First import the name, then write it with an `@` on the line above the class. Every field needs a hint, and the pages are a whole number.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "Two objects are made with `Point(1, 2)`. When is `a == b` True?",
+            options: ["When Point is a dataclass", "Always, because the values are equal", "Never, because they are two objects", "When Point has a `__str__` method"],
+            answer: 0,
+            why: "@dataclass writes an `==` that compares all the fields. A normal class without an `__eq__` of its own only says True when both names lead to the same object.",
+          },
+          {
+            q: "A dataclass starts with the field `qty: int = 1` and has `name: str` below it. What happens?",
+            options: ["Python refuses the class with a TypeError", "name gets the default 1 as well", "name becomes the first value in the brackets", "Python gives name an empty text as default"],
+            answer: 0,
+            why: "Values are given in order, so something that may be left out cannot stand in front of something that must be there. Put the fields without a default first.",
+          },
+          {
+            q: "What does this print?\n`class Size(Enum):\n    SMALL = 20\n    LARGE = 35\nprint(Size(35).name)`",
+            options: ["LARGE", "35", "Size.35", "SMALL"],
+            answer: 0,
+            why: "`Size(35)` looks for the choice with the value 35, and `.name` is the word in front of it. `Size.LARGE.value` goes the other way and gives 35.",
+          },
+          {
+            q: 'Why is `status = Status.PAID` safer than `status = "paid"`?',
+            options: ["A typing mistake in the name stops the program at once", "An enum can be changed while the program runs", "A string cannot be compared with `==`", "The program saves the enum in a file by itself"],
+            answer: 0,
+            why: '`Status.PIAD` is an AttributeError on the line where you made the mistake. With `"piad"` the program goes on, and you search for hours for the order that disappeared.',
+          },
+          {
+            q: "A function begins with `def oldest(names: list[str]) -> str | None:`. What do you have to be ready for when you call it?",
+            options: ["It may give None and not a text", "It may change the names into None", "It may give a list with one name", "It may stop with a TypeError on purpose"],
+            answer: 0,
+            why: "`str | None` says: usually a text, but sometimes nothing, for example for an empty list. Check with `if result is None:` before you use it.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "python",
+          prompt: "This should print `Player(name='Ana', score=12)`, but it stops with a TypeError: `__init__` takes fewer values. Tap the wrong line.",
+          code: 'from dataclasses import dataclass\n\n@dataclass\nclass Player:\n    name: str\n    score = 0\n\nana = Player("Ana", 12)\nprint(ana)',
+          line: 6,
+          fix: "    score: int = 0",
+          why: "A dataclass only sees the names that have a **type hint**. Without one, score is not a field, so `__init__` takes just the name.",
+        },
+      },
+      make: {
+        task: "Do the Parcel desk lab: describe a parcel with a dataclass, keep its state in an enum, move it from one state to the next, and work out what to pay.",
+        lab: "py2-parcel-desk",
+      },
+      tricks: [
+        "`@dataclass(frozen=True)` makes objects that cannot be changed. They can then go into a set or be keys in a dictionary, like tuples.",
+        "`from dataclasses import replace`, then `cheaper = replace(egg, price=8)` makes a copy with one field changed. The old object stays as it was.",
+        "When the values of an enum do not matter, let Python number them: `RED = auto()`, with `auto` from the `enum` module.",
       ],
     },
   ],
@@ -1238,6 +1435,11 @@ export const python2: Course = {
     { q: "Why does a generator need less memory than a list?", options: ["It makes one value at a time and does not keep the old ones", "It stores its values in a file", "It packs the values closer together", "It can hold only small numbers"], answer: 0, why: "A list keeps every item at once. A generator only remembers where it is." },
     { q: "What happens at `assert total == 100` when total is 90?", options: ["The program stops with an AssertionError", "total becomes 100", "It prints False and goes on", "Nothing happens"], answer: 0, why: "An assert that is not true raises an AssertionError. When it is true, it does nothing at all." },
     { q: "Which values are edge cases for the rule *from 18 you pay the full price*?", options: ["17 and 18", "30 and 40", "18 and 80", "5 and 10"], answer: 0, why: "Edge cases sit right at the limit. 17 and 18 show whether you wrote `>` or `>=`." },
+    { q: "`invited` and `came` are two sets of names. Which one gives the people who were invited but did not come?", options: ["invited - came", "came - invited", "invited & came", "invited | came"], answer: 0, why: "The difference `a - b` keeps what is in a and not in b, so the order matters: `came - invited` gives the people who came without an invitation." },
+    { q: "What is the difference between `f.read()` and `f.readlines()`?", options: ["read gives one string, readlines gives a list of lines", "read is for text, readlines is for numbers", "read gives the first line, readlines gives all of them", "read keeps the file open, readlines closes it"], answer: 0, why: "`read` gives the whole file as one text, with the `\\n` characters in it. `readlines` cuts it at the line ends, which is handy when you want to count the lines or pick one." },
+    { q: "Your file `helpers.py` has a function `greet(name)`. Your program in the same folder starts with `import helpers`. How do you call the function?", options: ['helpers.greet("Ana")', 'greet("Ana")', 'helpers.py.greet("Ana")', 'import greet("Ana")'], answer: 0, why: 'Your own file is a module like any other: after `import helpers`, everything in it is reached through its name and a dot. A plain `greet("Ana")` works after `from helpers import greet`.' },
+    { q: "What do you no longer have to write when you put `@dataclass` above a class?", options: ["The `__init__` that stores each value", "The names of the values it holds", "The methods that work something out", "The line that starts with `class`"], answer: 0, why: "A dataclass reads the list of names with their types and writes `__init__` from it, along with a readable print and `==`. The names and your own methods are still yours to write." },
+    { q: 'A function starts with `def fare(km: int) -> int:`, and somebody calls `fare("4")`. What does Python do about the wrong type?', options: ["Nothing: hints are not checked when the program runs", 'It stops at the call, because "4" is not an int', 'It turns "4" into the number 4 by itself', "It prints a warning and then runs the function"], answer: 0, why: "Type hints are for people, editors and checking tools. The call goes ahead, and an error comes only when a line cannot work with a text, as in `km - 4`." },
   ],
   tips: [
     "When a program crashes, copy the last line of the traceback: it is the best thing to search for.",
@@ -1249,5 +1451,6 @@ export const python2: Course = {
     "Writing a pattern for `re`? Try it on three texts that should fit and three that should not, before you use it in your program.",
     "Never use a list or a dictionary as a default value. Write `None`, and make the new one inside the function.",
     "After you mend a bug, leave an `assert` behind for it. A few of those make it safe to change old code.",
+    "A class that only holds values? Make it a dataclass. A value that can only be one of a few words? Make it an enum.",
   ],
 };

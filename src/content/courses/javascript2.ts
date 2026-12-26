@@ -88,6 +88,12 @@ export const javascript2: Course = {
             answer: 0,
             why: "An error nobody catches stops the whole program. Node prints its name, its message and where it happened.",
           },
+          {
+            q: 'What does this show?\n`function open() { throw new Error("locked"); }\nfunction visit() { open(); console.log("inside"); }\ntry { visit(); } catch (error) { console.log(error.message); }`',
+            options: ["locked", "inside\nlocked", "locked\ninside", "inside"],
+            answer: 0,
+            why: "The error leaves `open`, then `visit`, and stops only at the `catch`. The rest of every function on the way is skipped, so inside is never printed.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -186,6 +192,12 @@ export const javascript2: Course = {
             options: ["Ben", "Cy", "Ana", "undefined"],
             answer: 0,
             why: "Each `new` makes its own object with its own values. Changing p1 does not touch p2.",
+          },
+          {
+            q: "`const a = { n: 1 };` and `const b = { n: 1 };`. What is `a === b`?",
+            options: ["false: they are two different objects", "true: they hold the same values", "true: they have the same keys", "An error: objects cannot be compared"],
+            answer: 0,
+            why: "For objects, `===` asks whether both names lead to **the same object**, and not whether they look alike. After `const c = a;`, `a === c` is true.",
           },
         ],
         bug: {
@@ -288,6 +300,12 @@ export const javascript2: Course = {
             options: ["true false", "false true", "true true", "8 false"],
             answer: 0,
             why: "`some` is true when at least one item passes (8 does). `every` is true only when all of them pass, and 3 and 1 do not.",
+          },
+          {
+            q: 'What does this show?\n`const words = ["pear", "fig", "banana"];\nwords.sort((a, b) => a.length - b.length);\nconsole.log(words[0]);`',
+            options: ["fig", "banana", "pear", "3"],
+            answer: 0,
+            why: "The callback compares the lengths: a negative answer puts a first, so the shortest word comes to the front. Without a callback, sort would go by the alphabet and give banana.",
           },
         ],
         bug: {
@@ -393,6 +411,12 @@ export const javascript2: Course = {
             answer: 0,
             why: "A loop walks one level. A function that calls itself for each inner part walks every level, however many there are.",
           },
+          {
+            q: 'What does this show?\n`function show(text) {\n  if (text === "") return;\n  show(text.slice(1));\n  console.log(text[0]);\n}\nshow("abc");`',
+            options: ["c\nb\na", "a\nb\nc", "a", "c"],
+            answer: 0,
+            why: "The call for the rest comes **before** the print, so nothing is printed until the empty text is reached. Then the calls finish, the newest first: c, b, a.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -495,6 +519,12 @@ export const javascript2: Course = {
             options: ["Put the await in a try block and handle the error in catch", "Write await twice", "Use finally on its own", "You cannot: a rejected promise always stops the program"],
             answer: 0,
             why: "`await` throws the promise's error, so `try` and `catch` work just as they do for any other error.",
+          },
+          {
+            q: '`wait` is the function from the lesson. What does this show?\n`async function main() {\n  console.log("A");\n  await wait(10);\n  console.log("B");\n}\nmain();\nconsole.log("C");`',
+            options: ["A\nC\nB", "A\nB\nC", "C\nA\nB", "C\nB\nA"],
+            answer: 0,
+            why: "main starts at once and prints A. At the `await` it pauses, and the program goes on behind the call: C. B comes when the 10 milliseconds are over.",
           },
         ],
         bug: {
@@ -601,6 +631,12 @@ export const javascript2: Course = {
             answer: 0,
             why: "toggle flips the class, so one button can open and close something. The CSS rule for `.open` does the styling.",
           },
+          {
+            q: "Which line gives **every** element with the class task the class done?",
+            options: ['document.querySelectorAll(".task").forEach((t) => t.classList.add("done"));', 'document.querySelector(".task").classList.add("done");', 'document.querySelectorAll(".task").classList.add("done");', 'document.querySelectorAll("task").forEach((t) => t.classList.add("done"));'],
+            answer: 0,
+            why: "`querySelectorAll` gives a list, and the list itself has no `classList`, so go through it with `forEach`. `querySelector` finds only the first one, and without the dot you look for a tag called task.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -700,6 +736,12 @@ export const javascript2: Course = {
             options: ['greet({ age: 15, name: "Ana" })', 'greet("Ana")', 'greet(["name", "Ana"])', 'greet("name", "Ana")'],
             answer: 0,
             why: "The function takes one object and picks its name out by key. Other keys do no harm.",
+          },
+          {
+            q: 'After `const [day, ...hours] = "Mon 9 12".split(" ");`, what is in hours?',
+            options: ['["9", "12"]', '"9 12"', '["Mon", "9", "12"]', '"9"'],
+            answer: 0,
+            why: "split gives an array of three texts. The first one goes into day, and `...hours` collects everything that is left, always as an array.",
           },
         ],
         bug: {
@@ -802,6 +844,12 @@ export const javascript2: Course = {
             answer: 0,
             why: "You need a number for each word, and the words come from the data. A Set would only remember that a word was there, not how often.",
           },
+          {
+            q: '`const prices = new Map(); prices.set("tea", 25);` What does `prices.get("milk")` give?',
+            options: ["undefined", "0", "null", "An error"],
+            answer: 0,
+            why: "A Map never complains about a key it does not have. That is why counting code writes `(counts.get(word) ?? 0) + 1`: it turns the missing value into a 0.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -903,6 +951,12 @@ export const javascript2: Course = {
             answer: 0,
             why: "The text is fixed, so a string method says exactly what you mean. A regex is for text you only know the shape of.",
           },
+          {
+            q: 'What does `console.log("Ana saw ana and ANA".match(/ana/gi).length);` show?',
+            options: ["3", "1", "2", "4"],
+            answer: 0,
+            why: "`g` asks for all matches and `i` ignores capitals, so all three fit. With `g` alone it would be 1, only the small one.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1000,6 +1054,12 @@ export const javascript2: Course = {
             options: ["Number.isNaN(date.getTime())", "date === null", "A try and catch around it", "date.length === 0"],
             answer: 0,
             why: "A bad text throws no error and gives no null. It gives an Invalid Date, whose number inside is NaN.",
+          },
+          {
+            q: "`day.getUTCDay()` gives 0. What does that tell you?",
+            options: ["The date is a Sunday", "The date is a Monday", "It is the first day of the month", "The date is not valid"],
+            answer: 0,
+            why: "getUTCDay is the day of the **week**, counted from 0 for Sunday to 6 for Saturday. The day of the month comes from `getUTCDate()`, and that one starts at 1.",
           },
         ],
         bug: {
@@ -1103,6 +1163,12 @@ export const javascript2: Course = {
             answer: 0,
             why: "With let, every round of the loop has its own variable. const does not work here, because i++ has to change it.",
           },
+          {
+            q: 'What does this show?\n`function greeter(word) {\n  return (name) => word + ", " + name;\n}\nconst hi = greeter("Hi");\nconst bye = greeter("Bye");\nconsole.log(hi("Ana"));`',
+            options: ["Hi, Ana", "Bye, Ana", "Hi, Bye", "undefined, Ana"],
+            answer: 0,
+            why: "Every call of greeter makes a new `word`. The second call does not disturb the first one, so hi still remembers its own word.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1152,6 +1218,12 @@ export const javascript2: Course = {
     { q: 'Why use `getUTCDate()` and not `getDate()` on `new Date("2026-06-12")`?', options: ["It gives the 12th in every country", "It is faster than getDate", "getDate counts from 0", "getDate gives the day of the week"], answer: 0, why: "The text is read as midnight in UTC. getDate answers in the time of the device, where it can still be the day before." },
     { q: "`const a = makeCounter(); const b = makeCounter();` where each counter starts at 0. After `a(); a();`, what does `b()` give?", options: ["1", "3", "2", "0"], answer: 0, why: "Every call of makeCounter makes a new count. b has its own, and this is its first call." },
     { q: "How does a closure keep a value private?", options: ["The variable lives inside a function, and only the functions made there can reach it", "The variable is written in capital letters", "The value is locked with const", "The value is deleted after each call"], answer: 0, why: "There is no way in from outside, except through the functions you return." },
+    { q: "Three downloads take 1, 2 and 3 seconds. How long does `await Promise.all([a(), b(), c()])` take?", options: ["About 3 seconds", "About 6 seconds", "About 1 second", "About 2 seconds"], answer: 0, why: "All three start at once, so you wait for the slowest one. With three separate `await` lines, one after the other, it would be 1 + 2 + 3 = 6 seconds." },
+    { q: 'You made a new item with `const li = document.createElement("li");` and gave it a text, but the page does not show it. What is missing?', options: ["list.append(li);", "li.show();", 'document.querySelector("li");', 'li.classList.add("visible");'], answer: 0, why: "`createElement` makes an element that is not on the page yet. It appears when you put it somewhere, for example at the end of a list with `append`." },
+    { q: 'What does this show?\n`const a = { tags: ["new"] };\nconst b = { ...a };\nb.tags.push("sale");\nconsole.log(a.tags.length);`', options: ["2", "1", "0", "undefined"], answer: 0, why: "The three dots copy only the top level. The array inside is **shared** by both objects, so the push through b is seen through a as well. `structuredClone(a)` would copy all of it." },
+    { q: "What does the 2 do in `JSON.stringify(data, null, 2)`?", options: ["It puts each part on its own line, indented by 2 spaces", "It keeps only the first 2 keys of the object", "It rounds all the numbers to 2 decimals", "It makes 2 copies of the text"], answer: 0, why: "Without it, everything comes on one long line, which is fine for programs. The 2 makes it easy for people to read. The data stays the same." },
+    { q: 'What does `"tea 20".replace(/(\\w+) (\\d+)/, "$2 $1")` give?', options: ['"20 tea"', '"tea 20"', '"$2 $1"', '"20 20"'], answer: 0, why: "In the new text, `$1` stands for what the first pair of brackets found and `$2` for the second. Here they change places." },
+    { q: "You need the day after `start`, and later still the old `start`. Why begin with `const next = new Date(start);`?", options: ["setUTCDate changes the object itself, so work on a copy", "A date can only be read once", "new Date moves the date one day forward", "start would lose its time zone"], answer: 0, why: "`const next = start;` is not a copy: both names would lead to one Date, and moving next would move start too." },
   ],
   tips: [
     "Catch errors where you can do something useful about them, like telling the user. A catch that hides every error makes bugs very hard to find.",

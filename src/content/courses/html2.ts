@@ -6,7 +6,7 @@ export const html2: Course = {
   lang: "html",
   title: "HTML and CSS Part 2",
   badge: "WB2",
-  summary: "The next step after HTML and CSS: grid layouts, pages everyone can use, CSS variables for themes and dark mode, transitions and animations that respect reduced motion, your first JavaScript on a page, badges and sticky headers with position, and forms that help people get them right. Then pictures that load fast on a phone, and sharp icons drawn with SVG.",
+  summary: "The next step after HTML and CSS: grid layouts, pages everyone can use, CSS variables for themes and dark mode, transitions and animations that respect reduced motion, your first JavaScript on a page, badges and sticky headers with position, and forms that help people get them right. Then pictures that load fast on a phone, sharp icons drawn with SVG, and menus, questions and dialogs that open with a tap.",
   lessons: [
     {
       slug: "css-grid",
@@ -83,6 +83,12 @@ export const html2: Course = {
             options: ["gap", "margin", "padding", "grid-space"],
             answer: 0,
             why: "`gap` is space between the cells only. `margin` and `padding` work on a single box, and there is no `grid-space`.",
+          },
+          {
+            q: "The header of a page is a child of a grid with four columns. Which rule makes it go across all of them, also if there are six columns one day?",
+            options: ["header { grid-column: 1 / -1; }", "header { grid-column: span 4; }", "header { width: 100%; }", "header { grid-template-columns: 1fr; }"],
+            answer: 0,
+            why: "The lines between columns have numbers, and -1 is always the last one. `span 4` is right today and wrong with six columns. `width: 100%` only fills the one cell that the header is in.",
           },
         ],
         bug: {
@@ -190,6 +196,12 @@ export const html2: Course = {
             answer: 0,
             why: "Screen reader users often list all the links on a page. *Click here* means nothing out of its sentence; *Download the menu (PDF)* says what you get.",
           },
+          {
+            q: "In a form, the boxes with a mistake get a red border and nothing else. What is the problem?",
+            options: ["People who cannot see red do not know what is wrong", "A border makes the box too small for the keyboard", "Red is not allowed on a page with a form", "The border is only visible in dark mode"],
+            answer: 0,
+            why: "Never let colour alone say something. Write next to the box what is wrong and how to mend it. The red border may stay as an extra.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -289,6 +301,12 @@ export const html2: Course = {
             options: ["--brand: navy;", "$brand: navy;", "var-brand: navy;", "--brand = navy;"],
             answer: 0,
             why: "Two dashes, the name, a colon and the value. `$brand` belongs to other languages, and CSS always uses a colon.",
+          },
+          {
+            q: "A dark mode query changes only `--bg` and `--text` on `:root`. Why does the whole page change?",
+            options: ["Every rule that uses var() reads the new value", "The browser turns all light colours around", "Rules in a media query win over all others", ":root is the only element with a background"],
+            answer: 0,
+            why: "The other rules stay exactly as they were. They only name the variables, and the browser works the colours out again. A colour written straight into a rule would not change.",
           },
         ],
         bug: {
@@ -393,6 +411,12 @@ export const html2: Course = {
             answer: 0,
             why: "Only the properties named in transition are animated. color is named, but background is not, so it changes at once.",
           },
+          {
+            q: "A card has `transform: translateY(-4px)` on hover. What happens to the text below the card?",
+            options: ["It stays where it is", "It moves up by 4px as well", "It moves down to make room", "It is hidden under the card"],
+            answer: 0,
+            why: "A transform moves only the picture of the element. Its place on the page stays kept, so nothing around it jumps. With `margin-top: -4px`, everything below would move along.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -493,6 +517,12 @@ export const html2: Course = {
             options: ['msg.textContent = "Hi";', 'msg.textContent("Hi");', 'msg = "Hi";', 'textContent.msg = "Hi";'],
             answer: 0,
             why: "textContent is set with =, like a variable. `msg = \"Hi\"` only puts new text in the name msg; the page is not touched.",
+          },
+          {
+            q: 'A box starts without the class open. The button runs `box.classList.toggle("open")`. What does the box have after **three** taps?',
+            options: ["The class open", "No class open", "The class open three times", "An error after the second tap"],
+            answer: 0,
+            why: "Tap one adds it, tap two takes it away, and tap three adds it again. An element never has the same class twice.",
           },
         ],
         bug: {
@@ -604,6 +634,12 @@ export const html2: Course = {
             answer: 0,
             why: "A fixed bar takes no room in the flow. The padding adds empty space at the end, so the last line can be scrolled above the bar.",
           },
+          {
+            q: "A bar with a Buy button should stay at the bottom of the screen all the time, wherever you scroll. Which value fits?",
+            options: ["position: fixed", "position: relative", "position: absolute", "position: static"],
+            answer: 0,
+            why: "fixed measures from the screen, so the bar stays when the page moves. absolute measures from an element on the page, and scrolls away together with it.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -710,6 +746,12 @@ export const html2: Course = {
             answer: 0,
             why: "It says what to do and shows an example. The others only say that something is wrong.",
           },
+          {
+            q: 'What does `autocomplete="tel"` do for the person who fills in the form?',
+            options: ["The browser offers their own phone number", "The browser checks if the number exists", "The box accepts nothing but digits", "The form is sent after the last digit"],
+            answer: 0,
+            why: "It says what the box is **for**, so one tap can fill in what the browser already knows. The kind of keyboard comes from `type`, and rules for the text come from `pattern`.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -810,6 +852,12 @@ export const html2: Course = {
             answer: 0,
             why: "The caption is read out as well, so the alt should say what the caption does not: what you see.",
           },
+          {
+            q: "What does `max-width: 100%; height: auto;` do for a photo that is 1600 pixels wide?",
+            options: ["It shrinks on a narrow screen and keeps its shape", "It is always as wide as the screen, also when it is small", "The browser downloads a smaller file for a phone", "It is cut off at the edges of the screen"],
+            answer: 0,
+            why: "The photo never gets wider than the box around it, and auto keeps width and height in step. The file stays just as heavy. For a smaller file you need `srcset`.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -905,6 +953,12 @@ export const html2: Course = {
             answer: 0,
             why: "The word gives the button its name already. With a label on the icon as well, a screen reader would say Save twice. An svg has no alt attribute.",
           },
+          {
+            q: 'This should be a blue square with a white dot on it. You see only the square. What is wrong?\n`<svg viewBox="0 0 40 40" width="80" height="80">\n  <circle cx="20" cy="20" r="8" fill="white" />\n  <rect x="0" y="0" width="40" height="40" fill="navy" />\n</svg>`',
+            options: ["The rect comes later and covers the circle", "The circle needs a z-index", "The circle lies outside the viewBox", "A circle cannot be white"],
+            answer: 0,
+            why: "Shapes are painted in the order in which they stand, like stickers on paper. Put the rect first and the circle after it.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -921,6 +975,137 @@ export const html2: Course = {
         lab: "web2-icon-buttons",
       },
       tricks: ["`width: 1.25em; height: 1.25em;` on the svg makes the icon grow with the text next to it.", '`stroke-linecap="round"` and `stroke-linejoin="round"` give an icon made of lines soft ends and corners.', 'In a file of its own, like `logo.svg`, the svg tag also needs `xmlns="http://www.w3.org/2000/svg"`. You can use the file in an `<img>`, but then currentColor cannot see the colour of your page.'],
+    },
+    {
+      slug: "details-popover-dialog",
+      title: "Things that open: details, popover and dialog",
+      body: [
+        "A list of questions where you tap to see the answer, a small menu, a window that asks *Are you sure?* People used to write a lot of JavaScript for these, and often forgot the keyboard. Now HTML can do all of them. The first is **`<details>`**. It hides its content, and **`<summary>`** is the line that is always visible. A tap on it opens and closes the rest:",
+        {
+          code: "<details>\n  <summary>Do you deliver?</summary>\n  <p>Yes, in the whole town, from 100 pesos.</p>\n</details>\n<details open>\n  <summary>When are you open?</summary>\n  <p>Every day from 8 to 5.</p>\n</details>",
+          lang: "html",
+          caption: "Two questions with a small arrow. The first answer is hidden, the second is visible because of open",
+        },
+        'While it is open, the browser puts the attribute `open` on it. So CSS can give an open one another look: `details[open] { background: #fef3c7; }`. And when several details have the same `name`, for example `name="faq"`, opening one closes the others.',
+        "A **popover** lies on top of the page, like a menu or a short note. Give any element an `id` and the attribute **`popover`**, and it is hidden. A button with **`popovertarget`** and that id opens it, and a second tap closes it:",
+        {
+          code: '<button type="button" popovertarget="menu">Menu</button>\n<div id="menu" popover>\n  <a href="order.html">Order</a>\n  <a href="contact.html">Contact</a>\n</div>',
+          lang: "html",
+          caption: "Only the button is visible. Tap it, and the two links appear in the middle of the screen, on top of everything",
+        },
+        "You get three things for free. A tap beside it closes it, and so does the Esc key. And it is always **on top**: it goes into a special layer above the page, so no `z-index` can cover it. Browsers from before 2024 may not know popovers and then show the box all the time, so put nothing in it that would be in the way.",
+        "A **`<dialog>`** is a window for a question that needs an answer. Open it with **`showModal()`**. **Modal** means that the rest of the page has to wait: nobody can tap or reach it until the dialog is closed. For this one you need a line of JavaScript:",
+        {
+          code: '<button id="clear" type="button">Empty the basket</button>\n<dialog id="sure">\n  <h2>Empty the basket?</h2>\n  <form method="dialog">\n    <button>Keep my things</button>\n    <button id="yes">Empty it</button>\n  </form>\n</dialog>\n<style>\n  dialog::backdrop { background: rgb(0 0 0 / 50%); }\n</style>\n<script>\n  const sure = document.querySelector("#sure");\n  document.querySelector("#clear").addEventListener("click", () => {\n    sure.showModal();\n  });\n</script>',
+          lang: "html",
+          caption: "Tap Empty the basket: the page gets darker and the question appears. Both buttons in it close it",
+        },
+        '**`<form method="dialog">`** sends nothing to a server. Every button in it just closes the dialog. **`::backdrop`** is the layer between the dialog and the page, and you can give it a colour. Esc closes a dialog too, and the keyboard then goes back to the button that opened it.',
+        "Which one do you take? Text that may stay hidden **in** the page: details. Something small **on top** that people may ignore: a popover. A question that must be answered **before** they go on: a dialog.",
+        { tip: "Do not hide what everybody needs. Prices and opening times belong on the page, and extra explanations in a details." },
+      ],
+      predict: {
+        kind: "predict",
+        lang: "html",
+        code: '<!-- the page has just loaded, nobody has tapped -->\n<p>Kape Corner</p>\n<details>\n  <summary>Prices</summary>\n  <p>Kape 15, tea 10</p>\n</details>\n<div id="note" popover>Closed on Friday</div>\n<dialog open>\n  <p>We have moved!</p>\n</dialog>',
+        options: ["Kape Corner, Prices and We have moved!", "Kape Corner and Prices", "Kape Corner, Prices, Kape 15, tea 10 and We have moved!", "Kape Corner, Prices, Closed on Friday and We have moved!"],
+        answer: 0,
+        why: "A closed details shows only its summary, and a popover waits for its button. The dialog has the attribute `open`, so it is visible from the start. But it is not modal then: only `showModal()` makes the rest of the page wait.",
+      },
+      investigate: {
+        kind: "trace",
+        lang: "html",
+        code: '<button type="button" popovertarget="tips">Tips</button>\n<div id="tips" popover>Add ice last.</div>\n<button id="rate" type="button">Rate it</button>\n<dialog id="ask">\n  <p>How was it?</p>\n  <form method="dialog"><button>Good</button></form>\n</dialog>\n<script>\n  const ask = document.querySelector("#ask");\n  document.querySelector("#rate").addEventListener("click", () => {\n    ask.showModal();\n  });\n</script>',
+        steps: [
+          { line: 1, vars: { "you see": "the button Tips" }, note: "popovertarget holds the id of the box it opens." },
+          { line: 2, vars: { "you see": "the button Tips" }, note: "The attribute popover hides the box." },
+          { line: 4, vars: { "you see": "Tips, Rate it" }, note: "A dialog without the attribute open is hidden too." },
+          { line: 10, vars: { "you see": "Tips, Rate it" }, note: "The listener is ready and waits for a tap." },
+          { line: 1, vars: { "you see": "Tips, Rate it, and Add ice last. on top" }, note: "You tap Tips. No JavaScript is needed for this." },
+          { line: 2, vars: { "you see": "Tips, Rate it" }, note: "You tap somewhere beside the box, and it closes by itself." },
+          { line: 11, vars: { "you see": "How was it? and Good, the page behind is darker" }, note: "You tap Rate it. The two buttons on the page cannot be tapped now." },
+          { line: 6, vars: { "you see": "Tips, Rate it" }, note: 'You tap Good. The button is in a form with method="dialog", so the dialog closes and nothing is sent.' },
+        ],
+      },
+      check: {
+        q: "A page asks *Delete this photo?* Nobody should be able to tap anything else before they answer. What fits?",
+        options: ["A dialog, opened with showModal()", "A popover, opened with popovertarget", "A details with the attribute open", "A div with a very high z-index"],
+        answer: 0,
+        why: "Only `showModal()` stops the rest of the page, for the mouse, the keyboard and screen readers. A popover closes with a tap beside it, and a div on top leaves the page below open to the Tab key.",
+      },
+      modify: {
+        kind: "fill",
+        lang: "html",
+        prompt: "Complete the page: a question whose answer is visible from the start, and a button that opens the box with the allergy note.",
+        code: '<details [[0]]>\n  <summary>What is in the turon?</summary>\n  <p>Banana, jackfruit and brown sugar.</p>\n</details>\n<button type="button" [[1]]="allergy">Allergies</button>\n<div id="allergy" [[2]]>May contain peanuts.</div>',
+        answers: [[
+          "open",
+          'open=""',
+          "open=''",
+          'open="open"',
+        ], [
+          "popovertarget",
+        ], [
+          "popover",
+          'popover="auto"',
+          "popover='auto'",
+          'popover=""',
+          "popover=auto",
+        ]],
+        why: "With `open`, the details starts open, and a tap on the summary closes it. `popovertarget` names the id of the box, and `popover` makes that box hidden until the button is tapped.",
+      },
+      practice: {
+        quiz: [
+          {
+            q: "A details has no `<summary>`. What do people see?",
+            options: ["A word that the browser chooses, such as Details", "Nothing at all on the page", "All of the hidden text, always open", "An error message in red"],
+            answer: 0,
+            why: "It can still be opened, but nobody knows what is inside. Write a summary that says it, for example *Do you deliver?*",
+          },
+          {
+            q: "Which rule gives only the **open** details a yellow background?",
+            options: ["details[open] { background: gold; }", "details:hover { background: gold; }", "details.open { background: gold; }", "summary { background: gold; }"],
+            answer: 0,
+            why: "The browser adds the attribute `open`, and square brackets in CSS pick elements that have an attribute. `.open` would be a class, and nobody has set one.",
+          },
+          {
+            q: 'A button has `popovertarget="menu"`, but nothing happens when you tap it. What is the most likely reason?',
+            options: ["No element with a popover has the id menu", "The page has no script that opens the menu", "The menu needs a higher z-index", "The button must be inside the menu"],
+            answer: 0,
+            why: "The value has to be the same as the id of the box, letter by letter, and that box needs the attribute `popover`. No script and no z-index are needed.",
+          },
+          {
+            q: 'What does a button do inside `<form method="dialog">`?',
+            options: ["It closes the dialog and sends nothing", "It sends the form to the server", "It opens the next dialog on the page", "It loads the page again"],
+            answer: 0,
+            why: "That is why a simple question needs only one line of JavaScript, for the opening. In a normal form, the button would send the data and load a new page.",
+          },
+          {
+            q: "Why is `<details>` better than a `<div>` that you show and hide with your own script?",
+            options: ["It works with the keyboard and screen readers by itself", "It is the only way to hide text on a page", "It loads its text only when somebody opens it", "It can hold pictures, and a div cannot"],
+            answer: 0,
+            why: "The summary can be reached with Tab and opened with Enter, and a screen reader says if it is open. With a div you would have to build all of that yourself.",
+          },
+        ],
+        bug: {
+          kind: "bug",
+          lang: "html",
+          prompt: "A tap on Help should open the note. The note is on the page all the time, and the button does nothing. Tap the wrong line.",
+          code: '<h1>Order</h1>\n<button type="button" popovertarget="help">Help</button>\n<div id="help" class="popover">\n  Call us on 0917 555 0123.\n</div>',
+          line: 3,
+          fix: '<div id="help" popover>',
+          why: "`popover` is an **attribute** of its own and not a class. Without it, the box is a normal div: always visible, and nothing for the button to open.",
+        },
+      },
+      make: {
+        task: "Do the Pocket Lab **Help desk**: a page for a small shop with questions that open, a menu on top of the page and a dialog that asks before it empties the basket.",
+        lab: "web2-help-desk",
+      },
+      tricks: [
+        "Popovers appear in the middle of the screen. To put one at the bottom right, write `inset: auto 16px 16px auto;` in its rule.",
+        "`summary { cursor: pointer; }` shows the hand on a computer, so people know that they can click.",
+        'In new browsers a dialog needs no script at all: `<button command="show-modal" commandfor="sure">`. Older phones ignore it, so keep the line of JavaScript for now.',
+      ],
     },
   ],
   quiz: [
@@ -946,6 +1131,16 @@ export const html2: Course = {
     { q: "What do `srcset` and `sizes` do together?", options: ["Let the browser choose the file that fits the screen", "Show several pictures one after the other", "Make one picture file smaller while it loads", "Stretch a small picture over the whole screen"], answer: 0, why: "srcset lists the files with their widths, and sizes says how wide the picture will be on the page. The browser loads only one of them." },
     { q: 'What does `viewBox="0 0 24 24"` set for an SVG?', options: ["The sheet that the numbers of the shapes belong to", "The size of the icon on the page, in pixels", "The distance between the icon and the text", "The part of the page that the icon may cover"], answer: 0, why: "The size on the page comes from width and height, or from the CSS. The drawing is stretched to fit." },
     { q: "A button shows only an SVG cross. What should you add for people who use a screen reader?", options: ['aria-label="Close" on the button', 'alt="cross" on the svg', 'title="X" on the path', 'aria-hidden="true" on the button'], answer: 0, why: "Without any text the button has no name, and a screen reader says only *button*. Hide the svg, not the button." },
+    { q: "A grid has `grid-template-columns: 1fr 1fr 1fr` and four children. Where does the fourth one go?", options: ["Into the first column of a new row", "Into a fourth column, next to the others", "On top of the third one", "Nowhere: it is left out"], answer: 0, why: "You only say how many columns there are. The browser fills them one after the other and starts a new row whenever it needs one. The two other cells of that row stay empty." },
+    { q: 'What does `lang` in `<html lang="fil">` do for a screen reader?', options: ["It picks the voice that says the words right", "It translates the page into Filipino", "It makes the text larger and easier to read", "It decides which headings are read aloud"], answer: 0, why: "Without it, a Filipino text may be read with an English voice, and nobody understands it. Browsers also use it when they offer a translation." },
+    { q: "`:root { --Brand: teal; }` and `h1 { color: var(--brand); }`. Why is the heading not teal?", options: ["--Brand and --brand are two different names", "A heading cannot use a custom property", "Custom properties must be set on body", "teal needs quotes inside a custom property"], answer: 0, why: "Capitals count in the names of custom properties. There is no error message: the heading just takes the normal text colour. Small letters everywhere are the safest habit." },
+    { q: "When does `button:focus-visible { outline: 3px solid gold; }` show the outline?", options: ["When somebody reaches the button with the keyboard", "When the mouse is over the button", "As soon as the page has loaded", "While the page is being scrolled"], answer: 0, why: "People who move with the Tab key have to see where they are. That is what focus-visible is for. For the mouse there is `:hover`." },
+    { q: 'The page has `<p id="msg">`. The script does `document.querySelector("msg")` and gets null. What is missing?', options: ["A # in front of msg", "A dot in front of msg", "An id on the script", "A semicolon after msg"], answer: 0, why: 'querySelector takes a CSS selector, and in CSS an id begins with `#`. Plain `"msg"` looks for a tag called msg, and `".msg"` for a class.' },
+    { q: "Two boxes with `position: absolute` overlap. One has `z-index: 1`, the other `z-index: 5`. Which one is on top?", options: ["The one with 5", "The one with 1", "The one that is bigger", "The one that comes first in the HTML"], answer: 0, why: "A higher number is nearer to you. Without any z-index, the one that comes later in the HTML would be on top." },
+    { q: 'What does `aria-describedby="code-error"` on an input do?', options: ["A screen reader reads the error text with the box", "The browser shows the text as a small bubble", "It puts the error text right under the box", "It stops the form while there is an error"], answer: 0, why: "It links the box to the element with that id. Somebody who moves into the box hears its label and then the message. How it looks and where it stands is up to your HTML and CSS." },
+    { q: "A line icon in SVG shows up as a solid black shape. Which attribute is missing?", options: ['fill="none"', 'stroke="none"', 'width="24"', 'role="img"'], answer: 0, why: 'Every shape is filled with black unless you say something else. An icon made of lines needs `fill="none"` and a `stroke` for the colour of the line.' },
+    { q: "You want a list of questions where each answer opens with a tap. Which elements do that without any JavaScript?", options: ["<details> and <summary>", "<dialog> and <form>", "<figure> and <figcaption>", "<label> and <input>"], answer: 0, why: "The summary is always visible, and a tap on it opens the rest of the details. It works with a keyboard and a screen reader too, without any work from you." },
+    { q: "What does `showModal()` do to the rest of the page while the dialog is open?", options: ["Nobody can tap or reach it until the dialog closes", "It is taken off the page and loaded again later", "It stays usable, and only the dialog is brighter", "It scrolls to the top of the page"], answer: 0, why: "That is what **modal** means: answer the question, and then go on. It works for the mouse, the keyboard and a screen reader. A menu that people may ignore is better as a popover." },
   ],
   tips: [
     "Use the browser's zoom and your phone's dark mode and reduce motion settings to test your page the way other people will see it.",
@@ -955,5 +1150,6 @@ export const html2: Course = {
     "Fill in your own form on a phone, with one thumb, and get something wrong on purpose. You will see at once what to improve.",
     "Resize a photo before you put it on a page, and always write its width and height.",
     "Draw icons in `currentColor`, and give every button that has only an icon an `aria-label`.",
+    "Before you write a script for something that opens and closes, ask if `<details>`, `popover` or `<dialog>` can do it. They already know the keyboard and the screen reader.",
   ],
 };

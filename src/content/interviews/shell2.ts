@@ -342,4 +342,59 @@ export const shell2Interview: InterviewQuestion[] = [
       answer: "With `trap 'rm -f \"$tmp\"' EXIT`. It runs when the script ends, also after a TERM. After a KILL nothing runs.",
     },
   },
+  {
+    id: "loop-over-find",
+    level: 2,
+    lesson: "xargs-exec",
+    q: "This script should delete old copies. What is wrong with it, and how would you write it?",
+    code: {
+      code: "for f in $(find data -name '*.old'); do\n  rm $f\ndone",
+      lang: "shell",
+    },
+    listen: [
+      "The output of `$( )` is cut at spaces, so names fall apart",
+      "It can even hit the wrong file",
+      "`find ... -exec rm {} +`, or `-print0` with `xargs -0`",
+      "Try it with `echo` first",
+    ],
+    answer: [
+      "It works as long as no name has a space. With `my data.old`, the loop gets `data/my` and `data.old`. rm fails, or worse, it deletes another file that happens to have that name.",
+      "find can do the whole job without a loop, and it hands every name over in one piece:",
+      {
+        code: "# first look\nfind data -name '*.old' -exec echo rm {} +\n# then do it\nfind data -name '*.old' -exec rm {} +",
+        lang: "shell",
+      },
+      "The `+` gives many names to one rm, so it is also faster than a loop that starts rm again for every file.",
+    ],
+    trap: "Only putting quotes round `$f`. That is good, but it comes too late: the names were already cut when the loop got them.",
+    followUp: {
+      q: "What if you had to do several things with each file?",
+      answer: "Then I use a loop that reads whole names: `find data -name '*.old' -print0 | while IFS= read -r -d '' f; do ... done`. Inside it I write `\"$f\"` in quotes.",
+    },
+  },
+  {
+    id: "what-is-xargs-for",
+    level: 1,
+    lesson: "xargs-exec",
+    q: "What does `xargs` do, and why can you not just write `find . -name '*.txt' | rm`?",
+    listen: [
+      "A pipe gives **input**, and rm does not read any: it wants **arguments**",
+      "xargs turns the words of its input into arguments",
+      "It cuts at spaces, so `-print0` and `-0` for file names",
+    ],
+    answer: [
+      "There are two ways to give something to a command: as input through a pipe, or as arguments behind its name. `grep` and `sort` read their input. `rm`, `cp` and `mkdir` do not, they only look at their arguments. So a pipe into rm does nothing useful.",
+      "xargs stands in between. It reads the names from the pipe and starts the command with them behind it:",
+      {
+        code: "find . -name '*.txt' -print0 | xargs -0 rm",
+        lang: "shell",
+      },
+      "`-print0` and `-0` make sure that names with spaces stay in one piece.",
+    ],
+    trap: "Saying that xargs is a faster loop. It runs one command with many arguments, and that is something different.",
+    followUp: {
+      q: "How would you run the command once for each name?",
+      answer: "With `-n 1`, or with `-I {}` when the name has to go in the middle, as in `xargs -0 -I {} cp {} backup/`.",
+    },
+  },
 ];

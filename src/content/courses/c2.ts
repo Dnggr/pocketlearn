@@ -83,6 +83,12 @@ export const c2: Course = {
             answer: 1,
             why: "strcmp gives a negative number when the first string comes first in the alphabet. a comes before b, so it is negative. Only equal strings give 0.",
           },
+          {
+            q: "What does this print?\n`char word[10] = \"cat\";\nword[0] = 'h';\nword[2] = '\\0';\nprintf(\"%s\\n\", word);`",
+            options: ["ha", "hat", "hcat", "h"],
+            answer: 0,
+            why: "A string is an array, so you can change single letters. The `'\\0'` in the place of the t ends the string there, and printf stops at it.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -174,6 +180,12 @@ export const c2: Course = {
             options: ["malloc(strlen(name))", "malloc(name)", "malloc(sizeof(int))", "malloc(strlen(name) + 1)"],
             answer: 3,
             why: "A string needs one byte per letter plus one for the '\\0' end mark that strcpy also copies.",
+          },
+          {
+            q: "What is wrong here?\n`int *a = malloc(3 * sizeof(int));\nint *b = a;\nfree(a);\nfree(b);`",
+            options: ["The same memory is freed twice", "b needs a malloc of its own", "free needs the number of bytes", "Nothing: two pointers need two frees"],
+            answer: 0,
+            why: "`int *b = a;` copies only the address, so there is still one block of memory. One malloc gets one free, however many pointers lead to it. The second free can crash the program.",
           },
         ],
         bug: {
@@ -276,6 +288,12 @@ export const c2: Course = {
             answer: 1,
             why: "A name with no folder in front is a relative path, which means the current folder. PocketCode runs the program in the folder of its .c file.",
           },
+          {
+            q: 'list.txt was opened with `FILE *f = fopen("list.txt", "w");`. The program then runs `printf("milk\\n");` and `fclose(f);`, and the file stays empty. Which line puts milk in the file?',
+            options: ['fprintf(f, "milk\\n");', 'printf(f, "milk\\n");', 'fopen(f, "milk\\n");', 'fgets("milk\\n", f);'],
+            answer: 0,
+            why: "printf always writes to the screen. **fprintf** does the same work for a file, and its first argument says which one.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -371,6 +389,12 @@ export const c2: Course = {
             options: ["The same header being pasted in twice", "Other files calling the functions", "The program running twice", "Comments in the header"],
             answer: 0,
             why: "After the first include the name is defined, so a second include of the same header is skipped and nothing is declared twice.",
+          },
+          {
+            q: 'What does this print?\n`#define PRICE 20;\nint total = PRICE + 5;\nprintf("%d\\n", total);`',
+            options: ["20", "25", "5", "PRICE"],
+            answer: 0,
+            why: "`#define` swaps text, and the semicolon is part of that text. The line becomes `int total = 20; + 5;`, which is allowed and gives 20. A `#define` line has no semicolon at its end.",
           },
         ],
         bug: {
@@ -476,6 +500,12 @@ export const c2: Course = {
             answer: 1,
             why: "Each waiting call keeps its frame on the stack. For long flat data a loop is safer and faster; recursion is for problems that split into smaller ones of the same shape.",
           },
+          {
+            q: "`int f(int n) { if (n < 10) { return 1; } return 1 + f(n / 10); }` What is `f(507)`?",
+            options: ["3", "12", "507", "2"],
+            answer: 0,
+            why: "Every call cuts off the last digit: 507, then 50, then 5. That is three calls, and each one adds 1, so f counts the digits of a number.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -579,6 +609,12 @@ export const c2: Course = {
             answer: 0,
             why: "Array boxes sit side by side, so any one can be found at once. A list only knows where its head is.",
           },
+          {
+            q: "A list holds 1, 2, 3, and `head` points at the node with the 1. What does `head->next = head->next->next;` do?",
+            options: ["It takes the 2 out of the list", "It takes the 1 out of the list", "It puts the 3 in front of the 1", "It makes the list twice as long"],
+            answer: 0,
+            why: "The first node now points past the second one, straight to the 3. A walk gives 1, 3. If the node came from malloc, keep a pointer to it first, so that you can still free it.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -674,6 +710,12 @@ export const c2: Course = {
             options: ["5", "9", "1", "7"],
             answer: 0,
             why: "Bit 2 is already set, and setting it again changes nothing. That is why you set a bit with `|` and not with `+`, which would give 9.",
+          },
+          {
+            q: "flags is some unsigned number. You run `flags ^= 1u << 2;` two times. What is flags now?",
+            options: ["The same as before", "0", "Twice as big", "4 more than before"],
+            answer: 0,
+            why: "`^=` with a mask flips the bit: on becomes off, and off becomes on. Flip it twice, and it is back where it was. All other bits never changed.",
           },
         ],
         bug: {
@@ -772,6 +814,12 @@ export const c2: Course = {
             options: ["qsort(team, 8, sizeof team[0], by_score);", "qsort(team, sizeof team, 8, by_score);", "qsort(team, 8, sizeof team[0], by_score());", "qsort(team[0], 8, by_score);"],
             answer: 0,
             why: "The order is array, count, size of one item, function. The name goes in without `()`: with them you would call the function here instead of handing it over.",
+          },
+          {
+            q: "Why does qsort want the size of one item, as in `qsort(nums, 5, sizeof nums[0], compare)`?",
+            options: ["It gets only an address and does not know the type", "It sorts the items by their size in bytes", "It needs the size to count how many items there are", "It uses the size to tell which item comes first"],
+            answer: 0,
+            why: "qsort works with items of any type, so all it sees is where the array starts. With the size it can find item 0, 1, 2 and move them. How many there are is the 5, and which comes first is the job of compare.",
           },
         ],
         bug: {
@@ -872,6 +920,12 @@ export const c2: Course = {
             answer: 0,
             why: "typedef made Power the name of the type, so it stands where `int` would. The variable needs a name of its own.",
           },
+          {
+            q: "Which answers print yes?\n`switch (answer) {\ncase 'y':\ncase 'Y':\n    printf(\"yes\\n\");\n    break;\ndefault:\n    printf(\"no\\n\");\n}`",
+            options: ["y and Y", "Only Y", "Only y", "Every answer"],
+            answer: 0,
+            why: "`case 'y':` has no code and no break of its own, so it runs on into the next case. This is the good use of fallthrough: several values, one piece of code.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -969,6 +1023,12 @@ export const c2: Course = {
             answer: 0,
             why: "0 means success, and every other number means some kind of failure. It is the other way round from true and false inside C.",
           },
+          {
+            q: "A program begins with `long n = strtol(argv[1], NULL, 10);`. What can happen when it is started without any argument?",
+            options: ["argv[1] is NULL, so it can crash", "n is 0, and the program goes on", "The program waits for the user to type", "argv[1] is the name of the program"],
+            answer: 0,
+            why: "Without arguments argc is 1, and `argv[argc]` is NULL, a pointer to nothing. Check argc first, and print a usage message when something is missing.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1013,6 +1073,13 @@ export const c2: Course = {
     { q: "Why does nearly every case in a switch end with break?", options: ["Without it the code of the next case would run too", "Without it the compiler reports an error", "It tells the switch to try the next case", "It ends the program after the case is done"], answer: 0, why: "break leaves the switch. When you want the next case to run as well, say so with a comment." },
     { q: "A program is started as `./add 5 7`. What are argc and `argv[1]`?", options: ['3 and the text "5"', '2 and the text "5"', "3 and the number 5", '2 and the text "./add"'], answer: 0, why: "The name of the program counts, so argc is 3. All arguments are text. strtol makes a number out of one." },
     { q: "What does `strtol(text, &end, 10)` tell you that `atoi(text)` does not?", options: ["Where the number in the text ended", "How many digits the number has", "Whether the number is even", "Which argument the text came from"], answer: 0, why: "If end is still at the start, there was no number. If it does not point at the end mark, something follows the number." },
+    { q: '`char name[4] = "Ana";` What is wrong with `strcat(name, "!");` after it?', options: ["name has no room for a fifth char, the end mark", "strcat can only join two arrays", "A string in an array cannot be changed", "strcat needs a \\n at the end of the text"], answer: 0, why: "\"Ana!\" is 4 letters and the `'\\0'`, so it needs 5 chars. strcat does not check that and writes past the end of the array." },
+    { q: "When do you need malloc and not a plain array such as `int nums[100];`?", options: ["When only the running program knows how many items there are", "When the items are bigger than an int", "When the array is used by more than one function", "When you want to change the items later"], answer: 0, why: "The size of a plain array is fixed when you write the program. malloc takes the number while it runs, for example after the user has typed it." },
+    { q: 'numbers.txt holds 4, 5 and 6, one per line, and f has been opened with "r". What is total at the end?\n`int n, total = 0;\nwhile (fscanf(f, "%d", &n) == 1) {\n    total += n;\n}`', options: ["15", "6", "3", "It never ends"], answer: 0, why: "fscanf gives back how many values it could read: 1 for each number, and something else at the end of the file. So the loop runs three times and adds up 4 + 5 + 6." },
+    { q: "A recursive function should print an array from the back to the front. What must the call for position i do?", options: ["Call itself for i + 1 first, then print a[i]", "Print a[i] first, then call itself for i + 1", "Print a[i] only when i is 0", "Call itself for the same i, then print a[i]"], answer: 0, why: "Everything behind position i has to be on the screen before a[i]. What stands **after** the recursive call runs on the way back up, so the last item comes first." },
+    { q: "How many bits does one hex digit, such as the f in `0x3f`, stand for?", options: ["4", "1", "8", "16"], answer: 0, why: "Four bits have 16 patterns, one for each digit from 0 to f. So two hex digits are exactly one byte, which is why hex is handy for looking at bits." },
+    { q: "What does `ops[1](3, 4)` give after these lines?\n`typedef int (*Op)(int, int);\nOp ops[2] = {add, multiply};`", options: ["12", "7", "1", "It does not compile"], answer: 0, why: "ops is an array of two function pointers. `ops[1]` is multiply, and the brackets behind it call the function: 3 times 4. Menus are often built like this." },
+    { q: "Which test finds out whether the first argument is the option `-q`?", options: ['strcmp(argv[1], "-q") == 0', 'argv[1] == "-q"', "argv[1] == '-q'", 'strcmp(argv[0], "-q") == 0'], answer: 0, why: 'Arguments are strings, so compare them with strcmp, and 0 means equal. `argv[1] == "-q"` compares two addresses, and `argv[0]` is the name of the program itself.' },
   ],
   tips: [
     "Every malloc gets one free and every fopen gets one fclose. Write the closing call as soon as you write the opening one.",

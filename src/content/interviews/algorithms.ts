@@ -249,4 +249,104 @@ export const algorithmsInterview: InterviewQuestion[] = [
     trap: "Saying that greedy works because it does with the coins in your pocket. Look for a small example that breaks it before you trust it.",
     followUp: { q: "How would you find out **which** coins they are?", answer: "Store the coin that gave the best answer next to each amount. Then start at the full amount, print its coin, take it off, and go on until nothing is left." },
   },
+  {
+    id: "k-biggest-numbers",
+    level: 2,
+    lesson: "heaps",
+    q: "You get a list of n numbers and want the k biggest. How do you do it, and what does it cost?",
+    listen: [
+      "Sort and take k: O(n log n), short and often fine",
+      "A heap of size k: O(n log k) time, O(k) space",
+      "The **smallest** of the best k is on top",
+      "The heap also works when the numbers arrive one by one",
+    ],
+    answer: [
+      "The simple way is to sort and take the first k: `sorted(nums, reverse=True)[:k]`. That is O(n log n), and for a normal list I would write just that.",
+      "If n is huge and k is small, I keep only the best k in a heap:",
+      {
+        code: "import heapq\n\ndef top_k(nums, k):\n    heap = []\n    for n in nums:\n        heapq.heappush(heap, n)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return sorted(heap, reverse=True)\n\nprint(top_k([4, 9, 1, 7], 2))",
+        lang: "python",
+      },
+      "That prints `[9, 7]`. The weakest of the best is on top, so it is thrown out as soon as something better comes. The time is O(n log k) and the space O(k), and I never need the whole list in memory.",
+    ],
+    trap: "Putting all n numbers into a heap with the biggest on top and saying the space is O(k). That heap holds everything.",
+    followUp: {
+      q: "What changes if you want the k numbers that are nearest to 100?",
+      answer: "Only what is compared. I push `(-abs(n - 100), n)`, so that the one farthest away is on top and is thrown out first.",
+    },
+  },
+  {
+    id: "heap-or-sorted-list",
+    level: 2,
+    lesson: "heaps",
+    q: "Tasks with a priority keep coming in, and you always work on the most urgent one. Why not just keep a sorted list?",
+    listen: [
+      "Sorting again for each new task: O(n log n) every time",
+      "A place in a sorted list is found fast, but the insert moves items: O(n)",
+      "A heap: O(log n) for both push and pop",
+      "A counter for equal priorities",
+    ],
+    answer: [
+      "If I sort after every new task, I pay O(n log n) each time. I could look for the right place with binary search, but putting the item there still moves everything behind it, so an insert is O(n).",
+      "A heap is only as tidy as it has to be. The smallest is on top, the rest is loosely ordered, and so both adding a task and taking the next one cost O(log n):",
+      {
+        code: "heapq.heappush(tasks, (priority, count, name))\npriority, count, name = heapq.heappop(tasks)",
+        lang: "python",
+      },
+      "`count` is a running number. With equal priorities, the older task goes first.",
+    ],
+    trap: "Saying that a heap is a sorted list. Only `heap[0]` is known to be the smallest, and `heap[1]` need not be the second smallest.",
+    followUp: {
+      q: "How would you find out whether a certain task is in the heap?",
+      answer: "A heap is bad at that: I would have to look at all items, O(n). So I keep a set of the names next to it, if I need that often.",
+    },
+  },
+  {
+    id: "all-subsets",
+    level: 2,
+    lesson: "backtracking",
+    q: "Write a function that returns all ways to choose from a list, from nothing at all to everything.",
+    listen: [
+      "Two possibilities per item: leave it or take it",
+      "Choose, go on, undo",
+      "Saves a **copy** of the list",
+      "2ⁿ answers, so at least O(2ⁿ) time",
+    ],
+    answer: [
+      "For each item there are two possibilities, so I let a recursive function decide them one after the other:",
+      {
+        code: "def subsets(items):\n    found = []\n\n    def choose(i, picked):\n        if i == len(items):\n            found.append(picked[:])\n            return\n        choose(i + 1, picked)\n        picked.append(items[i])\n        choose(i + 1, picked)\n        picked.pop()\n\n    choose(0, [])\n    return found\n\nprint(subsets([1, 2]))",
+        lang: "python",
+      },
+      "That prints `[[], [2], [1], [1, 2]]`. The pop after the second call puts the list back as it was. And `picked[:]` is a copy, because all calls work on the same list.",
+      "There are 2ⁿ answers, and copying one costs up to n steps, so the time is O(n × 2ⁿ). No function that lists them all can do much better.",
+    ],
+    trap: "`found.append(picked)` without a copy. The code looks right, and the result is a list full of empty lists.",
+    followUp: {
+      q: "What changes if you only want the choices with exactly k items?",
+      answer: "I stop as soon as `picked` has k items and save it. I also stop when there are too few items left to reach k. That cuts off most of the tree.",
+    },
+  },
+  {
+    id: "when-to-prune",
+    level: 3,
+    lesson: "backtracking",
+    q: "Your backtracking solution is right but far too slow. What do you look at first?",
+    listen: [
+      "Stop hopeless paths as early as possible",
+      "The order of the choices: hard ones first",
+      "If the same state comes again: a memo, so DP",
+      "Is it really necessary to list all answers?",
+    ],
+    answer: [
+      "First I ask when I notice that a path is hopeless. If I build a full row and test it at the end, I pay for all n! rows. If I test after each new person, a bad pair at the start throws away thousands of rows at once.",
+      "Then I look at the order of the choices. Starting with the piece that has the fewest possibilities makes the tree narrow near the top. A sudoku program takes the empty box with the fewest numbers that fit.",
+      "Last, I check what is really asked. If they want the **number** of ways or the **best** one, and the same smaller problem comes up again and again, I add a memo. Then it is dynamic programming, and not a search through everything.",
+    ],
+    trap: "Making the code inside the loop a bit faster. That may win a factor of two, while the number of paths is still exponential.",
+    followUp: {
+      q: "How would you explain to a colleague that 20 people cannot be tried one order after the other?",
+      answer: "20! is more than two million million million. Even at a million orders per second, that takes about 77,000 years. So we need pruning, or an answer that is good enough.",
+    },
+  },
 ];

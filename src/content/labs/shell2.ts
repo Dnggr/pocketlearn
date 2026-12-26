@@ -333,4 +333,38 @@ export const shell2Labs: Lab[] = [
     solution:
       "set -euo pipefail\n\nusage() {\n  echo \"Usage: contacts.sh [-d domain] [-s] [-c]\" >&2\n}\n\ndomain=\"\"\nsorted=no\ncount_only=no\nwhile getopts \":d:sc\" opt; do\n  case \"$opt\" in\n    d) domain=${OPTARG,,} ;;\n    s) sorted=yes ;;\n    c) count_only=yes ;;\n    \\?) echo \"Unknown option: -$OPTARG\" >&2; usage; exit 2 ;;\n    :) echo \"-$OPTARG needs a value\" >&2; usage; exit 2 ;;\n  esac\ndone\nshift $((OPTIND - 1))\n\nrows=()\nwhile IFS= read -r line; do\n  case \"$line\" in\n    \"\" | \"#\"*) continue ;;\n  esac\n  IFS=';' read -r name phone email <<< \"$line\"\n  name=$(echo \"$name\" | sed -E 's/^ +//; s/ +$//; s/ +/ /g')\n  phone=$(echo \"$phone\" | sed 's/[^0-9]//g')\n  email=${email// /}\n  email=${email,,}\n  if [ -n \"$domain\" ]; then\n    case \"$email\" in\n      *\"@$domain\") ;;\n      *) continue ;;\n    esac\n  fi\n  rows+=(\"$name | $phone | $email\")\ndone\n\nif [ \"$count_only\" = no ] && [ \"${#rows[@]}\" -gt 0 ]; then\n  if [ \"$sorted\" = yes ]; then\n    printf '%s\\n' \"${rows[@]}\" | sort\n  else\n    printf '%s\\n' \"${rows[@]}\"\n  fi\nfi\necho \"Contacts: ${#rows[@]}\"\n",
   },
+  {
+    id: "sh2-tidy-inbox",
+    course: "shell-2",
+    title: "Tidy inbox",
+    level: 2,
+    brief: [
+      "The starter builds a folder `inbox` with six files, two of them in `inbox/old stuff`. Nearly all the names have a **space** in them, so `for f in $(find ...)` will not work here.",
+      "The word to look for is the first argument, or `rice` when there is none. Do these four things:",
+      "1. Print `Files with <word>:`, then every `.txt` file that contains the word, sorted.",
+      "2. Print `Words:`, then for each `.txt` file, sorted, its name **without the folder**, a colon and how many words it has: `calls.txt: 5`.",
+      "3. Make a copy of every `.txt` file next to it, with `.bak` behind the name.",
+      "4. Delete every `.tmp` file.",
+      "The report at the end of the starter shows what is left.",
+      {
+        code: "Run:     bash tidy.sh\nOutput:\nFiles with rice:\ninbox/calls.txt\ninbox/shopping list.txt\nWords:\ncalls.txt: 5\nour trip.txt: 1\nshopping list.txt: 3\nIn the inbox now:\ninbox/calls.txt\ninbox/calls.txt.bak\ninbox/my cat.jpg\ninbox/old stuff/our trip.txt\ninbox/old stuff/our trip.txt.bak\ninbox/shopping list.txt\ninbox/shopping list.txt.bak",
+        lang: "shell",
+      },
+      { tip: "`done | sort` sorts everything that a loop prints. In PocketCode, tap ✎ → **Run with arguments** to try another word." },
+    ],
+    file: "tidy.sh",
+    starter: '# Build the inbox fresh on every run.\nrm -rf inbox\nmkdir -p "inbox/old stuff"\necho "rice and eggs" > "inbox/shopping list.txt"\necho "call Ana about the rice" > inbox/calls.txt\necho "sea" > "inbox/old stuff/our trip.txt"\necho "junk" > "inbox/draft 1.tmp"\necho "junk" > "inbox/old stuff/draft 2.tmp"\necho "photo" > "inbox/my cat.jpg"\n\nword=${1:-rice}\n\necho "Files with $word:"\n# 1. The .txt files with the word, sorted.\n\necho "Words:"\n# 2. Each .txt file without its folder, and how many words it has, sorted.\n\n# 3. A copy with .bak behind the name, for every .txt file.\n\n# 4. Delete the .tmp files.\n\n# The report: keep these lines at the end.\necho "In the inbox now:"\nfind inbox -type f | sort\n',
+    tests: [
+      { name: "no argument: rice", stdout: "Files with rice:\ninbox/calls.txt\ninbox/shopping list.txt\nWords:\ncalls.txt: 5\nour trip.txt: 1\nshopping list.txt: 3\nIn the inbox now:\ninbox/calls.txt\ninbox/calls.txt.bak\ninbox/my cat.jpg\ninbox/old stuff/our trip.txt\ninbox/old stuff/our trip.txt.bak\ninbox/shopping list.txt\ninbox/shopping list.txt.bak" },
+      { name: "another word", args: ["sea"], stdout: "Files with sea:\ninbox/old stuff/our trip.txt\nWords:\ncalls.txt: 5\nour trip.txt: 1\nshopping list.txt: 3\nIn the inbox now:\ninbox/calls.txt\ninbox/calls.txt.bak\ninbox/my cat.jpg\ninbox/old stuff/our trip.txt\ninbox/old stuff/our trip.txt.bak\ninbox/shopping list.txt\ninbox/shopping list.txt.bak" },
+      { name: "two words, in no file", args: ["rice cake"], stdout: "Files with rice cake:\nWords:\ncalls.txt: 5\nour trip.txt: 1\nshopping list.txt: 3\nIn the inbox now:\ninbox/calls.txt\ninbox/calls.txt.bak\ninbox/my cat.jpg\ninbox/old stuff/our trip.txt\ninbox/old stuff/our trip.txt.bak\ninbox/shopping list.txt\ninbox/shopping list.txt.bak" },
+      { name: "lets find or xargs do the work", contains: "(^|\\n)[^#\\n]*(\\s-exec\\s|\\bxargs\\s)", hint: "Use find with -exec, or find -print0 | xargs -0, for at least one of the four jobs." },
+    ],
+    hints: [
+      "Job 1: find inbox -name '*.txt' -print0 | xargs -0 grep -l \"$word\" | sort. Job 4 is the shortest: find inbox -name '*.tmp' -exec rm {} +.",
+      "Job 2 needs a loop, because each file needs its name and its number: find inbox -name '*.txt' -print0 | while IFS= read -r -d '' f; do ... done | sort. The name without the folder is ${f##*/}, and wc -w < \"$f\" counts the words.",
+      "In the loop: echo \"${f##*/}: $(wc -w < \"$f\")\". Job 3: find inbox -name '*.txt' -print0 | xargs -0 -I {} cp {} {}.bak.",
+    ],
+    solution: '# Build the inbox fresh on every run.\nrm -rf inbox\nmkdir -p "inbox/old stuff"\necho "rice and eggs" > "inbox/shopping list.txt"\necho "call Ana about the rice" > inbox/calls.txt\necho "sea" > "inbox/old stuff/our trip.txt"\necho "junk" > "inbox/draft 1.tmp"\necho "junk" > "inbox/old stuff/draft 2.tmp"\necho "photo" > "inbox/my cat.jpg"\n\nword=${1:-rice}\n\necho "Files with $word:"\nfind inbox -name \'*.txt\' -print0 | xargs -0 grep -l "$word" | sort\n\necho "Words:"\nfind inbox -name \'*.txt\' -print0 | while IFS= read -r -d \'\' f; do\n  echo "${f##*/}: $(wc -w < "$f")"\ndone | sort\n\nfind inbox -name \'*.txt\' -print0 | xargs -0 -I {} cp {} {}.bak\n\nfind inbox -name \'*.tmp\' -exec rm {} +\n\n# The report: keep these lines at the end.\necho "In the inbox now:"\nfind inbox -type f | sort\n',
+  },
 ];

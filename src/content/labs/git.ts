@@ -53,6 +53,11 @@ const releaseStart =
 const releaseReport =
   "\n# The report: keep these lines at the end.\necho \"Branches:\"\ngit branch\necho \"Tags:\"\ngit tag --format='%(refname:short) (%(objecttype)): %(contents:subject)'\necho \"New since v$version:\"\ngit log --format=%s \"v$version..main\"\necho \"History:\"\ngit log --format=%s\necho \"Merge commits: $(git log --merges --format=%s | wc -l)\"\n";
 
+const detectiveStart =
+  "\nbug=${1:-6}\ndish=${2:-halo-halo}\nline=${3:-2}\n\n# The history: ten commits by three people. In commit number $bug the total breaks.\necho 'echo $((15 * 5))' > total.sh\ni=0\nwhile read -r person message; do\n  i=$((i + 1))\n  echo \"$message\" >> diary.txt\n  case $i in\n    2) printf 'kape 15\\ntea 10\\nhalo-halo 60\\nturon 12\\n' > menu.txt ;;\n    4) printf 'kape 15\\ntea 12\\nhalo-halo 60\\nturon 12\\n' > menu.txt ;;\n    7) printf 'kape 15\\ntea 12\\nturon 12\\n' > menu.txt ;;\n    9) printf 'kape 15\\ntea 12\\nturon 14\\nsoup 40\\n' > menu.txt ;;\n  esac\n  if [ \"$i\" -eq \"$bug\" ]; then echo 'echo $((15 + 5))' > total.sh; fi\n  git add .\n  git -c user.name=\"$person\" commit -q -m \"$message\"\n  if [ \"$i\" -eq 1 ]; then git tag opened; fi\ndone << 'END'\nMika Open the shop\nMika Add the menu\nAna Plan the week\nBen Tea costs more now\nAna Clean the tables\nBen Write to the baker\nAna Make the menu shorter\nMika Count the cups\nBen Get ready for the rain\nAna Close for the holiday\nEND\n";
+const detectiveReport =
+  '\n# The report: keep these lines at the end.\necho "The total broke in: $broke"\necho "Line $line was last changed by: $who"\necho "$dish last came or went in: $gone"\necho "Now on: $(git branch --show-current)"\n';
+
 export const gitLabs: Lab[] = [
   {
     id: "git-first-commits",
@@ -407,5 +412,38 @@ export const gitLabs: Lab[] = [
     solution:
       recipesStart +
       "\necho \"*.tmp\" > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore temporary files\"\n\ncount=0\nwhile read -r dish text; do\n  if [ \"$dish\" != \"\" ]; then\n    count=$((count + 1))\n    word=Add\n    if [ -f \"$dish.txt\" ]; then\n      word=Update\n    fi\n    git switch -q -c \"$dish\"\n    echo \"$text\" > \"$dish.txt\"\n    git add \"$dish.txt\"\n    git commit -q -m \"$word $dish\"\n    git switch -q main\n    git merge -q \"$dish\"\n    git branch -q -d \"$dish\"\n  fi\ndone\n\nif [ \"$1\" = \"undo\" ] && [ \"$count\" -gt 0 ]; then\n  git revert --no-edit HEAD > /dev/null\nfi\n\ngit remote add origin ../server.git\ngit push -q -u origin main > /dev/null\ncd ..\ngit clone -q server.git friend\ncd friend\n\necho \"Recipes: $(git ls-files '*.txt' | wc -l)\"\nfor file in $(git ls-files '*.txt'); do\n  echo \"${file%.txt}: $(cat \"$file\")\"\ndone\necho \"History:\"\ngit log --reverse --format=%s\n",
+  },
+  {
+    id: "git-price-detective",
+    course: "git",
+    title: "Price detective",
+    level: 2,
+    brief: [
+      "`bash total.sh` should print the price of five kape, **75**. In the first commit, with the tag `opened`, it did. Now it prints 20. The starter builds the ten commits in between. Let Git answer three questions:",
+      "1. Which commit broke the total? Use **`git bisect`** with a `run`, between `HEAD` and `opened`, and put the message of the commit into `broke`. Go back to main afterwards.",
+      "2. Who last changed line number `$line` of `menu.txt`, and in which commit? Use **`git blame`**, and put the name and the message into `who`, like this: `Ben: Tea costs more now`.",
+      "3. Which commit was the last to add `$dish` to the files or take it away? Use **`git log -S`**, and put its message into `gone`.",
+      {
+        code: "Run:     bash detective.sh\nOutput:\nThe total broke in: Write to the baker\nLine 2 was last changed by: Ben: Tea costs more now\nhalo-halo last came or went in: Make the menu shorter\nNow on: main",
+        lang: "shell",
+      },
+      { tip: "The three arguments are the number of the commit that breaks the total (2 to 10), a dish and a line number. In PocketCode, tap ✎ → **Run with arguments** and try `9 soup 3`." },
+    ],
+    file: "detective.sh",
+    starter: setup + detectiveStart + "\n# 1. Bisect between HEAD and opened. Hide what it prints with > /dev/null 2>&1.\nbroke=\"?\"\n\n# 2. The commit that last changed line $line of menu.txt.\nwho=\"?\"\n\n# 3. The newest commit that added or removed $dish.\ngone=\"?\"\n" + detectiveReport,
+    tests: [
+      { name: "no arguments", stdout: "The total broke in: Write to the baker\nLine 2 was last changed by: Ben: Tea costs more now\nhalo-halo last came or went in: Make the menu shorter\nNow on: main" },
+      { name: "another bug, dish and line", args: ["9", "soup", "3"], stdout: "The total broke in: Get ready for the rain\nLine 3 was last changed by: Ben: Get ready for the rain\nsoup last came or went in: Get ready for the rain\nNow on: main" },
+      { name: "broken in the second commit", args: ["2", "kape", "1"], stdout: "The total broke in: Add the menu\nLine 1 was last changed by: Mika: Add the menu\nkape last came or went in: Add the menu\nNow on: main" },
+      { name: "broken in the last commit", args: ["10", "tea", "4"], stdout: "The total broke in: Close for the holiday\nLine 4 was last changed by: Ben: Get ready for the rain\ntea last came or went in: Add the menu\nNow on: main" },
+      { name: "uses git bisect", contains: uses("bisect"), hint: "Start with git bisect start HEAD opened, then git bisect run and the test." },
+      { name: "uses git blame", contains: uses("blame"), hint: 'git blame -s -L "$line,$line" menu.txt prints one line that begins with the id of the commit.' },
+    ],
+    hints: [
+      "The test for bisect is one command that fails when the total is wrong: sh -c 'test \"$(bash total.sh)\" = 75'. After the run, git show -s --format=%s refs/bisect/bad prints the message. Then git bisect reset.",
+      "blame prints the id of the commit at the start of the line. Cut it off with cut -d' ' -f1 and give it to git show -s --format='%an: %s'. In %an is the name and in %s the message.",
+      "id=$(git blame -s -L \"$line,$line\" menu.txt | cut -d' ' -f1), then who=$(git show -s --format='%an: %s' \"$id\"). The last one is a single line: gone=$(git log -1 -S\"$dish\" --format=%s -- menu.txt).",
+    ],
+    solution: setup + detectiveStart + "\ngit bisect start HEAD opened > /dev/null 2>&1\ngit bisect run sh -c 'test \"$(bash total.sh)\" = 75' > /dev/null 2>&1\nbroke=$(git show -s --format=%s refs/bisect/bad)\ngit bisect reset > /dev/null 2>&1\n\nid=$(git blame -s -L \"$line,$line\" menu.txt | cut -d' ' -f1)\nwho=$(git show -s --format='%an: %s' \"$id\")\n\ngone=$(git log -1 -S\"$dish\" --format=%s -- menu.txt)\n" + detectiveReport,
   },
 ];

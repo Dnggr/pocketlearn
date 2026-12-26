@@ -331,4 +331,55 @@ export const gitInterview: InterviewQuestion[] = [
       answer: "If I am really the only one on that branch, `git push --force-with-lease` replaces it, and it stops if somebody pushed in the meantime. If others use the branch, I go back to the old commits, for example with `git reset --hard origin/fries`, and merge instead.",
     },
   },
+  {
+    id: "find-the-bad-commit",
+    level: 2,
+    lesson: "find-the-bug",
+    q: "A feature worked in the last release and is broken now. There are 200 commits in between. How do you find the one that broke it?",
+    listen: [
+      "First a clear test that says works or broken",
+      "`git bisect` with a good and a bad commit, about 8 steps",
+      "`git bisect run` when a command can do the test",
+      "Then read the commit, fix it and add a test",
+    ],
+    answer: [
+      "First I make sure that I can see the bug every time, with one command or a few clicks. Then I let Git halve the history:",
+      {
+        code: "git bisect start HEAD v1.4     # bad, then good\ngit bisect run bash ../check.sh\ngit bisect reset",
+        lang: "shell",
+      },
+      "check.sh ends with 0 when the feature works and with 1 when it does not. Two hundred commits need about eight tests. Without a script I test by hand and answer `git bisect good` or `git bisect bad`.",
+      "Then I read the commit with `git show`. It is usually small, so the mistake is easy to see. I fix it, or revert the commit when it is urgent, and I add a test so that it does not come back.",
+    ],
+    trap: "Reading all 200 commits, or guessing from the messages. The commit that breaks something rarely says so.",
+    followUp: {
+      q: "What makes bisect work badly?",
+      answer: "Commits that do not run at all, and huge commits that change a hundred things. Then you find the commit and still do not know the line. Small commits that work are the cure.",
+    },
+  },
+  {
+    id: "blame-a-line",
+    level: 1,
+    lesson: "find-the-bug",
+    q: "You find a strange line in old code and want to delete it. How can Git help you decide?",
+    listen: [
+      "`git blame` shows the last commit for the line",
+      "`git show` for the message and the other changes",
+      "`git log -S` for when the text first came in",
+      "Ask the person, kindly",
+    ],
+    answer: [
+      "A strange line often has a reason. `git blame` tells me which commit last touched it, and `git show` lets me read that commit:",
+      {
+        code: "git blame -L 40,45 price.js\ngit show 3f2a9c1\ngit log -S\"roundUp\" --format='%h %an %s'",
+        lang: "shell",
+      },
+      "If that commit only changed the spaces, `git log -S` shows me when the text came into the project. The message, and the other files in the same commit, usually explain the line. If they do not, I ask the person who wrote it.",
+    ],
+    trap: "Using blame to find somebody to be angry with. Whoever is named may only have moved the line, and a good team looks for reasons, not for guilt.",
+    followUp: {
+      q: "What if the line has no reason that anybody knows?",
+      answer: "Then I look for a test that covers it, delete it in a commit of its own, and say so in the message. If something breaks, that one commit is easy to revert.",
+    },
+  },
 ];

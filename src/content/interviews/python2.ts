@@ -330,4 +330,55 @@ export const python2Interview: InterviewQuestion[] = [
     trap: "Saying that programs with input cannot be tested. The rule inside can almost always be separated from the asking and printing.",
     followUp: { q: "What about a function that uses today's date or a random number?", answer: "The same idea: hand it in. If the date is a parameter, the test can use a fixed one and always gets the same answer." },
   },
+  {
+    id: "dataclass-or-class",
+    level: 2,
+    lesson: "dataclasses-enums",
+    q: "What does `@dataclass` do for you, and when would you still write a normal class?",
+    listen: [
+      "It writes `__init__`, a readable print and `==` from the fields",
+      "Fields need type hints, and may have defaults",
+      "A normal class when there are rules or hidden steps to protect",
+      "Bonus: `field(default_factory=list)` for a list",
+    ],
+    answer: [
+      "I list the fields with their types, and `@dataclass` writes the `__init__`, a print that shows all the values, and an `==` that compares them:",
+      {
+        code: 'from dataclasses import dataclass, field\n\n@dataclass\nclass Order:\n    customer: str\n    items: list[str] = field(default_factory=list)\n    paid: bool = False\n\nprint(Order("Ana"))',
+        lang: "python",
+      },
+      "That prints `Order(customer='Ana', items=[], paid=False)`. The `default_factory` makes a new list for every order. A plain `= []` is refused, because all orders would share one list.",
+      "I use a dataclass when the object mostly **holds** data. When it has to protect something, like an account whose balance may only change through deposit and withdraw, I write a normal class with methods that check.",
+    ],
+    trap: "Saying that a dataclass checks the types. `Order(5)` works, and customer is then a number. Hints are not checked while the program runs.",
+    followUp: {
+      q: "How would you make an object that cannot be changed afterwards?",
+      answer: "With `@dataclass(frozen=True)`. A line like `order.paid = True` then raises an error, and the object can be a key in a dictionary.",
+    },
+  },
+  {
+    id: "string-or-enum",
+    level: 2,
+    lesson: "dataclasses-enums",
+    q: "An order can be new, paid or sent. A colleague stores that as a string. What would you use, and why?",
+    listen: [
+      "An Enum: a fixed list of choices",
+      "A typing mistake is an error at once",
+      "The editor can list the choices",
+      "Turns outside text into a choice with `Status(text)`, and handles the ValueError",
+    ],
+    answer: [
+      'I would use an **Enum**. With strings, `"payed"` goes in without an error, and later the order is missing from every list. With an enum there are exactly three choices, and a wrong name stops the program on the line where it was written.',
+      {
+        code: 'from enum import Enum\n\nclass Status(Enum):\n    NEW = "new"\n    PAID = "paid"\n    SENT = "sent"\n\ntry:\n    status = Status("payed")\nexcept ValueError:\n    print("unknown status")',
+        lang: "python",
+      },
+      "Text from a file or a form still arrives as a string. I turn it into the enum right at the door, as above, and from there on the program only works with real choices. To save it, I write `status.value`.",
+    ],
+    trap: 'Comparing the enum with a string, as in `status == "paid"`. That is always False for a normal Enum, and there is no error to warn you.',
+    followUp: {
+      q: "Is there anything against an enum?",
+      answer: "If the choices come from outside and change often, like the categories of a shop, they are data and belong in a table or a file. An enum is for a list that only changes when the program changes.",
+    },
+  },
 ];

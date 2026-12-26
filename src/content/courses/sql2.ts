@@ -99,6 +99,12 @@ export const sql2: Course = {
             answer: 0,
             why: "The subquery after FROM makes a little table of team totals: Red 32, Blue 22, Green 12. The outer query takes the biggest, 32. 20 is the best single player.",
           },
+          {
+            q: "Why does `SELECT name FROM players WHERE points > AVG(points);` not work?",
+            options: ["WHERE looks at one row at a time, and AVG needs all of them", "AVG only works on columns with a decimal point", "WHERE can compare text, but not numbers", "The query needs a GROUP BY name at the end"],
+            answer: 0,
+            why: "Work the average out in a query of its own: `WHERE points > (SELECT AVG(points) FROM players)`. The inner SELECT sees all the rows and gives one number to compare with.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -195,6 +201,12 @@ export const sql2: Course = {
             options: ["WHERE phone IS NOT NULL", "WHERE phone <> NULL", "WHERE phone = NULL", "WHERE NOT phone = NULL"],
             answer: 0,
             why: "Only **IS NOT NULL** tests whether a value is there. Every comparison with NULL, with `=` or `<>`, is unknown rather than true, and so is NOT of it, so the other three match no rows at all.",
+          },
+          {
+            q: "With the students table above, how many rows does `SELECT * FROM students WHERE score > 70 OR score <= 70;` show?",
+            options: ["3", "4", "2", "0"],
+            answer: 0,
+            why: "It looks as if every row must fit, but Ben's score is NULL. Both comparisons give NULL for him, and WHERE keeps only what is true. Add `OR score IS NULL` to get him too.",
           },
         ],
         bug: {
@@ -297,6 +309,12 @@ export const sql2: Course = {
             options: ["pass | 3, retake | 2", "pass | 4, retake | 1", "pass | 5", "One row per student"],
             answer: 0,
             why: "Ana (92), Ben (74) and Dina (85) get pass; Cy (58) and Eli (67) get retake. GROUP BY the CASE makes one group for each value it gives.",
+          },
+          {
+            q: "Ana has 92, but this gives her a C. Why?\n`CASE WHEN score >= 60 THEN 'C'\n     WHEN score >= 80 THEN 'A' END`",
+            options: ["92 fits the first WHEN, and CASE stops there", "CASE always uses the last WHEN that fits", "'C' comes after 'A' in the alphabet", "Without an ELSE, every row gets a C"],
+            answer: 0,
+            why: "CASE goes from the top and takes the first WHEN that is true. Put the highest limit first, or nobody ever reaches the A.",
           },
         ],
         bug: {
@@ -406,6 +424,12 @@ export const sql2: Course = {
             answer: 0,
             why: "LEFT JOIN keeps Cy, but the WHERE runs after it, and `NULL = 3` is not true, so he is dropped. The result is Ana and Dina, the Robotics members.",
           },
+          {
+            q: "Ana is in two clubs. How often does she appear in `students LEFT JOIN members ON members.student_id = students.id`?",
+            options: ["Twice, once for each club", "Once, because she is one student", "Three times: her own row and two clubs", "Not at all, only students without a club appear"],
+            answer: 0,
+            why: "A join makes one row for every **match**. LEFT adds a row only for those who have no match at all. That is why you can count the clubs of each student with GROUP BY.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -507,6 +531,12 @@ export const sql2: Course = {
             answer: 0,
             why: "**CHECK** keeps only the rows where its condition is true. `>= 0` lets 0 in; `> 0` refuses it. NOT NULL and UNIQUE do not look at the size of the number.",
           },
+          {
+            q: "users has the column `name TEXT NOT NULL`. What does `INSERT INTO users (email) VALUES ('x@mail.ph');` do?",
+            options: ["It fails, because name would be NULL", "It adds the row with an empty text as name", "It adds the row with the email as name", "It adds the row, and warns about the name"],
+            answer: 0,
+            why: "A column you leave out gets its DEFAULT, or NULL when it has none. NOT NULL then refuses the row. With `NOT NULL DEFAULT 'guest'` it would work.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -601,6 +631,12 @@ export const sql2: Course = {
             answer: 0,
             why: "A later step can use an earlier one by its name, just like a table. That is how you build a query in steps.",
           },
+          {
+            q: "With the sales table above, what does this show?\n`WITH big AS (SELECT * FROM sales WHERE amount > 80)\nSELECT COUNT(*) FROM big;`",
+            options: ["2", "7", "3", "210"],
+            answer: 0,
+            why: "The first step keeps only the rows with more than 80: 120 and 90. The main query counts the rows of that step, not those of the whole table.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -694,6 +730,12 @@ export const sql2: Course = {
             options: ["5", "2", "3", "1"],
             answer: 0,
             why: "A window function never removes rows. Each of the five players is shown with the size of their team: 3 for Blue and 2 for Red.",
+          },
+          {
+            q: "Which one never gives the same number to two rows, even when they are equal?",
+            options: ["ROW_NUMBER() OVER (ORDER BY points DESC)", "RANK() OVER (ORDER BY points DESC)", "COUNT(*) OVER (PARTITION BY team)", "MAX(points) OVER (PARTITION BY team)"],
+            answer: 0,
+            why: "ROW_NUMBER simply counts 1, 2, 3 down the rows. RANK gives equal rows the same place. That makes ROW_NUMBER the one to use when you want exactly one winner per group.",
           },
         ],
         bug: {
@@ -794,6 +836,12 @@ export const sql2: Course = {
             answer: 0,
             why: "Durable means that a committed change is safely stored. Not seeing half-done changes is *isolated*, and all or nothing is *atomic*.",
           },
+          {
+            q: "`stock` has Eggs with qty 12. What do the two SELECTs show?\n`BEGIN;\nUPDATE stock SET qty = 0;\nSELECT qty FROM stock;\nROLLBACK;\nSELECT qty FROM stock;`",
+            options: ["0, then 12", "12, then 12", "0, then 0", "12, then 0"],
+            answer: 0,
+            why: "Inside the transaction you see your own changes at once. ROLLBACK then takes them back, as if they had never happened.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -889,6 +937,12 @@ export const sql2: Course = {
             options: ["julianday(b) - julianday(a)", "b - a", "date(b) - date(a)", "strftime('%d', b) - strftime('%d', a)"],
             answer: 0,
             why: "julianday turns each date into a number of days. Subtracting the texts only subtracts the years they begin with.",
+          },
+          {
+            q: "What does `date('2026-03-31', 'start of month', '-1 day')` give?",
+            options: ["2026-02-28", "2026-03-30", "2026-03-01", "2026-02-31"],
+            answer: 0,
+            why: "The changes are done one after the other: first back to 2026-03-01, then one day earlier. This is a safe way to get the last day of the month before.",
           },
         ],
         bug: {
@@ -988,6 +1042,12 @@ export const sql2: Course = {
             options: ["Writing a line in a log every time a price changes", "Showing a report on the screen each morning", "Making a slow SELECT run faster", "Asking the user whether a change is all right"],
             answer: 0,
             why: "A trigger can only run SQL, when a table changes. A log is ideal: it must never be forgotten, whichever program makes the change.",
+          },
+          {
+            q: "A trigger writes a line in a log for every change of a price. You run BEGIN, change a price, and then ROLLBACK. What is in the log?",
+            options: ["Nothing new: the log line is undone too", "One new line, because the trigger did run", "Two new lines, one for the way back", "One new line with NULL as the price"],
+            answer: 0,
+            why: "What a trigger does belongs to the statement that set it off. When that is undone, so is the line in the log. The log and the prices always fit together.",
           },
         ],
         bug: {
@@ -1091,6 +1151,12 @@ export const sql2: Course = {
             answer: 0,
             why: "UPDATE ... FROM works only on rows that are in shop already. To add missing ones too, use an upsert.",
           },
+          {
+            q: "`CREATE TABLE stock (item TEXT, qty INTEGER);` An insert with `ON CONFLICT (item) DO UPDATE ...` stops with an error. What is missing?",
+            options: ["A PRIMARY KEY or UNIQUE on item", "A row for the item in the table", "A BEGIN before the insert", "An index on the qty column"],
+            answer: 0,
+            why: "A conflict can only happen where a rule forbids doubles. Without one, two rows may have the same item, so SQLite says that the ON CONFLICT clause does not match any PRIMARY KEY or UNIQUE constraint.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1141,6 +1207,11 @@ export const sql2: Course = {
     { q: "In an `AFTER UPDATE` trigger, what is `OLD.price`?", options: ["The price before this change", "The first price the row ever had", "The price after this change", "The price of the row before this one"], answer: 0, why: "OLD is the row as it was just before the UPDATE, and NEW is the row as it is now." },
     { q: "What does `ON CONFLICT (email) DO NOTHING` do when the email is there already?", options: ["It skips the new row without an error", "It stops with an error", "It overwrites the old row", "It adds the row a second time"], answer: 0, why: "The old row stays as it is, and the other rows of the INSERT still go in." },
     { q: "A page counts its visits with an upsert. Which SET adds 1 for a page that is there already?", options: ["SET visits = visits + 1", "SET visits = excluded.visits", "SET visits = 1", "SET excluded.visits = visits + 1"], answer: 0, why: "visits is the number in the table. excluded.visits is the number in the row you tried to insert, which would start the count again." },
+    { q: "You want the average of the **team totals**. Which query works?", options: ["SELECT AVG(total) FROM (SELECT SUM(points) AS total FROM players GROUP BY team);", "SELECT AVG(SUM(points)) FROM players GROUP BY team;", "SELECT AVG(points) FROM players GROUP BY team;", "SELECT SUM(AVG(points)) FROM players;"], answer: 0, why: "First one row per team with its total, then the average of those rows. That takes two steps, so the first one goes in brackets after FROM. An aggregate inside another aggregate is an error." },
+    { q: "A student can take many courses, and a course has many students. Where do you store who takes what?", options: ["In a third table, one row for each student in each course", "In the students table, in a text with all the course names", "In the courses table, with one column for each student", "In both tables, so that each one is complete"], answer: 0, why: "A link table with student_id and course_id can hold any number of pairs, and a join reads them from both sides. A list inside one text is hard to search and to change." },
+    { q: "Why group sales by `strftime('%Y-%m', day)` and not by `strftime('%m', day)`?", options: ["With only the month, May 2025 and May 2026 become one group", "`%m` gives the minutes and not the month", "Without the year, SQLite cannot sort the groups", "`%m` leaves the zero in front of the month out"], answer: 0, why: "`%m` gives 05 for every May, whatever the year. As soon as the table holds more than one year, the totals are mixed up." },
+    { q: "What is the price of having an index on a column?", options: ["More space, and a little more work for every INSERT", "SELECTs without a WHERE become much slower", "The column can no longer hold NULL or doubles", "The rows of the table change their order"], answer: 0, why: "The index is a second, sorted list that SQLite has to keep up to date. That pays off for columns you search often, and not for every column." },
+    { q: "Three programs need the same long report query every day. What keeps it in **one** place?", options: ["CREATE VIEW daily_report AS SELECT ...", "WITH daily_report AS (SELECT ...)", "BEGIN; SELECT ... COMMIT;", "CREATE INDEX daily_report ON sales (day);"], answer: 0, why: "A view is stored in the database, and every program can select from it. A CTE is gone when its query ends, so each program would need its own copy." },
   ],
   tips: [
     "Build a subquery from the inside out: run the inner SELECT alone first, then wrap it in brackets.",

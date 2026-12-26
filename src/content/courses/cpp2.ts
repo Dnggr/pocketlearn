@@ -85,6 +85,12 @@ export const cpp2: Course = {
             answer: 3,
             why: "`clicks.add()` runs add for clicks, so count means clicks's count there.",
           },
+          {
+            q: "A class Counter has the constructor `Counter(int start)`. Which line makes an object that starts at 5?",
+            options: ["Counter c(5);", "Counter c.start = 5;", "Counter(5) c;", "c = Counter.new(5);"],
+            answer: 0,
+            why: "The values for the constructor go in brackets behind the name of the object. `Counter c;` alone does not compile here, because the constructor wants a number.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -182,6 +188,12 @@ export const cpp2: Course = {
             answer: 2,
             why: "Without the & every string is copied for each round. const & reads the real items and keeps them safe.",
           },
+          {
+            q: 'This prints 1. Which change makes it print 6?\n`void grow(int n) { n += 5; }\nint main() {\n    int x = 1;\n    grow(x);\n    std::cout << x << "\\n";\n}`',
+            options: ["void grow(int& n)", "void grow(const int& n)", "int grow(int n)", "grow(&x);"],
+            answer: 0,
+            why: "`int n` is a copy, and only the copy grows. With `int&` the name n stands for x itself. A `const int&` would not even compile, because it promises to change nothing.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -273,6 +285,12 @@ export const cpp2: Course = {
             options: ["1230", "12 30", "An error", "42"],
             answer: 3,
             why: "stoi turns each string into an int first, so + adds numbers. Adding the two strings themselves would have joined them into 1230.",
+          },
+          {
+            q: "`std::string s = \"ana@mail.ph\";` What does `s.substr(s.find('@') + 1)` give?",
+            options: ["mail.ph", "@mail.ph", "ana", "m"],
+            answer: 0,
+            why: "find gives 3, the place of the @. One further is where the domain starts, and substr without a second number takes everything up to the end.",
           },
         ],
         bug: {
@@ -366,6 +384,12 @@ export const cpp2: Course = {
             options: ["1", "4", "3", "0"],
             answer: 2,
             why: "count goes through the whole range and counts every item equal to the value: three 0s.",
+          },
+          {
+            q: 'What does this print?\n`std::vector<int> v = {4, 8, 15};\nauto it = std::find(v.begin(), v.end(), 15);\nstd::cout << it - v.begin() << "\\n";`',
+            options: ["2", "15", "3", "11"],
+            answer: 0,
+            why: "find gives an iterator, a place in the vector. Take away the place of the first item, and you get the position, counted from 0. `*it` would give the 15 itself.",
           },
         ],
         bug: {
@@ -462,6 +486,12 @@ export const cpp2: Course = {
             answer: 1,
             why: "The standard exceptions all belong to the std::exception family, so one catch for the family catches each of them.",
           },
+          {
+            q: "A try has two catches: first `catch (const std::exception& e)`, then `catch (const std::runtime_error& e)`. A runtime_error is thrown. Which one runs?",
+            options: ["The one for std::exception, because it comes first and fits", "The one for std::runtime_error, because it fits better", "Both, one after the other", "Neither, because two of them fit"],
+            answer: 0,
+            why: "The catches are tried from top to bottom, and the first that fits wins. A runtime_error belongs to the family of std::exception, so put the more special catch first.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -557,6 +587,12 @@ export const cpp2: Course = {
             options: ["With every type that has a < of its own", "Only with int and double", "With every type there is", "Only with types from the standard library"],
             answer: 0,
             why: "Any type that can do what the template asks will do: numbers, strings, or your own type if you give it a `<`. For the others you get an error when you compile.",
+          },
+          {
+            q: "With the lesson's biggest, what does `std::cout << biggest<double>(3, 2.5);` print?",
+            options: ["3", "2.5", "3.5", "It does not compile"],
+            answer: 0,
+            why: "`<double>` says what T is, so the compiler no longer has to guess. The 3 becomes 3.0, it is the bigger one, and cout shows it as 3.",
           },
         ],
         bug: {
@@ -656,6 +692,12 @@ export const cpp2: Course = {
             answer: 0,
             why: "The parameter is a copy, and a copy into an Animal keeps only the Animal part. This is slicing. With `const Animal& a` it would print Woof.",
           },
+          {
+            q: "Dog is built on Animal. What does `: Animal(n)` do in `Dog(const std::string& n) : Animal(n) {}`?",
+            options: ["It hands the name to the constructor of Animal", "It makes a second object of the class Animal", "It says that Dog is built on Animal", "It copies all the methods of Animal into Dog"],
+            answer: 0,
+            why: "A Dog has an Animal part inside, and that part is set up by Animal's own constructor. The relation itself was given in the first line of the class, `class Dog : public Animal`.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -750,6 +792,12 @@ export const cpp2: Course = {
             options: ["An object cleans up after itself when it goes away", "All memory is cleaned up once, at the end of main", "The programmer writes one delete for every new", "Objects are never deleted, so nothing can go wrong"],
             answer: 0,
             why: "The clean-up is in the destructor, and C++ runs that at the end of the block, whichever way you leave it. Vectors, strings and smart pointers all do this.",
+          },
+          {
+            q: 'What does this print?\n`auto a = std::make_shared<int>(7);\nauto b = a;\nauto c = b;\nstd::cout << a.use_count() << "\\n";`',
+            options: ["3", "1", "2", "7"],
+            answer: 0,
+            why: "a, b and c all own the same 7. It does not matter which one was copied. The 7 is deleted when the last of the three goes away.",
           },
         ],
         bug: {
@@ -850,6 +898,12 @@ export const cpp2: Course = {
             answer: 0,
             why: "The return type of pop is void. After it, the item is gone, so read it first.",
           },
+          {
+            q: 'What does this print?\n`std::priority_queue<std::pair<int, std::string>> next;\nnext.push({2, "Ana"});\nnext.push({5, "Ben"});\nnext.push({5, "Cy"});\nstd::cout << next.top().second << "\\n";`',
+            options: ["Cy", "Ben", "Ana", "5"],
+            answer: 0,
+            why: "The biggest pair is on top. Ben and Cy both have a 5, so the pairs compare the names, and Cy is bigger than Ben in the alphabet. A priority_queue does not remember who came first.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -949,6 +1003,12 @@ export const cpp2: Course = {
             answer: 0,
             why: "Nothing is less than itself. An operator< written with <= breaks this rule, and std::sort and std::set rely on it.",
           },
+          {
+            q: "Inside your `operator<<(std::ostream& out, const Time& t)`, somebody writes to `std::cout` and not to `out`. When does that go wrong?",
+            options: ["When the time is written to a file with <<", "When the program prints two times in one line", "When the time has only one digit", "Never: out is always std::cout"],
+            answer: 0,
+            why: "out is the stream on the left side of the `<<`. For the screen that is std::cout, but in `file << t` it is the file. The text would land on the screen, and the file would miss it.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1047,6 +1107,12 @@ export const cpp2: Course = {
             answer: 0,
             why: "An int holds its value directly, so there is nothing to take over: it is copied. For a unique_ptr, move is even the only way.",
           },
+          {
+            q: 'What does this print?\n`std::vector<int> a = {1, 2, 3};\nstd::vector<int> b = a;\nb.push_back(4);\nstd::cout << a.size() << " " << b.size() << "\\n";`',
+            options: ["3 4", "4 4", "0 4", "3 1"],
+            answer: 0,
+            why: "`b = a` makes a full copy, so each vector has items of its own, and a does not notice the 4. With `std::move(a)`, b would have taken over the items instead.",
+          },
         ],
         bug: {
           kind: "bug",
@@ -1093,6 +1159,11 @@ export const cpp2: Course = {
     { q: "A struct has only `operator<`. Which of these can you do with it?", options: ["Sort a vector of them with std::sort", "Compare two of them with ==", "Print one with std::cout", "Add two of them with +"], answer: 0, why: "sort needs only <. Every other operator is a function of its own that you have to write." },
     { q: "What does `b = std::move(a);` do for two big vectors?", options: ["b takes over the items of a, without copying them", "b gets a copy of the items, and a keeps its own", "Both use the same items from now on", "a and b swap their names in the program"], answer: 0, why: "The items stay where they are in memory, and only change their owner. Do not use a again before it has a new value." },
     { q: "Is it slow to return a big local std::vector by value?", options: ["No: it is handed over or built in place, not copied", "Yes: every item is copied on the way out", "Yes, unless you write return std::move(v)", "No, but only if it has fewer than 100 items"], answer: 0, why: "The local vector goes away anyway, so C++ does not need a copy. Plain `return v;` is the best you can write." },
+    { q: "An Account must never have a balance below 0. Where is the best place for that check?", options: ["In the class, in the method that takes money out", "In main, before every call that takes money out", "In a comment above the private data", "In the code that prints the balance"], answer: 0, why: "If the balance is private, only the class's own methods can change it. One check there protects every program that uses the class. In main, somebody will forget it one day." },
+    { q: "`std::vector<int> v = {1, 2};` What is v after `for (int x : v) { x *= 10; }`?", options: ["{1, 2}", "{10, 20}", "{10, 2}", "Empty"], answer: 0, why: "x is a **copy** of each item, so only the copy changes. Write `for (int& x : v)` to change the items themselves." },
+    { q: 'price is a `std::map<std::string, int>` without gum. What does the line `std::cout << price["gum"];` do?', options: ["It adds gum with the value 0 and prints 0", "It prints nothing, and the map stays the same", "It throws std::out_of_range", "It does not compile"], answer: 0, why: "`[]` on a map makes the key when it is missing. To look without adding, use `find` or `count`." },
+    { q: "A Car has an Engine. How do you write that in C++?", options: ["Engine engine; as a member of Car", "class Car : public Engine", "virtual Engine() = 0; in Car", "class Engine : public Car"], answer: 0, why: "Inheritance is for *is a*, and a car is not an engine. For *has a*, put one object inside the other. That is called composition." },
+    { q: 'A plain variable `Toy car("car");` is made inside a block. When does its destructor run?', options: ["At the end of the block", "When the program calls delete", "After the last line that uses it", "When the program ends"], answer: 0, why: "Every object made in a block is cleaned up at the closing bracket, without any code from you. Smart pointers use exactly this to delete what they own." },
   ],
   tips: [
     "Make data private and give the class methods that keep it valid. Then a bad value can only come from one place: the class itself.",
