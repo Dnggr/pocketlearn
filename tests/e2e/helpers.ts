@@ -23,12 +23,18 @@ export async function answerShown(page: Page, counter: string, bank: Question[],
   return question!.q;
 }
 
-// Fails the test on any script error or console error the page reports.
+// Two requests Google's own scripts make now and then, on any page, and the site's connect-src blocks.
+// Nothing on the page depends on them. Only the blocked request is let through, not other errors about it.
+const BLOCKED_BY_DESIGN = ["https://apis.google.com/js/gen_204", "https://www.google.com/images/cleardot.gif"];
+const blockedByDesign = (text: string) =>
+  text.includes("Content Security Policy") && BLOCKED_BY_DESIGN.some((url) => text.includes(url));
+
+// Fails the test on any other script error or console error the page reports.
 export function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    if (m.type() === "error" && !blockedByDesign(m.text())) errors.push(m.text());
   });
   return { check: () => expect(errors, errors.join("\n")).toEqual([]) };
 }

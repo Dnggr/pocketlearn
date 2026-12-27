@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { getCourse } from "../../src/content";
 import { labs } from "../../src/content/labs";
+import { watchErrors } from "./helpers";
 
 // The in-page lab runner (src/components/LabRunner.tsx): every Python, JavaScript and SQL lab, as it
 // exists when the tests run, must fail with its starter and pass with its solution, checked in the
@@ -14,17 +15,6 @@ const button = (page: Page, name: string) => runner(page).getByRole("button", { 
 const summary = (page: Page) => page.locator("#runner-summary");
 const status = (page: Page) => runner(page).getByRole("status");
 const output = (page: Page) => runner(page).getByLabel("Output", { exact: true });
-
-// Script errors and console errors, except the Google sign-in library's beacon (apis.google.com/js/gen_204),
-// which the site's connect-src blocks now and then on every page: not the runner's doing.
-function watchErrors(page: Page) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => {
-    if (m.type() === "error" && !m.text().includes("apis.google.com/js/gen_204")) errors.push(m.text());
-  });
-  return { check: () => expect(errors, errors.join("\n")).toEqual([]) };
-}
 
 async function open(page: Page, id: string) {
   await page.goto(`/labs/${id}`);
