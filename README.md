@@ -1,7 +1,8 @@
 # PocketLearn
 
 Free, hands-on lessons in the fundamentals of Python, JavaScript, C, C++, SQL, Shell, HTML/CSS and Git,
-with **Pocket Labs**: tasks you solve in [PocketCode](https://github.com/dnggr/pocketcode), the code
+and in how computers work, thinking like a programmer, algorithms for interviews, web APIs, safe code and
+working with data in Python, with **Pocket Labs**: tasks you solve in [PocketCode](https://github.com/dnggr/pocketcode), the code
 editor for Android phones.
 
 Live: <https://pocketlearn.vercel.app>
